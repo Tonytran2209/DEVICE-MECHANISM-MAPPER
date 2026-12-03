@@ -185,3 +185,16 @@ body{min-height:100svh;background-color:var(--paper);background-image:linear-gra
  #quiz-form .options{margin-bottom:32px}
 }
 @media print{body{background:white;background-image:none}}
+
+/* Visible delivery milestones stay above the full report in the email popup. */
+.report-progress{padding:20px;border:1px solid var(--ink);border-radius:12px;background:var(--f-yellow-sd)}
+.report-body .report-progress-title{font-family:var(--font-heading);font-size:1.25rem;line-height:1.4;margin:0 0 16px}
+.report-body .report-progress-steps{display:flex;gap:12px;list-style:none;counter-reset:none;padding:0;margin:0 0 16px}
+.report-body .report-progress-steps>li{display:flex;align-items:center;gap:6px;flex:1;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;color:var(--muted);font-size:.75rem;line-height:1.4;overflow-wrap:normal}
+.report-body .report-progress-steps>li:before{content:none}.report-progress-steps li>span{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--line);border-radius:50%;background:white;flex:none;font-variant-numeric:tabular-nums}
+.report-body .report-progress-steps .current{color:var(--ink);font-weight:600}.report-progress-steps .current>span{background:var(--orange);border-color:var(--ink)}
+.report-progress-steps .complete>span{background:#17633B;border-color:#17633B;color:white}
+.report-body .report-progress-message{font-size:.875rem;line-height:1.6;margin:0}
+.report-progress-sent,.report-progress-delivered{background:#E2F3E6;border-color:#17633B}
+.report-progress-error{background:#FFE0D7;border-color:#B42318}
+@media(max-width:500px){.report-body .report-progress-steps{flex-direction:column;gap:10px}.report-progress{padding:16px}}
