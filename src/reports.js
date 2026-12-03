@@ -1,3 +1,4 @@
+import { renderEmail } from './email-template.js';
 import { readFile } from 'node:fs/promises';
 import { PARTS } from '../public/mapper.js';
 import { LAYER } from './rules.js';
@@ -64,7 +65,6 @@ export function reportSections(report) {
   ];
 }
 export function reportText(report,name='') { return `${name?`Hi ${name},\n\n`:''}${report.subject}\n\n${reportSections(report).map(([title,lines],i)=>`${i+1}. ${title}\n${lines.join('\n\n')}`).join('\n\n')}\n\n${report.disclaimer}\nWe don’t make or check clinical claims.\nThe F.Learning team`; }
-export function reportHtml(report,name='',origin='') {
-  const e=escapeHtml;
-  return `<!doctype html><html><body style="margin:0;background:#FCF8F3;color:#202833;font-family:Arial,sans-serif"><table role="presentation" width="100%"><tr><td align="center"><table role="presentation" width="600" style="max-width:100%;background:white"><tr><td style="padding:32px"><p>Hi ${e(name||'there')},</p><h1 style="font-size:26px">${e(report.subject)}</h1>${reportSections(report).map(([title,lines],i)=>`<h2 style="font-size:20px;border-top:2px solid #FF9333;padding-top:20px">${i+1}. ${e(title)}</h2>${lines.map(line=>`<p style="font-size:16px;line-height:1.6;overflow-wrap:anywhere">${e(line).replaceAll('\n','<br>')}</p>`).join('')}`).join('')}<p><a href="${e(origin+report.map.calculatorUrl)}" style="color:#8A3D00">Adjust your estimate</a></p><p><a href="https://flearningstudio.com/contact/" style="color:#8A3D00">Book a clarity review</a></p><p>${e(report.disclaimer)}</p><p>The F.Learning team</p></td></tr></table></td></tr></table></body></html>`;
+export function reportHtml(report,name='',origin='',logoSource=null) {
+  return renderEmail(report,reportSections(report),name,origin,logoSource);
 }

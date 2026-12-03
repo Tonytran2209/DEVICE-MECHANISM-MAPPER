@@ -9,6 +9,7 @@ import {hash} from './store.js';
 const ASSETS=new Map([
  ['/', ['index.html','text/html; charset=utf-8']],['/calculator',['index.html','text/html; charset=utf-8']],
  ...['app.js','mapper.js','pricing.js'].map(n=>['/'+n,[n,'text/javascript; charset=utf-8']]),
+ ['/assets/F-logo-email.png',['assets/F-logo-email.png','image/png']],
  ['/style.css',['style.css','text/css; charset=utf-8']],
  ...['processing-high-five.svg','F-logo-h-b.svg'].map(n=>['/assets/'+n,['assets/'+n,'image/svg+xml']]),
  ...['InterVariable.ttf','RethinkSans-SemiBold.ttf'].map(n=>['/assets/fonts/'+n,['assets/fonts/'+n,'font/ttf']])

@@ -50,9 +50,9 @@ test('webhook checks signature, raw body integrity and timestamp before acceptin
  assert.throws(()=>verifyWebhook(body+' ',h,{RESEND_WEBHOOK_SECRET:secret}));assert.throws(()=>verifyWebhook(body,{...h,'svix-timestamp':'1'},{RESEND_WEBHOOK_SECRET:secret}));
 });
 test('email retries reuse provider idempotency key and refuse ambiguous sends after 23h',async()=>{
- const m=decorateMap(decide(patch.answers,patch.extraction)),report=buildReport(patch.answers,m,patch.extraction,patchPlan);const row={id:randomUUID(),created_at:new Date(),email:'owner@example.com',first_name:'Tester',report};let key;
- const fetcher=async(_url,request)=>{key=request.headers['Idempotency-Key'];return {ok:true,json:async()=>({id:'mail'})};};
- assert.equal(await sendReport(row,env,fetcher),'mail');assert.equal(key,`device-report/${row.id}`);
+ const m=decorateMap(decide(patch.answers,patch.extraction)),report=buildReport(patch.answers,m,patch.extraction,patchPlan);const row={id:randomUUID(),created_at:new Date(),email:'owner@example.com',first_name:'Tester',report};let key,payload;
+ const fetcher=async(_url,request)=>{key=request.headers['Idempotency-Key'];payload=JSON.parse(request.body);return {ok:true,json:async()=>({id:'mail'})};};
+ assert.equal(await sendReport(row,env,fetcher),'mail');assert.equal(key,`device-report/${row.id}`);assert.ok(payload.from.startsWith('F.Learning Studio <'));assert.ok(payload.html.includes('src="cid:flearning-logo"'));assert.equal(payload.attachments[0].content_id,'flearning-logo');assert.equal(Buffer.from(payload.attachments[0].content,'base64').subarray(1,4).toString(),'PNG');assert.equal((payload.html.match(/Part [1-9] of 9/g)||[]).length,9);
  await assert.rejects(sendReport({...row,created_at:new Date(Date.now()-24*3600000)},env,fetcher),/manual review/);
 });
 test('worker records retryable failure without scheduling duplicate emails or stopping other tasks',async()=>{

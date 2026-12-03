@@ -125,3 +125,9 @@ Email retries use a stable Resend idempotency key and a persistent job state. Au
 ## Design credits
 
 Uses the supplied F.Learning logo and locally hosted Rethink Sans/Inter with their OFL licenses. Design refinement used unslop by Damir Sokolovsky (https://heydamir.design/unslop, CC BY 4.0) and Ponytail (https://github.com/DietrichGebert/ponytail, MIT). The processing SVG is traced from the user-supplied artwork.
+
+### Report email branding
+
+The sender display name is F.Learning Studio; EMAIL_FROM still controls the actual sending address. The original brand SVG is exported to public/assets/F-logo-email.png (640 × 140) and embedded as a CID inline attachment. The HTML uses email-safe tables, Arial fallbacks, inline styles, responsive width, and preserves all nine report sections. Plain text remains included.
+
+Inbox avatars are controlled by the receiving mail client, not the HTML template. In Lark, inspect the received original message authentication results (SPF, DKIM, DMARC) before diagnosing a question-mark identity indicator. A verified Resend domain alone does not prove the received message passed every check. BIMI display also depends on receiver support; do not promise Lark will display a BIMI logo. Changing DMARC affects other senders on the domain and needs an inventory before enforcement.
