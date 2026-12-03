@@ -1,62 +1,35 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="480" height="224" viewBox="0 0 480 224" fill="none">
-<title>From a device to a clear mechanism map</title>
+<title>Scattered device details become a clear five-scene story</title>
 <style>
-.line{stroke:#101716;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
-.device{transform-origin:169px 102px;animation:rock 6.4s cubic-bezier(.45,0,.55,1) infinite}
-.signal{stroke-dasharray:125;stroke-dashoffset:125;animation:signal 6.4s ease-in-out infinite}
-.route{stroke-dasharray:5 9;animation:route 6.4s linear infinite}
-.node{animation:light 6.4s ease-in-out infinite}.n2{animation-delay:.25s}.n3{animation-delay:.5s}.n4{animation-delay:.75s}
-.spark{transform-origin:230px 48px;animation:spark 6.4s ease-in-out infinite}
-@keyframes rock{0%,100%{transform:rotate(-2deg)}45%,65%{transform:rotate(2deg)}}
-@keyframes signal{0%,12%{stroke-dashoffset:125;opacity:0}20%{opacity:1}48%,78%{stroke-dashoffset:0;opacity:1}94%,100%{stroke-dashoffset:0;opacity:0}}
-@keyframes route{0%,100%{stroke-dashoffset:0;opacity:.35}45%,75%{opacity:1}99%{stroke-dashoffset:-56}}
-@keyframes light{0%,25%,100%{fill:#FCF8F3}42%,70%{fill:#FFCC21}}
-@keyframes spark{0%,20%,85%,100%{opacity:.25;transform:scale(.9)}40%,65%{opacity:1;transform:scale(1)}}
-@media(prefers-reduced-motion:reduce){.device,.signal,.route,.node,.spark{animation:none}.signal{stroke-dashoffset:0;opacity:1}.node{fill:#FFCC21}}
+.ink{stroke:#202833;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.detail{transform-box:fill-box;transform-origin:center;animation:gather 5.6s cubic-bezier(.45,0,.25,1) infinite}
+.d2{animation-delay:.18s}.d3{animation-delay:.36s}
+.arrow{animation:arrow 5.6s ease-in-out infinite}
+.scene{animation:reveal 5.6s ease-in-out infinite}.s2{animation-delay:.15s}.s3{animation-delay:.3s}.s4{animation-delay:.45s}.s5{animation-delay:.6s}
+.trace{stroke-dasharray:116;stroke-dashoffset:116;animation:connect 5.6s ease-in-out infinite}
+@keyframes gather{0%,12%{transform:translate(0,0);opacity:1}38%,66%{transform:translate(90px,0);opacity:0}80%,100%{transform:translate(0,0);opacity:1}}
+@keyframes arrow{0%,12%,85%,100%{transform:translateX(0);opacity:.4}35%,65%{transform:translateX(10px);opacity:1}}
+@keyframes reveal{0%,25%,92%,100%{transform:translateY(5px);opacity:.28}46%,74%{transform:translateY(0);opacity:1}}
+@keyframes connect{0%,32%{stroke-dashoffset:116;opacity:1}62%,76%{stroke-dashoffset:0;opacity:1}90%,100%{stroke-dashoffset:0;opacity:0}}
+@media(prefers-reduced-motion:reduce){.detail,.arrow,.scene,.trace{animation:none}.detail{opacity:1}.scene,.arrow{opacity:1}.trace{stroke-dashoffset:0;opacity:1}}
 </style>
-<!-- A slightly imperfect drawing frame, echoing the supplied studio illustration. -->
-<g class="line">
-<path d="m77 42 186-2-1 126-185 2 0-126Z"/>
-<path d="M78 41h185M78 167l184-1" opacity=".2"/>
-<path d="M26 154c12-43 15-80 46-80" stroke-dasharray="4 9"/>
-<path d="m60 68 12 6-11 8"/>
-<circle cx="26" cy="154" r="4" fill="#101716"/>
-<path d="M34 154H15"/>
-</g>
-<g class="device">
-<path d="M104 93c3-21 16-37 38-39 21-2 54-2 75 6 16 6 26 24 25 41-2 22-15 42-37 47-21 5-59 2-80-7-17-7-25-27-21-48Z" fill="#FF9333"/>
-<path class="line" d="M111 77c6-12 16-18 30-20m-36 38c-3 20 3 35 18 44m94-76c14 7 22 20 22 36-1 16-7 30-20 40"/>
-<path d="M157 70c17-9 38 2 40 20 4 18-8 35-26 37-18 2-34-10-34-28 0-13 7-24 20-29Z" fill="#FFCC21"/>
-<path class="line" d="M180 78c-11-6-25-1-28 10-4 11 2 23 13 27"/>
-<path class="line signal" d="M126 103h20l8-14 12 27 12-24 8 11h27"/>
-<path class="line" d="m124 51 12-17 22 17m34 98 17 17-47-15"/>
-</g>
-<!-- Structure, process and outcome become one connected map. -->
-<g class="line">
-<path d="M265 105h30m0-61v122m0-122h35m-35 41h35m-35 40h35m-35 41h35"/>
-<path class="route" d="M265 105h30V44h35" stroke="#A44C0A"/>
-<path class="route" d="M295 105v61h35" stroke="#A44C0A"/>
-<circle cx="295" cy="105" r="5" fill="#FF9333"/>
-<rect class="node" x="332" y="29" width="99" height="30" rx="8"/>
-<rect class="node n2" x="332" y="70" width="99" height="30" rx="8"/>
-<rect class="node n3" x="332" y="110" width="99" height="30" rx="8"/>
-<rect class="node n4" x="332" y="151" width="99" height="30" rx="8"/>
-<path d="M346 44h9m10 0h49M346 85h9m10 0h35M346 125h9m10 0h44M346 166h9m10 0h39" stroke-width="2.5"/>
-</g>
-<g fill="#FCF8F3" stroke="#101716" stroke-width="2.5" stroke-linejoin="round">
-<rect x="73" y="37" width="9" height="9" rx="2" fill="#101716"/>
-<rect x="165" y="36" width="9" height="9" rx="2"/>
-<rect x="258" y="35" width="9" height="9" rx="2" fill="#101716"/>
-<rect x="72" y="100" width="9" height="9" rx="2"/>
-<rect x="258" y="100" width="9" height="9" rx="2"/>
-<rect x="73" y="162" width="9" height="9" rx="2" fill="#101716"/>
-<rect x="165" y="162" width="9" height="9" rx="2"/>
-<rect x="257" y="162" width="9" height="9" rx="2" fill="#101716"/>
-</g>
-<g class="line spark" stroke="#FFCC21"><path d="m226 24 6-11m9 20 13-5m-43-9-2-11"/></g>
-<g class="line"><path d="m439 169-13-8 4 17 3-6 6-3Z" fill="#101716"/>
-<path d="m88 199 5-7 5 7-5 7-5-7Zm161 0 5-7 5 7-5 7-5-7Z" fill="#FCF8F3"/>
-<path d="M109 199h128" stroke-dasharray=".1 12" stroke-width="5"/>
-<path d="m166 199 6-9 6 9-6 9-6-9Z" fill="#FF9333"/>
-</g>
+<!-- Three simple notes: the user's starting description. -->
+<g class="detail ink"><path d="m35 50 62-5 4 35-63 4-3-34Z" fill="#FFFFFF"/><path d="m49 60 34-3m-33 13 23-2"/></g>
+<g class="detail d2 ink"><path d="m28 100 67 3-2 35-66-3 1-35Z" fill="#FFCC21"/><path d="m42 113 34 2m-34 10 23 1"/></g>
+<g class="detail d3 ink"><path d="m45 155 57-4 3 32-58 4-2-32Z" fill="#FFFFFF"/><path d="m58 165 30-2m-29 12 20-2"/></g>
+<!-- One directional action, with plenty of quiet space. -->
+<g class="arrow ink"><path d="M130 112h40m-12-12 13 12-13 12"/></g>
+<!-- The mapper's output: five ordered moments, connected into one story. -->
+<rect x="200" y="42" width="247" height="145" rx="16" fill="#FFFFFF" class="ink"/>
+<path d="M220 65h61" class="ink" stroke-width="4"/>
+<path d="M220 79h111" stroke="#A5A7A6" stroke-width="3" stroke-linecap="round"/>
+<path d="M239 120h168" stroke="#D9DDE3" stroke-width="3" stroke-linecap="round"/>
+<path class="trace" d="M239 120h168" stroke="#FF9333" stroke-width="4" stroke-linecap="round" pathLength="116"/>
+<g class="scene s1 ink"><rect x="221" y="102" width="30" height="36" rx="7" fill="#FF9333"/><path d="M236 113v13"/></g>
+<g class="scene s2 ink"><rect x="265" y="102" width="30" height="36" rx="7" fill="#FFEADA"/><path d="M276 113h7l-7 12h7"/></g>
+<g class="scene s3 ink"><rect x="309" y="102" width="30" height="36" rx="7" fill="#FFCC21"/><path d="M320 113h7l-5 5 5 1v6h-7"/></g>
+<g class="scene s4 ink"><rect x="353" y="102" width="30" height="36" rx="7" fill="#FFEADA"/><path d="m372 125 0-12-7 8h9"/></g>
+<g class="scene s5 ink"><rect x="397" y="102" width="30" height="36" rx="7" fill="#FF9333"/><path d="M416 113h-7v6h7v6h-7"/></g>
+<path d="M222 159h103m-103 10h68" stroke="#A5A7A6" stroke-width="3" stroke-linecap="round"/>
+<g fill="#595959" font-family="Arial, sans-serif" font-size="13"><text x="27" y="212">Your details</text><text x="267" y="212">A clear device story</text></g>
 </svg>

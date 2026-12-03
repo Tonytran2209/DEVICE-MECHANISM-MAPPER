@@ -75,6 +75,9 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
    }
    if(!['GET','HEAD'].includes(req.method)){res.setHeader('Allow','GET, HEAD');throw new AppError('METHOD_NOT_ALLOWED','Method not allowed.',405);}
    const asset=ASSETS.get(path);if(!asset)throw new AppError('NOT_FOUND','Not found.',404);
+   // Only allowlisted, repository-owned SVGs need embedded animation styles.
+   // Keep scripts, external resources and document navigation disabled.
+   if(asset[1]==='image/svg+xml')res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'none'; base-uri 'none'; form-action 'none'; sandbox");
    const body=await readFile(new URL('../public/'+asset[0],import.meta.url));res.writeHead(200,{'Content-Type':asset[1],'Cache-Control':'no-cache'});res.end(req.method==='HEAD'?undefined:body);
   }catch(error){
    const status=error instanceof AppError?error.status:503,code=error instanceof AppError?error.code:'SERVICE_ERROR';

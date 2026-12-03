@@ -59,3 +59,11 @@ test('worker records retryable failure without scheduling duplicate emails or st
  const store=new TestStore(),id=randomUUID();store.reports.set(id,{id,answers:patch.answers,result:decorateMap(decide(patch.answers,patch.extraction)),extraction:patch.extraction});store.jobs.push({id:1,kind:'report',report_id:id,attempts:1});
  const worker=startWorker(store,{outline:async()=>{throw new Error('down');}},env);await worker.tick();await worker.stop();assert.equal(store.failed.code,'JOB_ERROR');assert.equal(store.jobs.length,0);
 });
+test('owned SVG assets can animate while scripts and external resources stay blocked',async t=>{
+ const {url}=await setup(t);
+ const svg=await fetch(url+'/assets/mechanism-map-loop.svg');assert.equal(svg.status,200);
+ const policy=svg.headers.get('content-security-policy');assert.ok(policy.includes("style-src 'unsafe-inline'"));assert.ok(policy.includes("script-src 'none'"));assert.ok(policy.includes("default-src 'none'"));
+ assert.ok((await svg.text()).includes('@keyframes gather'));
+ const page=await fetch(url+'/');assert.ok(!page.headers.get('content-security-policy').includes('unsafe-inline'));
+ const still=await fetch(url+'/assets/mechanism-map-still.svg');assert.equal(still.status,200);assert.ok(!(await still.text()).includes('@keyframes'));
+});
