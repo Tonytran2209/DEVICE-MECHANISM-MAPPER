@@ -159,8 +159,14 @@ dialog{border:var(--outline);border-radius:16px;box-shadow:var(--panel-shadow);p
 
 .map-illustration{width:360px;max-width:100%;margin:0 0 24px}
 .map-illustration picture,.map-illustration img{display:block;width:100%;height:auto}
-.motion-toggle{display:block;background:none;border:0;padding:8px 0;min-height:32px;color:var(--muted);font-size:.6875rem;text-decoration:underline;text-underline-offset:3px}
-.motion-toggle:hover{color:var(--ink)}
-@media(max-width:600px){.map-illustration{width:300px;margin-bottom:16px}.motion-toggle{min-height:36px}}
-@media(prefers-reduced-motion:reduce){.motion-toggle{display:none}}
-@media print{.motion-toggle{display:none}.map-illustration{width:260px}}
+@media(max-width:600px){.map-illustration{width:300px;margin-bottom:16px}}
+
+@media print{.map-illustration{width:260px}}
+
+/* A distinct progress group, separate from the question and its controls. */
+.quiz-tracker{margin-top:32px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px 12px}
+.tracker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--line);font-size:.75rem;font-weight:600;color:var(--muted)}
+.tracker-heading>span:last-child{font-variant-numeric:tabular-nums;color:var(--ink)}
+.quiz-tracker .step-list{margin:12px 0 0;gap:4px}
+.quiz-tracker .step-list li{padding:8px;gap:10px;font-size:.8125rem}
+@media(max-width:700px){.quiz-aside{display:block}.quiz-aside .studio-logo{margin:0 0 20px}.quiz-tracker{margin-top:0;padding:12px;background:var(--white)}.tracker-heading{padding:0 0 10px}.quiz-tracker .step-list{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.quiz-tracker .step-list li{display:flex;justify-content:center;min-height:32px;padding:4px 0;border:0;box-shadow:none;background:none}.quiz-tracker .step-name{display:none}.quiz-tracker .step-dot{width:28px;height:28px}.quiz-shell{gap:20px}}
