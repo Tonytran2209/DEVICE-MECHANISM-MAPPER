@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="224" viewBox="0 0 480 224" fill="none">
+<title>From a device to a clear mechanism map</title>
+<style>.line{stroke:#101716;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.node{fill:#FFCC21}</style>
+<!-- A slightly imperfect drawing frame, echoing the supplied studio illustration. -->
+<g class="line">
+<path d="m77 42 186-2-1 126-185 2 0-126Z"/>
+<path d="M78 41h185M78 167l184-1" opacity=".2"/>
+<path d="M26 154c12-43 15-80 46-80" stroke-dasharray="4 9"/>
+<path d="m60 68 12 6-11 8"/>
+<circle cx="26" cy="154" r="4" fill="#101716"/>
+<path d="M34 154H15"/>
+</g>
+<g class="device">
+<path d="M104 93c3-21 16-37 38-39 21-2 54-2 75 6 16 6 26 24 25 41-2 22-15 42-37 47-21 5-59 2-80-7-17-7-25-27-21-48Z" fill="#FF9333"/>
+<path class="line" d="M111 77c6-12 16-18 30-20m-36 38c-3 20 3 35 18 44m94-76c14 7 22 20 22 36-1 16-7 30-20 40"/>
+<path d="M157 70c17-9 38 2 40 20 4 18-8 35-26 37-18 2-34-10-34-28 0-13 7-24 20-29Z" fill="#FFCC21"/>
+<path class="line" d="M180 78c-11-6-25-1-28 10-4 11 2 23 13 27"/>
+<path class="line signal" d="M126 103h20l8-14 12 27 12-24 8 11h27"/>
+<path class="line" d="m124 51 12-17 22 17m34 98 17 17-47-15"/>
+</g>
+<!-- Structure, process and outcome become one connected map. -->
+<g class="line">
+<path d="M265 105h30m0-61v122m0-122h35m-35 41h35m-35 40h35m-35 41h35"/>
+<path class="route" d="M265 105h30V44h35" stroke="#A44C0A"/>
+<path class="route" d="M295 105v61h35" stroke="#A44C0A"/>
+<circle cx="295" cy="105" r="5" fill="#FF9333"/>
+<rect class="node" x="332" y="29" width="99" height="30" rx="8"/>
+<rect class="node n2" x="332" y="70" width="99" height="30" rx="8"/>
+<rect class="node n3" x="332" y="110" width="99" height="30" rx="8"/>
+<rect class="node n4" x="332" y="151" width="99" height="30" rx="8"/>
+<path d="M346 44h9m10 0h49M346 85h9m10 0h35M346 125h9m10 0h44M346 166h9m10 0h39" stroke-width="2.5"/>
+</g>
+<g fill="#FCF8F3" stroke="#101716" stroke-width="2.5" stroke-linejoin="round">
+<rect x="73" y="37" width="9" height="9" rx="2" fill="#101716"/>
+<rect x="165" y="36" width="9" height="9" rx="2"/>
+<rect x="258" y="35" width="9" height="9" rx="2" fill="#101716"/>
+<rect x="72" y="100" width="9" height="9" rx="2"/>
+<rect x="258" y="100" width="9" height="9" rx="2"/>
+<rect x="73" y="162" width="9" height="9" rx="2" fill="#101716"/>
+<rect x="165" y="162" width="9" height="9" rx="2"/>
+<rect x="257" y="162" width="9" height="9" rx="2" fill="#101716"/>
+</g>
+<g class="line spark" stroke="#FFCC21"><path d="m226 24 6-11m9 20 13-5m-43-9-2-11"/></g>
+<g class="line"><path d="m439 169-13-8 4 17 3-6 6-3Z" fill="#101716"/>
+<path d="m88 199 5-7 5 7-5 7-5-7Zm161 0 5-7 5 7-5 7-5-7Z" fill="#FCF8F3"/>
+<path d="M109 199h128" stroke-dasharray=".1 12" stroke-width="5"/>
+<path d="m166 199 6-9 6 9-6 9-6-9Z" fill="#FF9333"/>
+</g>
+</svg>

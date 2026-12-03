@@ -11,7 +11,7 @@ const ASSETS=new Map([
  ...['app.js','mapper.js','pricing.js','icons.js'].map(n=>['/'+n,[n,'text/javascript; charset=utf-8']]),
  ['/assets/F-logo-email.png',['assets/F-logo-email.png','image/png']],
  ['/style.css',['style.css','text/css; charset=utf-8']],
- ...['processing-high-five.svg','F-logo-h-b.svg'].map(n=>['/assets/'+n,['assets/'+n,'image/svg+xml']]),
+ ...['processing-high-five.svg','F-logo-h-b.svg','mechanism-map-loop.svg','mechanism-map-still.svg'].map(n=>['/assets/'+n,['assets/'+n,'image/svg+xml']]),
  ...['InterVariable.ttf','RethinkSans-SemiBold.ttf'].map(n=>['/assets/fonts/'+n,['assets/fonts/'+n,'font/ttf']])
 ]);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
