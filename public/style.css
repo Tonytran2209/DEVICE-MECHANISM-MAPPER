@@ -170,3 +170,18 @@ dialog{border:var(--outline);border-radius:16px;box-shadow:var(--panel-shadow);p
 .quiz-tracker .step-list{margin:12px 0 0;gap:4px}
 .quiz-tracker .step-list li{padding:8px;gap:10px;font-size:.8125rem}
 @media(max-width:700px){.quiz-aside{display:block}.quiz-aside .studio-logo{margin:0 0 20px}.quiz-tracker{margin-top:0;padding:12px;background:var(--white)}.tracker-heading{padding:0 0 10px}.quiz-tracker .step-list{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-top:12px}.quiz-tracker .step-list li{display:flex;justify-content:center;min-height:32px;padding:4px 0;border:0;box-shadow:none;background:none}.quiz-tracker .step-name{display:none}.quiz-tracker .step-dot{width:28px;height:28px}.quiz-shell{gap:20px}}
+
+/* Notebook surface stays behind solid reading and input panels. */
+body{min-height:100svh;background-color:var(--paper);background-image:linear-gradient(rgba(89,89,89,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(89,89,89,.045) 1px,transparent 1px);background-size:24px 24px}
+@media(min-width:701px){
+ .quiz-shell{align-items:stretch}
+ .quiz-aside{display:flex;flex-direction:column;padding-bottom:0}
+ .quiz-tracker{flex:1;display:flex;flex-direction:column}
+ .quiz-tracker .step-list{flex:1;align-content:space-between}
+ .quiz-card:not(.calculator){display:flex;flex-direction:column}
+ #quiz-form{display:flex;flex-direction:column;flex:1}
+ #quiz-form .quiz-bottom{margin-top:auto;padding-top:28px}
+ #quiz-form .input-meta{margin-bottom:32px}
+ #quiz-form .options{margin-bottom:32px}
+}
+@media print{body{background:white;background-image:none}}
