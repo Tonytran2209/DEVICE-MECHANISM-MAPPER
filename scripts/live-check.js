@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {OpenAI} from '../src/ai.js';
+import {Store} from '../src/store.js';
+import {normalizeAnswers,decide} from '../src/rules.js';
+import {buildReport,decorateMap} from '../src/reports.js';
+const patch={q1:'A wearable patch that records heart rhythm for 14 days and sends the data to the cardiologist.',q2:'Doctors or surgeons',q3:'Sales meetings and reps',q4:['What it does inside the body','The results or data it produces'],q5:['Brochure','Slide deck'],q6:'',q7:''};
+const pen={q1:'A reusable insulin pen that allows patients to select a prescribed dose and administer insulin through a subcutaneous injection.',q2:'Patients',q3:'Training people to use it',q4:['How it works inside the device'],q5:['Brochure','Filmed video'],q6:'Patients think pressing the injection button means the full dose has been delivered immediately.',q7:'A large dose display and a dose confirmation mechanism.'};
+const store=new Store(process.env.DATABASE_URL),ai=new OpenAI();
+try{
+ await store.ready();
+ for(const [name,input] of [['patch',patch],['pen',pen]]){
+  const answers=normalizeAnswers(input),extraction=await ai.extract(answers),map=decorateMap(decide(answers,extraction));
+  assert.equal(map.main,name==='patch'?'False Certainty':'Transfer Failure');assert.equal(map.style,'3D');
+  if(name==='patch'){assert.deepEqual(map.missing,['What happens']);assert.ok(map.described['What happens']);assert.ok(map.described['How it connects']);assert.equal(map.described['Why it matters'],'');}
+  else{assert.equal(map.sceneData[3].missing,false);assert.equal(map.sceneData[4].missing,true);}
+  const plan=await ai.outline(answers,map,extraction),report=buildReport(answers,map,extraction,plan);
+  assert.equal(report.sections.outline[0].layer,'Application');assert.equal(new Set(report.sections.outline.map(s=>s.layer)).size,4);
+  console.log(JSON.stringify({case:name,facts:extraction.facts.length,missing:map.missing,scenes:report.sections.outline.length,price:map.price,verified:true}));
+ }
+ console.log('Live AI and database checks passed. No emails sent.');
+}finally{await store.close();}

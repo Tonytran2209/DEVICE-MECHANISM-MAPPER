@@ -1,0 +1,73 @@
+{
+  "version": "2026-12-03.1",
+  "hashes": {
+    "concept": "2c417beaaaef59769be151511fb6934bb61185068eb193a8a3b6ba91cafc0797",
+    "client": "3ae31b0188a88c1325c6571b20b55a09ed51166a7ea753b53f8d5a99b39cfdca"
+  },
+  "concepts": {
+    "False Certainty": {
+      "id": "concept-1",
+      "name": "False Certainty",
+      "definition": "Người học tưởng họ hiểu vì explanation dễ theo dõi, nhưng thực tế không hiểu cách hệ thống hoạt động",
+      "mechanism": "- Narrative rõ → tạo cảm giác dễ hiểu\n- Nhưng mechanism bị ẩn, relationship không thấy",
+      "research": "- Illusion of Explanatory Depth - Rozenblit & Keil (2002)\nPeople believe they understand complex systems more deeply than they actually do.\nWhen asked to explain the mechanism, their understanding collapses.\n- Processing Fluency - Alter & Oppenheimer (2009)\nInformation that is easier to process is perceived as:\n- more understandable\n- more familiar\n- more truthful\nFluency can create illusory understanding.",
+      "solution": "Effective explanations must reveal structure and mechanism, not only narrative flow >> Mechanism Visibility\n- Reveal mechanism\n- Show system",
+      "source": "concept-ownership-library.md",
+      "sourceSection": "3. UNDERSTANDING FAILURE LIBRARY (CORE ASSET)"
+    },
+    "Cognitive Overload": {
+      "id": "concept-2",
+      "name": "Cognitive Overload",
+      "definition": "Người học không hiểu vì quá nhiều thông tin vượt khả năng xử lý của working memory",
+      "mechanism": "- Too many elements\n- Không có structure",
+      "research": "- Cognitive Load Theory - Sweller (1988)\nWorking memory has limited capacity for processing new information.\nExcess load reduces comprehension and learning.\n- Working Memory Model - Baddeley & Hitch (1974)\nWorking memory resources are limited and easily overloaded.",
+      "solution": "Reduce cognitive load by structuring information >> Information Structuring & Guide Attention\n- Chunking\n- Visual hierarchy",
+      "source": "concept-ownership-library.md",
+      "sourceSection": "3. UNDERSTANDING FAILURE LIBRARY (CORE ASSET)"
+    },
+    "Concept Fragmentation": {
+      "id": "concept-3",
+      "name": "Concept Fragmentation",
+      "definition": "Người học hiểu từng phần nhưng không thấy được mối quan hệ → không hiểu hệ thống",
+      "mechanism": "- Không có system view\n- Không có relationship mapping",
+      "research": "- Schema Theory\nKnowledge is stored as structured schemas in long-term memory.\nLearning requires integrating information into coherent structures.\n- Mental Model Research\nUnderstanding complex systems requires constructing internal models of how components interact.",
+      "solution": "Explanations should reveal system structure >> Structural Coherence (or Build Mental Model)\n- System maps\n- Relationship diagrams",
+      "source": "concept-ownership-library.md",
+      "sourceSection": "3. UNDERSTANDING FAILURE LIBRARY (CORE ASSET)"
+    },
+    "Transfer Failure": {
+      "id": "concept-4",
+      "name": "Transfer Failure",
+      "definition": "Người học hiểu lý thuyết nhưng không áp dụng được trong thực tế",
+      "mechanism": "- Không có context\n- Không simulate situation",
+      "research": "- Transfer of Learning Research - Perkins & Salomon\nLearning transfer requires connecting knowledge to contexts of application.\n- Situated Cognition - Brown, Collins, Duguid\nKnowledge is best applied when learned within meaningful contexts.",
+      "solution": "Explanations should connect knowledge to real situations >> Contextualized Learning\n- Scenario\n- Contextual learning",
+      "source": "concept-ownership-library.md",
+      "sourceSection": "3. UNDERSTANDING FAILURE LIBRARY (CORE ASSET)"
+    }
+  },
+  "cases": {
+    "Vocareum": {
+      "id": "client-vocareum",
+      "name": "Vocareum",
+      "problem": "\"Vocareum needs the video to show that AI education is no longer optional, but institutions cannot scale it safely without controlled cloud access, LMS integration, GPU access, budget control, and simpler deployment.\"",
+      "values": "Product realism, platform accuracy, visual continuity — they prefer animation that shows platform and infrastructure benefits clearly rather than overly conceptual storytelling.",
+      "use": "Use this when your claim is about technical products that need to be explained to non-technical buyers - where the challenge is showing the value without losing the accuracy of how the product actually works.",
+      "source": "client-insight-library.md",
+      "page": 11,
+      "approved": true,
+      "approval": "User explicitly approved both client names and quotations in this project chat on 2026-12-03."
+    },
+    "UV Smart": {
+      "id": "client-uv-smart",
+      "name": "UV Smart",
+      "problem": "\"UV Smart had been 'spending money on marketing activities, but money was not coming in' - they started doing more direct activities themselves to optimize costs and needed materials that make complex medical-device selling easier.\"",
+      "values": "Fast response, flexible support, strategic suggestions, reusable content - Fatou said when she sends things at night, she wakes up with answers.",
+      "use": "Use this when your claim is about medical device marketing - where the gap between the technical product and the buyer's understanding needs a partner who understands both the device complexity and the sales context, not just one or the other.",
+      "source": "client-insight-library.md",
+      "page": 20,
+      "approved": true,
+      "approval": "User explicitly approved both client names and quotations in this project chat on 2026-12-03."
+    }
+  }
+}

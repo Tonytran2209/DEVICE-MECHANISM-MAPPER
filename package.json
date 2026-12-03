@@ -3,11 +3,19 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test": "node --test",
-    "check": "node --check server.js && node --check public/app.js && node --check public/mapper.js"
+    "test": "node --test test/*.test.js",
+    "check": "node scripts/check.js",
+    "knowledge:build": "node scripts/build-knowledge.js"
+  },
+  "dependencies": {
+    "ajv": "^8.20.0",
+    "google-auth-library": "^11.3.4",
+    "pg": "^8.23.1"
   }
 }

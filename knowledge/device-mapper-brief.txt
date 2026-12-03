@@ -1,0 +1,613 @@
+LEAD MAGNET: DEVICE MECHANISM MAPPER
+Dự án thuộc: Team Marketing.
+End User: Các khách hàng tiềm năng tới từ những công ty Medical Device, Pharma và Medtech (thiết bị y tế, dược phẩm). Họ muốn show lợi ích, tác dụng của thiết bị y tế hoặc sản phẩm y tế tới người mua (bệnh viện, cơ sở y tế, nhà phân phối).Tuy nhiên thông tin hoặc cách họ ‘truyền đạt’ có thể đang khó hiểu, nặng lý thuyết, chưa phù hợp với người mua.
+Mục đích của Tool: User thấy được khả năng tư vấn của F trong việc phân tích material và audience, chỉ ra vấn đề mà format của họ đang gặp + đưa ra gợi ý về content và format phù hợp. Họ thấy là: ”À bên này có kinh nghiệm và chuyên môn đấy, có phân tích và đánh giá thuyết phục đấy”. Bằng cách: 
+Khách upload lên ngắn gọn thông mô tả thông tin về thiết bị, sản phẩm + audience của họ
+>> Khách nhận lại:
+Bản phân tích ngắn gọn và đề xuất về content, format, est pricing
+Gửi về email Full report phân tích và gợi ý chi tiết về content outline 
+→ Qua đó, thu hút và chuyển đổi khách hàng tiềm năng cho F
+User flow
+
+Thời gian trải nghiệm mong muốn: Chỉ mất dưới 3 phút để trả lời câu hỏi và nhận được kết quả.
+
+
+Chi tiết
+Output minh họa = Prototype
+1
+User truy cập trang Medical device & pharma use-case page hoặc 3D animation service page. >>  Ấn vào CTA “Map my device” trên banner
+
+2
+Tool lần lượt dẫn user trả lời 7 câu hỏi
+
+3
+Tool dựa trên câu trả lời của user + dựa trên logic 8 bước brief này cung cấp >> Generate ra Kết quả phân tích và tư vấn ngắn gọn, customize theo input user đưa, gồm 4 nội dung 
+ Xem Example 1 - Heart patch và 2 - Insulin pen trong Prototype.
+Phần này có rule rõ ràng theo 8 bước ở phần 3. Logic đi từ Answer tới Kết quả - gồm 8 step
+4
+User nhập email để nhận Full report gửi về email
+Tool dựa trên câu trả lời của user + dựa trên logic brief cung cấp >> Generate ra full report gồm 9 mục bao gồm:
+Các Kết quả ngắn gọn đã show ở web
+Thêm các phần chi tiết hơn, cụ thể xem trong brief
+ Xem Example - Email 1 và 2 trong Prototype
+
+Phần full report gửi về email này sẽ cần kéo AI vào generate để customize theo khách.
+5
+Tool collect email của user + câu trả lời của 7 question vào 1 sheet, lưu trong Drive của team MKT
+
+
+Nội dung hiển thị và logic của tool
+1. Intro screen/Banner:
+Headline: Can your buyers explain how your device works after the pitch?
+Sub: Describe your device in a few lines. Get a first story for your video in five scenes, the part your material is most likely missing, and an estimated price. About 3 minutes.
+Button: Map my device
+Small print: Please don't include confidential information. We don't make or check clinical claims.
+
+2. Question:
+#
+Question
+Answers
+1
+Describe your device in 2 or 3 sentences: what it is, who uses it, what it does. (required)
+Free text. Ví dụ: "A wearable patch that records heart rhythm for 14 days and sends the data to the cardiologist."
+2
+Who mainly needs to understand it? (pick one)
+Doctors or surgeons
+Nurses, technicians or other people who operate it
+Procurement or hospital management
+Patients
+Investors
+3
+What is the content for? (pick one)
+Sales meetings and reps
+Training people to use it
+A launch or trade show
+Fundraising
+Patient information
+4
+Which parts can't people see for themselves? (Pick all that apply)
+How it works inside the device
+What it does inside the body
+How it fits the clinical workflow
+The results or data it produces
+5
+What do you use to explain it today? (Pick all that apply)
+Brochure
+Slide deck
+Filmed video
+Animation
+Nothing yet
+6
+What do people most often get wrong about it? (optional)
+Free text
+7
+What makes it different from the alternatives? (optional)
+Free text
+ 
+3. Logic đi từ Answer tới Kết quả - gồm 8 step
+BẢN TIẾNG ANH ĐỂ AI ĐỌC – mục 3. PART A
+Bản Việt để team hiểu nếu cần
+
+4. Kết quả hiển thị - gồm 4 vùng nội dung
+Block
+Nội dung
+Hình ảnh minh họa bằng prototype 
+(xem rõ hơn trong Example Heart patch)
+Logic chạy ngầm và kết quả hiển thị dựa vào
+01
+Verdict: 
+Kết luận chung về kết qả, gồm 1 tiêu đề lớn và 1 dòng phụ
+
+Step 1, 2, 4 
+02
+Your Device's Story: 
+Tiêu đề các phân cảnh chính F tư vấn nên có trong video giới thiệu về sản phẩm của user. Gồm 5 Scenes, kèm tag các tag highlight chỗ cần lưu ý
+
+Steps 2, 3, 5
+03
+Format & Price: 
+Đề xuất Style, Visual Detail, Length, Add-ons và Estimated Price.
+
+Mong muốn UI UX có thể show luôn các style như đã show trong Cost calculator.
+
+Khi bấm vào nút dẫn tới Cost calculator thì các option được chọn sẵn theo answer của user và có estimated price luôn.
+
+Step 6
+04
+Next Steps: 
+Show NÚT Email Full Outline cùng một vài dòng nội dung đi kèm, và CTA 
+
+Step 7
+
+5. Full report gửi về email - gồm 9 mục nội dung
+Một vài mẫu: Xem example email 1 và 2 trong link prototype
+Mô tả nội dung các mục, có gì khác so với Kết quả hiển thị trực tiếp (4 vùng nội dung) (Mô tả bằng tiếng Anh cho AI đọc):
+Mục
+Nội dung đối chiếu với Kết quả hiển thị trực tiếp
+1. Your device and your audience
+Tóm tắt về sản phẩm và audience của user.
+Sử dụng answer từ Q1 đến Q5
+2. 4-layer map
+Sử dụng nội dung ở BLOCK 2 Your device story, note rõ status (những tag highlight)
+3. What's going wrong
+Gồm 2 ý chính:
+Mô tả vấn đề, tình huống khớp với dự án của họ. Ví dụ: doctor xem tài liệu pitching device của bạn, họ gật đầu như đã hiểu nhưng 1 tuần sau họ vẫn thắc mắc những thứ có trong bản pitch. >> AI sẽ cần tự tổng hợp và generate ra, viết kỹ hơn dựa vào logic Step 1 và kết quả BLOCK 1 - VERDICT
+Trích xuất nghiên cứu liên quan tới vấn đề ở trên >> Trích xuất từ Concept ownership library, KHÔNG bịa đặt hay lấy từ nguồn ngoài
+4. What works
+AI sẽ cần tự tổng hợp và generate ra, viết kỹ hơn dựa vào logic Step 1 và kết quả BLOCK  2- Your device story
+5. Scene outline
+AI sẽ generate và draft outline 6-8 cảnh, sử dụng answer của Q1, 6, 7. 
+Every layer used at least once, starting with Application; anything not described becomes a [bracketed] placeholder, never invented content
+6. Questions for your clinical team
+AI generate ra bộ câu hỏi cho user (công ty thiết bị) quay về đặt câu hỏi cho Clinical team của họ. Câu hỏi dựa vào: Every "Tell us more" layer, every placeholder in the outline, and always the question about approved claims
+7. Format
+Sử dụng logic và nội dung ở Step 6
+8. Client case
+Sử dụng logic và nội dung ở Step 7, kèm một câu quote ứng với Client đó trong Client Insight Library nếu có
+9. Next step
+Hướng dẫn khách hàng chuẩn bị và liên hệ với F. Văn bản cố định nội dung như mẫu
+Dòng hiển thị "Once that's fixed" (tức là kết quả phụ, cần để ý tới ngoài kết quả chính F đã phân tích)
+Dựa vào logic ở Step 8. Vấn đề thứ hai cần lưu ý, nếu có. Hiển thị sau Section 04
+
+Bảng câu hỏi người dùng cần chọn/trả lời
+#
+Question
+Answers
+Used in Part A
+1
+Describe your device in 2 or 3 sentences: what it is, who uses it, what it does. (required)
+Free text. Example shown: "A wearable patch that records heart rhythm for 14 days and sends the data to the cardiologist."
+Step 3 (what's described), step 5 (scene drafts)
+2
+Who mainly needs to understand it? (pick one)
+Doctors or surgeons
+Nurses, technicians or other people who operate it
+Procurement or hospital management
+Patients
+Investors
+Step 2 (missing part), step 4 (audience word), step 7 (case), step 8
+3
+What is the content for? (pick one)
+Sales meetings and reps
+Training people to use it
+A launch or trade show
+Fundraising
+Patient information
+Step 1 (main result), step 5 (scene list), step 6 (format)
+4
+Which parts can't people see for themselves? (Pick all that apply)
+How it works inside the device
+What it does inside the body
+How it fits the clinical workflow
+The results or data it produces
+Step 2, step 4, step 6 (style), step 8
+5
+What do you use to explain it today? (Pick all that apply)
+Brochure
+Slide deck
+Filmed video
+Animation
+Nothing yet
+Step 2 (missing part), step 4 (material word)
+6
+What do people most often get wrong about it? (optional)
+Free text
+Step 3, step 5 (training scene 4)
+7
+What makes it different from the alternatives? (optional)
+Free text
+Step 3, step 5 (scene 5)
+
+How the result is worked out
+This part is the logic only: what the tool decides from the answers, step by step. Part B (section 4) shows where each decision appears on screen. Steps 1 to 3 run first because later steps use them.
+Step 1: the main result
+Taken straight from question 3. Explaining a device is, by Concept Ownership Library, a False Certainty problem, so no points are added up.
+Question 3
+Main result
+Why
+Training people to use it
+Transfer Failure
+Users may know how it works, yet still use it wrongly in a real setting.
+Any other answer
+False Certainty
+Buyers follow the pitch but can't repeat how it works or why it's different.
+Step 2: the missing part of the story
+Every device story has four parts:
+Part
+What it covers
+What it is
+What the device is made of and what it touches
+How it connects
+How the parts, the body and the people link up
+What happens
+The steps, in order, cause and effect
+Why it matters
+How the audience uses it in real life
+A part is missing when the audience needs it (question 2) and the material they use today tends to leave it out (question 5).
+Question 2
+Parts this audience needs
+Doctors or surgeons
+What it is, What happens, Why it matters
+People who operate it
+What happens, Why it matters
+Procurement or management
+What it is, Why it matters
+Patients
+What happens, Why it matters
+Investors
+What it is, Why it matters
+
+Question 5 (all answers combined)
+Parts it tends to leave out
+Why
+Brochure or deck, with no video or animation
+What happens
+A page can list steps but can't show them happening
+Filmed video, and question 4 includes inside the body or the device
+What it is, What happens
+A camera can't see inside
+Nothing yet
+All four
+Nothing exists yet
+Animation
+none
+
+If more than two parts are missing, keep the first two in table order. If none is missing, use the needed part that question 1 says nothing about. If every needed part is covered, nothing is missing.
+Example: doctors need What it is, What happens and Why it matters; a brochure and deck leave out What happens. The overlap is What happens, so the missing part is What happens.
+Step 3: which parts the description covers
+For each of the four parts, the tool checks whether questions 1, 6 and 7 say anything about it. Each part is either described or not described yet. The tool never fills a gap with its own clinical claims, figures, regulatory status or named competitors.
+Step 4: the verdict line
+First matching row wins. [Audience] and [material] come from the word tables below.
+When
+Verdict line
+Main result is Transfer Failure (step 1)
+"Knowing how it works isn't the same as using it right. [Audience] need to see it in a real ward or clinic."
+Missing part is What happens (step 2), and question 5 is brochure and/or deck only
+"Your [material] lists the steps. [Audience] need to see them happen."
+Question 5 includes filmed video, and question 4 includes inside the body or the device
+"Your video shows the outside. [Audience] need to see what happens inside the [body / device]."
+Question 5 is nothing yet
+"You're starting fresh. Here's the story [audience] need to see."
+Missing part is Why it matters
+"You've described how it works. [Audience] also need to see why it matters to them."
+Missing part is How it connects
+"[Audience] need to see how the parts connect before the steps make sense."
+Missing part is What it is
+"[Audience] need the full picture first: what the device is made of and what it touches."
+Nothing is missing
+"Your story has all four parts. The next step is making each one easy to see."
+
+Question 2
+[Audience]
+Doctors or surgeons
+Doctors
+People who operate it
+Your users
+Procurement or management
+Buyers
+Patients
+Patients
+Investors
+Investors
+
+Question 5
+[material]
+Brochure only
+brochure
+Slide deck only
+deck
+Both
+brochure and deck
+Second line, by main result: False Certainty → "Show how it works, one step at a time, and they'll be able to explain it back." Transfer Failure → "Show it in use, in their own setting, and they'll get it right when it counts."
+Step 5: the five scenes
+The scene list depends on the main result (step 1). Each scene is drafted from the part it belongs to (step 3).
+Scene
+Sales, launch, fundraising, patient information
+Training
+Drafted from
+1
+Why it matters: the moment [audience] reach for a device like this
+The real setting: where and when users pick it up
+Why it matters
+2
+What it is: the device and what it touches
+What it is: the device and its main parts
+What it is
+3
+How it connects
+What happens as you use it, step by step
+How it connects / What happens
+4
+What happens: the steps, in order
+The step people get wrong
+What happens / question 6
+5
+What to remember: the one difference
+If something goes wrong
+Question 7 / question 1
+If the source for a scene is not described, the scene is marked missing and gets the fixed line for it:
+Missing scene
+Line
+Why it matters / The real setting
+"Add the moment [audience] reach for your device. This is usually what convinces them."
+What it is
+"Add what the device is made of. People need the parts before the process."
+How it connects
+"Add how the device links to the body or the people around it."
+What happens / What happens as you use it
+"Add what happens, step by step. This is the part people remember."
+What to remember
+"Add what makes it different. Without it, the video ends on a description, not a reason to choose you."
+The step people get wrong
+"Add the step users most often get wrong. That's where the video should slow down."
+If something goes wrong
+"Add what users should do when something doesn't go as expected."
+Material tag. A scene whose part is the missing part (step 2) and is described (step 3) gets an accent tag saying the person's current material doesn't show it. That is where a video adds the most. If the part is not described, the scene shows only the grey "Missing" tag instead.
+Part
+Scene it tags (sales etc.)
+Scene it tags (training)
+Why it matters
+1
+1 (The real setting)
+What it is
+2
+2
+How it connects
+3
+none
+What happens
+4
+3 (What happens as you use it)
+
+Question 5
+Tag text
+Brochure only
+"Your brochure doesn't show this"
+Slide deck only
+"Your deck doesn't show this"
+Brochure and deck
+"Your brochure and deck don't show this"
+Filmed video (with inside the body or device)
+"Your video can't show this"
+Nothing yet, or animation
+No tag (the verdict line already covers it)
+Step 6: format and price
+Style (first matching row wins):
+When
+Style
+Reason
+Question 4 includes inside the device, and question 3 is training
+3D
+"3D lets people see the hands and the internals in the same shot."
+Question 4 includes inside the device
+3D
+"The mechanism sits inside the device, so it needs to be seen in space."
+Question 4 includes inside the body
+3D
+"The mechanism sits inside the body, so it needs to be seen in space."
+Main result is Transfer Failure
+2D character
+"People need to see the knowledge used in situations like theirs."
+Question 3 is patient information
+2D character
+"Patients take in information more easily from people like them."
+Anything else
+Motion graphics
+"Layered diagrams can reveal how the system works, one step at a time."
+
+Question 3
+Visual detail
+Length
+Launch or trade show
+Premium: "cinematic and impactful, built for launches, events and investors."
+About 1 minute
+Fundraising
+Premium (same line)
+About 2 minutes
+Sales
+Standard: "custom and polished, right for client-facing content."
+About 2 minutes
+Patient information
+Standard (same line)
+About 2 minutes
+Training
+Standard (same line)
+About 3 minutes
+Add-ons: always scriptwriting and human voice-over.
+Price: the calculator's own rates applied to exactly these choices, shown as a range.
+Step 7: client case
+Question 2 is procurement or investors → Vocareum: "Vocareum needed a technical platform explained to non-technical buyers without losing accuracy." Anyone else → UV Smart: "UV Smart needed materials that make complex medical-device selling easier."
+Step 8: second failure (emailed report only)
+First match: question 2 is people who operate it and the main result isn't Transfer Failure → Transfer Failure.
+Question 4 includes the clinical workflow → Concept Fragmentation.
+Question 4 has three or more answers → Cognitive Overload.
+Otherwise none.
+This appears only in the emailed report, as "Once that's fixed, watch for".
+
+What the result screen shows
+This part is presentation only: what sits where, in what order, and which step from Part A fills it. No new rules here.
+The screen is built around what a medtech marketer or founder expects after 3 minutes: a first story for their own device, what their material misses, and a format with a price. Plain words only; failure names and research stay in the emailed report.
+#
+Block
+What the person sees
+Filled by
+1
+Verdict
+One large line, then one smaller line under it
+Step 4
+2
+Your device's story
+Five scene cards side by side (stacked on mobile). Each card: scene title and one line of "what we see". A card can carry one tag: accent tag "Your [material] doesn't show this" (the gap in their current material), or grey tag "Missing" with its fixed line (nothing described yet)
+Step 2,3 and 5
+3
+Format and price
+One card: style with its reason, visual detail, length, add-ons, then "Estimated $[low] to $[high]" and the button "Adjust in the calculator" (opens the calculator with these choices selected)
+Step 6
+5
+Next steps
+Main button "Email me the full outline" with the small line "8 scenes, questions for your clinical team, and why this structure works." Link "Talk it through with us". One client line underneath
+Step 7
+Not on screen (in the emailed report instead): the failure name and headline, the research, the three video requirements, and "Once that's fixed, watch for" (step 8).
+
+Extra in the emailed report
+The full scene outline: 6 to 8 scenes, each tagged with its part of the story, with any gaps shown as [bracketed] placeholders.
+"Questions for your clinical team": every part "not described yet", every placeholder, and always the question about approved claims.
+The F.Learning diagnosis behind the verdict: the failure name, why it happens (with research), the three video requirements, and "Once that's fixed, watch for" when it applies.
+The line "This outline is a starting point, not a script. Every claim is confirmed by your team before production."
+Sample report for the example in section 5
+This is the full email the person receives after leaving their email, for the heart-rhythm patch in section 5 (doctors, sales, inside the body and the data it produces, brochure and deck, questions 6 and 7 left blank). Words in [brackets] are filled in automatically. Parts that change with the answers are marked in the table after the sample.
+Subject: Your device map: what doctors need to see
+Hi [First name],
+Thanks for mapping your device with us. Below is the full map, a first outline for a video, and the questions worth taking to your clinical team before anything is made.
+Your device and your audience
+You described a wearable patch that records heart rhythm for 14 days and sends the data to the cardiologist. Your audience is doctors, the content is for sales, and the parts they can't see for themselves are what happens inside the body and the data the patch produces. Today you explain it with a brochure and a slide deck.
+The four parts of your story
+Layer
+What it covers for your device
+Status
+What it is
+The patch, the heart, the rhythm data, the cardiologist
+From your description
+How it connects
+The patch sits on the body and reads the heart's rhythm; the data travels to the cardiologist
+From your description
+What happens
+Records for 14 days, sends the data, the cardiologist reviews it
+Likely missing from your material. Static pages can list the steps, but can't show them happening.
+Why it matters to doctors
+Not described yet
+Tell us more (link to contact)
+What's going wrong: it feels clear, but the mechanism is still hidden
+Think of the last time a doctor sat through your pitch. They followed every slide and nodded at the right moments. A week later, a colleague asks them what makes your patch different, and the answer comes out vague. Nothing was wrong with the slides. The explanation simply felt easier to follow than it was to remember.
+Researchers call this the illusion of explanatory depth: people believe they understand how something works far better than they can actually explain it (Rozenblit & Keil, 2002). Smooth, easy-to-read material makes it worse, because how easily we take something in feels like understanding (Alter & Oppenheimer, 2009, on processing fluency).
+What works: reveal the mechanism
+Doctors remember what they have seen work. Show the mechanism one layer at a time: what the patch is made of, how it connects to the heart and the cardiologist, and, above all, what happens over those 14 days. For your video, that means:
+Show what happens inside the device and the body, step by step.
+Show the one difference from the alternatives at the moment it matters.
+End on the one sentence a buyer should be able to repeat.
+A first scene outline
+A starting point for discussion, not a script. Every claim is confirmed by your team before production.
+Scene
+Layer
+What we see
+1
+Application
+A cardiologist faced with a patient whose symptoms come and go
+2
+System
+The patch, the heart and the cardiologist introduced as one system
+3
+Structure
+The patch placed on the chest; a line shows the link to the heart's rhythm
+4
+Process
+Day 1 to day 14: the rhythm recorded continuously, shown as a growing timeline
+5
+Process
+The data travelling from the patch to the cardiologist
+6
+Process
+The cardiologist reviewing the 14-day record
+7
+Application
+[Your key difference, once confirmed] shown at the moment it matters
+8
+Application
+The one sentence a doctor should repeat to a colleague
+Questions for your clinical team
+How does a cardiologist decide a patient needs this patch, and what do they do with the results? (Application layer)
+What makes the patch different from the alternatives doctors use today?
+Which parts of the 14-day recording should be shown, and which simplified?
+How does the data reach the cardiologist, and what do they see when it arrives?
+Which claims about the patch are approved for use in sales material?
+The format we'd recommend
+3D: the mechanism sits inside the body, so it needs to be seen in space.
+Standard detail: custom and polished, right for client-facing content.
+About 2 minutes.
+Scriptwriting and human voice-over.
+[See your estimate] (opens the cost calculator with these choices selected)
+A team that faced the same problem
+UV Smart, a medical device company in infection control, had been "spending money on marketing activities, but money was not coming in". They needed material that made complex medical devices selling easier. [Read the case study]
+Next step
+Take the questions in part 6 to your clinical team. When you have the answers, book a free 20-minute clarity review and we'll turn this outline into a plan with you. [Book a clarity review]
+Or simply reply to this email.
+The F.Learning team
+We don't make or check clinical claims. Every statement in your video is confirmed by your own clinical and regulatory team.
+
+What changes with the answers
+Part of the report
+Comes from
+1. Your device and your audience
+Questions 1 to 5, written as sentences
+2. 4-layer map
+Block 1, with a status for each layer: from your description, likely missing, or tell us more
+3. What's going wrong
+The main result (section 3): a short scene that fits question 3, then the research for that failure (shared tab, "In the emailed report")
+4. What works
+The main result's design principle, plus the three lines from block 5
+5. Scene outline
+6 to 8 scenes drafted from questions 1, 6 and 7, every layer used at least once, starting with Application; anything not described becomes a [bracketed] placeholder, never invented content
+6. Questions for your clinical team
+Every "Tell us more" layer, every placeholder in the outline, and always the question about approved claims
+7. Format
+Block 6, with the same reasons
+8. Client case
+Block 7, plus one quote from that client's record in the Client Insight Library when one exists
+9. Next step
+Always the clinical-team step, the clarity review and a reply
+"Once that's fixed" (not in this example)
+When block 8 was shown, a short part after part 4 on the second failure and its first fix
+AM to confirm each client may be quoted by name before launch.
+
+Example: from answers to screen
+Answers: Q1 "A wearable patch that records heart rhythm for 14 days and sends the data to the cardiologist." · Q2 doctors · Q3 sales · Q4 inside the body, and the data it produces · Q5 brochure and slide deck · Q6 and Q7 left blank.
+Part A, the logic (ko phải cái hiển thị)
+Step
+Result
+1 Main result
+False Certainty (Q3 is sales)
+2 Missing part
+What happens (doctors need it; brochure and deck leave it out)
+3 Described
+What it is, How it connects, What happens: described from Q1. Why it matters: not described yet
+4 Verdict
+"Your brochure and deck list the steps. Doctors need to see them happen." + "Show how it works, one step at a time, and they'll be able to explain it back."
+5 Scenes
+1 missing (Why it matters not described) · 2 to 4 drafted from Q1 · 5 missing (Q7 blank)
+6 Format
+3D (inside the body) · Standard · about 2 minutes · scriptwriting and human voice-over
+7 Case
+UV Smart (doctors)
+8 Second failure
+None
+Part B, the screen:
+Block
+
+What the screen shows
+1
+
+Your brochure and deck list the steps. Doctors need to see them happen.
+Show how it works, one step at a time, and they'll be able to explain it back.
+2
+scene 1 Why it matters:
+Grey tag Missing: "Add the moment doctors reach for your device. This is usually what convinces them."
+
+scene 2 What it is
+A wearable patch on the chest, recording the heart's rhythm
+
+scene 3 How it connects
+The patch reads the heart; the data travels to the cardiologist
+
+scene 4 What happens
+14 days of recording, the data sent, the cardiologist reviewing it. Accent tag "Your brochure and deck don't show this"
+
+scene 5 What to remember
+Grey tag Missing: "Add what makes it different. Without it, the video ends on a description, not a reason to choose you."
+3
+
+3D, "The mechanism sits inside the body, so it needs to be seen in space." · Standard · about 2 minutes · scriptwriting and human voice-over · "Estimated $[low] to $[high]" · Adjust in the calculator
+4
+
+Email me the full outline · Talk it through with us · UV Smart line
+Read together: the verdict says what their brochure misses, scene 4 shows that exact part with the tag, and the two grey cards say what to add.
+Two of the five scenes show "Missing" here on purpose: the person sees exactly what to add, and has a reason to email for the full outline or talk to us.
