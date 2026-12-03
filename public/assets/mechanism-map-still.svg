@@ -11,13 +11,11 @@
 <rect x="200" y="42" width="247" height="145" rx="16" fill="#FFFFFF" class="ink"/>
 <path d="M220 65h61" class="ink" stroke-width="4"/>
 <path d="M220 79h111" stroke="#A5A7A6" stroke-width="3" stroke-linecap="round"/>
-<path d="M239 120h168" stroke="#D9DDE3" stroke-width="3" stroke-linecap="round"/>
-<path class="trace" d="M239 120h168" stroke="#FF9333" stroke-width="4" stroke-linecap="round" pathLength="116"/>
+<path class="trace" d="M236 120H412" stroke="#FF9333" stroke-width="4" stroke-linecap="round" pathLength="176"/>
 <g class="scene s1 ink"><rect x="221" y="102" width="30" height="36" rx="7" fill="#FF9333"/><path d="M236 113v13"/></g>
 <g class="scene s2 ink"><rect x="265" y="102" width="30" height="36" rx="7" fill="#FFEADA"/><path d="M276 113h7l-7 12h7"/></g>
 <g class="scene s3 ink"><rect x="309" y="102" width="30" height="36" rx="7" fill="#FFCC21"/><path d="M320 113h7l-5 5 5 1v6h-7"/></g>
 <g class="scene s4 ink"><rect x="353" y="102" width="30" height="36" rx="7" fill="#FFEADA"/><path d="m372 125 0-12-7 8h9"/></g>
 <g class="scene s5 ink"><rect x="397" y="102" width="30" height="36" rx="7" fill="#FF9333"/><path d="M416 113h-7v6h7v6h-7"/></g>
 <path d="M222 159h103m-103 10h68" stroke="#A5A7A6" stroke-width="3" stroke-linecap="round"/>
-<g fill="#595959" font-family="Arial, sans-serif" font-size="13"><text x="27" y="212">Your details</text><text x="267" y="212">A clear device story</text></g>
 </svg>
