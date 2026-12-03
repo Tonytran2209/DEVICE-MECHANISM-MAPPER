@@ -1,6 +1,6 @@
 # Device Mechanism Mapper
 
-A responsive frontend quiz for F.Learning Studio, based on the supplied Device Mechanism Mapper brief and prototype. Cream surfaces, orange actions, black outlines and a bespoke SVG device storyboard follow the supplied visual reference.
+A responsive frontend quiz for F.Learning Studio, based on the supplied Device Mechanism Mapper brief and prototype. The quiz opens directly without a site header, hero, supporting marketing sections or footer. Brand colors, Rethink Sans headings, Inter body text and the original orange/gray logo follow the supplied F.Learning brand guidelines.
 
 ## Run locally
 
@@ -56,7 +56,7 @@ Do not put API keys in `public/`. Add rate limits, abuse controls and consent ap
 
 ## Files
 
-- `public/index.html`: semantic shell and native SVG illustration
+- `public/index.html`: quiz-only semantic shell
 - `public/style.css`: responsive visual system
 - `public/app.js`: UI state, local drafts, result and download
 - `public/mapper.js`: questions, rules, outline and clinical prompts
@@ -65,4 +65,14 @@ Do not put API keys in `public/`. Add rate limits, abuse controls and consent ap
 
 ## Design workflow credit
 
-Design refinement used unslop by Damir Sokolovsky (https://heydamir.design/unslop, https://x.com/heydamir), licensed CC BY 4.0. Brand and content are supplied for F.Learning Studio. The interface follows the user's visual reference; no external image generation or remote font dependencies are used.
+Design refinement used unslop by Damir Sokolovsky (https://heydamir.design/unslop, https://x.com/heydamir), licensed CC BY 4.0. Brand and content are supplied for F.Learning Studio. The interface uses the supplied brand assets and locally hosted fonts; no external image generation or runtime font service is used. The Ponytail plugin (DietrichGebert/ponytail, MIT) guided the minimal implementation approach.
+
+## Brand implementation notes
+
+- Source: the user-supplied `Flearning-Brand-Identity-Guidelines.md` (1.0-draft, 2026-10-30) and `flearning-assets/`.
+- Confirmed source values: orange `#FF9333`, orange pastel `#FFEADA`, Rethink Sans headings, Inter body, original `F-logo-h-b.svg` copied unchanged.
+- Neutral 50 uses the label value `#FCF8F3`; the source document records an unresolved mismatch with the screenshot pixel color.
+- Ink `#202833`, control border `#767676`, subtle border `#D9DDE3`, spacing and component values are adopted from the document’s proposed UI extension; they are not represented as independently approved brand rules.
+- Heading/body fonts are hosted under `public/assets/fonts/`, with SIL Open Font License files. Runtime requests stay same-origin.
+- Hero, global header, footer and the supporting marketing section have been removed. The SVG logo lives inside the quiz aside, not a global navigation/header.
+- All quiz rules, local persistence, previews and text downloads remain frontend-only.
