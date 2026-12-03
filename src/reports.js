@@ -1,3 +1,4 @@
+import {customerReport} from './customer-report.js';
 import { renderEmail } from './email-template.js';
 import { readFile } from 'node:fs/promises';
 import { PARTS } from '../public/mapper.js';
@@ -51,20 +52,20 @@ export function buildReport(answers, map, extraction, plan) {
 }
 export const escapeHtml = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function reportSections(report) {
-  const s=report.sections,fmt=s.format,p=fmt.price;
+  const s=customerReport(report).sections,fmt=s.format,p=fmt.price;
   return [
     ['Your device and your audience',[s.device.description,`Audience: ${s.device.audience}. Purpose: ${s.device.purpose}.`,`Hidden parts: ${s.device.hidden.join('; ')}. Current material: ${s.device.materials.join(', ')}.`]],
     ['Your four-layer map',s.layers.map(l=>`${l.part} (${l.layer}): ${l.text} — ${l.descriptionStatus}; ${l.materialStatus}.`)],
-    ["What's going wrong",[s.problem.scenario,s.problem.verdict,s.problem.definition,s.problem.research,`Source: ${s.problem.source}, ${s.problem.sourceSection} (${s.problem.sourceId}).`]],
+    ["What's going wrong",[s.problem.scenario,s.problem.verdict,s.problem.definition,s.problem.research]],
     ['What works',[s.works.principle,...s.works.requirements,...(s.works.secondary?[`Once that's fixed, watch for ${s.works.secondary.name}: ${s.works.secondary.definition}`,`First fix: ${s.works.secondary.firstFix}`]:[])]],
     ['Scene outline',s.outline.map(o=>`${o.number}. ${o.layer} — ${o.text}`)],
     ['Questions for your clinical team',s.questions],
     ['Format',[`${fmt.style} / ${fmt.detail} / About ${fmt.minutes} minutes`,fmt.reason,fmt.addons.join(' and '),`Estimated USD ${p.low.toLocaleString('en-US')} to ${p.high.toLocaleString('en-US')} (ballpark, not a quote).`, `Rates: ${p.version}.`]],
-    ['Client case',s.client?[s.client.name,s.client.problem,`What they valued: ${s.client.values}`,`Source: ${s.client.source}, page ${s.client.page} (${s.client.id}).`]:['Client case is awaiting publication approval.']],
+    ['Client case',s.client?[s.client.name,s.client.problem,`What they valued: ${s.client.values}`]:['Client case is awaiting publication approval.']],
     ['Next step',[s.next.text,s.next.url,'Or simply reply to this email.']]
   ];
 }
 export function reportText(report,name='') { return `${name?`Hi ${name},\n\n`:''}${report.subject}\n\n${reportSections(report).map(([title,lines],i)=>`${i+1}. ${title}\n${lines.join('\n\n')}`).join('\n\n')}\n\n${report.disclaimer}\nWe don’t make or check clinical claims.\nThe F.Learning team`; }
 export function reportHtml(report,name='',origin='',logoSource=null) {
-  return renderEmail(report,reportSections(report),name,origin,logoSource);
+  return renderEmail(customerReport(report),reportSections(report),name,origin,logoSource);
 }

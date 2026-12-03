@@ -1,3 +1,4 @@
+import {retrySeconds} from './report-plan.js';
 import pg from 'pg';
 import { readFile } from 'node:fs/promises';
 import { createHash,randomUUID } from 'node:crypto';
@@ -32,9 +33,9 @@ export class Store {
     }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
   }
   async getReport(id,token){const {rows}=await this.pool.query('SELECT r.* FROM mapper_reports r JOIN mapper_maps m ON r.map_id=m.id WHERE r.id=$1 AND m.token_hash=$2',[id,hash(token)]);if(!rows[0])throw new AppError('NOT_FOUND','Report not found.',404);return rows[0];}
-  async claim(){
+  async claim(kind=null){
     const lockId=randomUUID();
-    const {rows}=await this.pool.query(`UPDATE mapper_jobs SET state='working',locked_at=now(),lock_id=$1,attempts=attempts+1 WHERE id=(SELECT id FROM mapper_jobs WHERE (state='pending' AND available_at<=now()) OR (state='working' AND locked_at<now()-interval '5 minutes') ORDER BY available_at FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`,[lockId]);return rows[0];
+    const {rows}=await this.pool.query(`UPDATE mapper_jobs SET state='working',locked_at=now(),lock_id=$1,attempts=attempts+1 WHERE id=(SELECT id FROM mapper_jobs WHERE ($2::text IS NULL OR kind=$2) AND ((state='pending' AND available_at<=now()) OR (state='working' AND locked_at<now()-interval '90 seconds')) ORDER BY CASE kind WHEN 'email' THEN 0 WHEN 'report' THEN 1 ELSE 2 END,available_at FOR UPDATE SKIP LOCKED LIMIT 1) RETURNING *`,[lockId,kind]);return rows[0];
   }
   async jobData(job){const {rows}=await this.pool.query('SELECT r.*,m.answers,m.extraction,m.result FROM mapper_reports r JOIN mapper_maps m ON r.map_id=m.id WHERE r.id=$1',[job.report_id]);return rows[0];}
   async complete(job,report=null,providerId=null){
@@ -43,22 +44,32 @@ export class Store {
       const locked=await c.query("UPDATE mapper_jobs SET state='done',lock_id=NULL,locked_at=NULL WHERE id=$1 AND lock_id=$2 RETURNING id",[job.id,job.lock_id]);
       if(!locked.rowCount){await c.query('ROLLBACK');return;}
       if(job.kind==='report'){
-        await c.query("UPDATE mapper_reports SET report=$2,state='generated' WHERE id=$1",[job.report_id,report]);
+        await c.query("UPDATE mapper_reports SET report=$2,state='generated',generated_at=now() WHERE id=$1",[job.report_id,report]);
         await c.query("INSERT INTO mapper_jobs(report_id,kind) VALUES($1,'email'),($1,'sheet') ON CONFLICT DO NOTHING",[job.report_id]);
       }
-      if(job.kind==='email')await c.query("UPDATE mapper_reports SET state='sent',provider_id=$2,sent_at=now() WHERE id=$1",[job.report_id,providerId]);
+      if(job.kind==='email'){await c.query("UPDATE mapper_reports SET state='sent',provider_id=$2,sent_at=now() WHERE id=$1",[job.report_id,providerId]);await this.reconcileDelivery(c);}
       await c.query('COMMIT');
     }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
   }
   async fail(job,code){
     const exhausted=job.attempts>=4;
-    await this.pool.query("UPDATE mapper_jobs SET state=$3,available_at=now()+$4*interval '1 second',locked_at=NULL,lock_id=NULL,error_code=$5 WHERE id=$1 AND lock_id=$2",[job.id,job.lock_id,exhausted?'failed':'pending',Math.min(3600,30*2**job.attempts),code]);
+    await this.pool.query("UPDATE mapper_jobs SET state=$3,available_at=now()+$4*interval '1 second',locked_at=NULL,lock_id=NULL,error_code=$5 WHERE id=$1 AND lock_id=$2",[job.id,job.lock_id,exhausted?'failed':'pending',retrySeconds(job.attempts,job.kind),code]);
     if(exhausted&&job.kind!=='sheet')await this.pool.query("UPDATE mapper_reports SET state=$2 WHERE id=$1 AND state!='sent'",[job.report_id,job.kind==='report'?'generation_failed':'email_failed']);
   }
-  async recordDelivery(eventId,providerId,type){
+  async recordDelivery(eventId,providerId,type,occurredAt=new Date()){
     const c=await this.pool.connect();try{
-      await c.query('BEGIN');const inserted=await c.query('INSERT INTO mapper_webhook_events(id) VALUES($1) ON CONFLICT DO NOTHING RETURNING id',[eventId]);
-      if(inserted.rowCount)await c.query('UPDATE mapper_reports SET delivery_state=$2 WHERE provider_id=$1',[providerId,type]);await c.query('COMMIT');
+      await c.query('BEGIN');
+      await c.query('INSERT INTO mapper_webhook_events(id,provider_id,event_type,occurred_at) VALUES($1,$2,$3,$4) ON CONFLICT DO NOTHING',[eventId,providerId,type,occurredAt]);
+      await this.reconcileDelivery(c);
+      await c.query('COMMIT');
     }catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
+  }
+  async reconcileDelivery(client=this.pool){
+    await client.query(`UPDATE mapper_reports r SET delivery_state=e.event_type,delivery_updated_at=e.occurred_at,delivered_at=CASE WHEN e.event_type='email.delivered' THEN COALESCE(r.delivered_at,e.occurred_at) ELSE r.delivered_at END FROM (SELECT DISTINCT ON(provider_id) provider_id,event_type,occurred_at FROM mapper_webhook_events WHERE provider_id IS NOT NULL ORDER BY provider_id,occurred_at DESC) e WHERE r.provider_id=e.provider_id AND (r.delivery_updated_at IS NULL OR r.delivery_updated_at<e.occurred_at) AND NOT(COALESCE(r.delivery_state,'')='email.delivered' AND e.event_type IN ('email.sent','email.delivery_delayed'))`);
+  }
+  async checkDeliverySla(){
+    // Reconcile early webhook events that arrived before the send receipt was saved.
+    await this.reconcileDelivery();
+    const {rows}=await this.pool.query(`UPDATE mapper_reports SET sla_alerted_at=now() WHERE created_at<now()-interval '180 seconds' AND sla_alerted_at IS NULL AND delivered_at IS NULL AND COALESCE(delivery_state,'')!='email.delivered' RETURNING id,state,provider_id,delivery_state`);return rows;
   }
 }

@@ -8,7 +8,7 @@ F.Learning's seven-question quiz, server-side decision engine, evidence-based AI
 - PostgreSQL is required for analysis and durable reports/jobs; there is no in-memory production fallback.
 - The web process also polls the durable job queue. Jobs use `FOR UPDATE SKIP LOCKED`, a five-minute lease and a per-claim fence. Email and Sheet are separate jobs so one failure does not resend the other. Keep one replica initially.
 - OpenAI Responses API with Structured Outputs classifies exact quotes from Q1/Q6/Q7. A second call chooses evidence IDs for a 6–8-scene outline. The model cannot choose prices, verdict rules, references or case quotations.
-- Report prose uses tailored scenarios, source excerpts and the approved library concepts. Device facts are rendered from verbatim evidence rather than unconstrained model paraphrases. Missing material remains bracketed.
+- Report prose uses tailored scenarios and customer-facing summaries informed by the approved library concepts. Raw library excerpts and file citations are private. Device facts are rendered from verbatim evidence rather than unconstrained model paraphrases. Missing material remains bracketed.
 - Resend sends HTML and plain text. Google Sheets receives one lead row per report ID.
 
 ## Run locally
@@ -97,7 +97,7 @@ The processing popup waits for the real map API; cancellation aborts the browser
 
 - `knowledge/` is server-only and never exposed by static routes. Two full Markdown libraries and the original extracted brief are retained with source/version hashes.
 - `npm run knowledge:build` produces four concept records and the two audience-rule cases: UV Smart / Vocareum. Both names and quotations were explicitly approved by the user in the project chat on 2026-12-03. Broader library case approvals are not inferred.
-- Research is copied only from the supplied Concept Ownership Library. The Transfer Failure section uses that library's Perkins & Salomon / situated-cognition material; it does not introduce Barnett & Ceci from the prototype sample because it is absent from the supplied library.
+- Research topics are selected only from the supplied Concept Ownership Library and restated for the customer; no raw library prose, file names, page references, hashes or internal evidence IDs appear in customer output. The Transfer Failure section uses that library's Perkins & Salomon / situated-cognition material; it does not introduce Barnett & Ceci from the prototype sample because it is absent from the supplied library.
 - The actual Concept Library maps **System → components** and **Structure → relationships**. This takes priority over reversed labels in prototype samples. UI labels remain What it is / How it connects / What happens / Why it matters.
 - The eight-step brief controls results. When materials include Animation, it supersedes intrinsic static/video limitations; if necessary, fallback checks what Q1 does not describe. This resolves the brief's ambiguous mixed-media condition explicitly.
 - Q6 is a reported misunderstanding; it is never accepted as a positive clinical fact. Unsupported correction, duration, dosage, efficacy, regulatory approval or failure-response content stays missing.
@@ -131,3 +131,15 @@ Uses the supplied F.Learning logo and locally hosted Rethink Sans/Inter with the
 The sender display name is F.Learning Studio; EMAIL_FROM still controls the actual sending address. The original brand SVG is exported to public/assets/F-logo-email.png (640 × 140) and embedded as a CID inline attachment. The HTML uses email-safe tables, Arial fallbacks, inline styles, responsive width, and preserves all nine report sections. Plain text remains included.
 
 Inbox avatars are controlled by the receiving mail client, not the HTML template. In Lark, inspect the received original message authentication results (SPF, DKIM, DMARC) before diagnosing a question-mark identity indicator. A verified Resend domain alone does not prove the received message passed every check. BIMI display also depends on receiver support; do not promise Lark will display a BIMI logo. Changing DMARC affects other senders on the domain and needs an inventory before enforcement.
+
+### Report privacy and delivery target (2026-12-03)
+
+The latest user instruction makes both knowledge libraries private inputs. `customerReport()` is the only outward report projection, used by the report API and both email formats, including when an older saved report is rendered. Provenance stays in the server-side saved report for audit. Customer research summaries retain only the bibliographic names already present in the library. Client names approved in chat may appear with authored summaries, never raw library entries or quotations. `publicMap()` removes raw client-library records from the map API.
+
+The seven-answer popup opens and immediately POSTs `/api/maps`; the provider request starts after validation/rate checks. There is no animation timer gating the response. A second AI call, after the email form submission, selects the full-outline evidence. Its drafting budget is 45 seconds. A validated evidence-only outline is used when the planner is unavailable or the request has already queued for 45 seconds; missing device details remain placeholders.
+
+Delivery target: under 180 seconds from report request to recipient mail-server acceptance. This is an operational target, not an inbox delivery guarantee. Report lanes (2), email lanes (2) and a Sheet lane run independently every 500ms. Email API retries wait 5/15/30 seconds, reuse the same provider idempotency key and never create a second send to chase SMTP delays. Generated reports are available in the authenticated browser immediately, independent of email delivery. Google Sheets failures cannot delay email. Stale worker leases recover after 90 seconds.
+
+Report status includes requested/generated/provider-accepted/delivered timestamps and an overdue flag. A 15-second check logs `delivery_sla_exceeded` once per overdue request, with no email address or report content. Signed webhook events are stored before provider matching and reconciled after receipt persistence and during the periodic check, so early or repeated events are not lost. A delayed event cannot regress confirmed delivery.
+
+Resend may defer/retry messages after acceptance because of downstream SMTP or mailbox filtering. The historical test IDs show one message sent at 2026-12-03 09:10 UTC and delivered at 10:23 UTC, while another sent at 09:15 UTC was delivered at 09:16 UTC. The app cannot override a receiving provider's deferral. Inspect Resend's SMTP timeline and Lark Email Log for the specific rejection/deferral reason; do not change DNS or allowlists speculatively.

@@ -11,7 +11,7 @@ export async function sendReport(row,env=process.env,fetcher=fetch){
   // Resend retains keys for 24h; never retry ambiguous sends outside that window.
   if(Date.now()-new Date(row.created_at).getTime()>23*3600000)throw new AppError('EMAIL_REVIEW_REQUIRED','Report delivery needs manual review.',503);
   const response=await fetcher('https://api.resend.com/emails',{method:'POST',signal:AbortSignal.timeout(20000),headers:{Authorization:`Bearer ${env.RESEND_API_KEY}`,'Content-Type':'application/json','Idempotency-Key':`device-report/${row.id}`},body:JSON.stringify({from:brandedSender(env.EMAIL_FROM),to:[row.email],reply_to:env.EMAIL_REPLY_TO,subject:row.report.subject,html:reportHtml(row.report,row.first_name,env.PUBLIC_APP_URL,'cid:flearning-logo'),text:reportText(row.report,row.first_name),attachments:[{filename:'flearning-logo.png',content:(await readFile(new URL('../public/assets/F-logo-email.png',import.meta.url))).toString('base64'),content_type:'image/png',content_id:'flearning-logo'}]})});
-  if(!response.ok)throw new AppError('EMAIL_PROVIDER_ERROR','Email delivery failed.',503);
+  if(!response.ok){const detail=await response.json().catch(()=>({}));console.error(JSON.stringify({event:'email_provider_error',status:response.status,type:detail.name,reportId:row.id}));throw new AppError('EMAIL_PROVIDER_ERROR','Email delivery failed.',503);}
   const body=await response.json();if(!body.id)throw new AppError('EMAIL_PROVIDER_ERROR','Missing email receipt.',503);return body.id;
 }
 export function verifyWebhook(body,headers,env=process.env){

@@ -20,3 +20,13 @@ CREATE TABLE IF NOT EXISTS mapper_jobs (
 CREATE INDEX IF NOT EXISTS mapper_jobs_pending ON mapper_jobs(available_at) WHERE state IN ('pending','working');
 CREATE TABLE IF NOT EXISTS mapper_webhook_events (id text PRIMARY KEY, received_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS mapper_limits (key text PRIMARY KEY, hits integer NOT NULL DEFAULT 1, expires_at timestamptz NOT NULL);
+
+-- Additive delivery observability; preserve existing report/job records.
+ALTER TABLE mapper_reports ADD COLUMN IF NOT EXISTS generated_at timestamptz;
+ALTER TABLE mapper_reports ADD COLUMN IF NOT EXISTS delivered_at timestamptz;
+ALTER TABLE mapper_reports ADD COLUMN IF NOT EXISTS delivery_updated_at timestamptz;
+ALTER TABLE mapper_reports ADD COLUMN IF NOT EXISTS sla_alerted_at timestamptz;
+ALTER TABLE mapper_webhook_events ADD COLUMN IF NOT EXISTS provider_id text;
+ALTER TABLE mapper_webhook_events ADD COLUMN IF NOT EXISTS event_type text;
+ALTER TABLE mapper_webhook_events ADD COLUMN IF NOT EXISTS occurred_at timestamptz;
+CREATE INDEX IF NOT EXISTS mapper_webhook_provider ON mapper_webhook_events(provider_id,occurred_at DESC);

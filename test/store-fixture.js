@@ -8,9 +8,9 @@ export class TestStore{
  async getMap(id,token){const row=this.maps.get(id);if(!row||row.token!==token){const {AppError}=await import('../src/errors.js');throw new AppError('NOT_FOUND','Map not found.',404);}return row;}
  async requestReport(mapId,email,firstName){const prior=[...this.reports.values()].find(r=>r.map_id===mapId&&r.email===email);if(prior)return prior;const row={id:randomUUID(),map_id:mapId,email,first_name:firstName,state:'queued',created_at:new Date(),consent_at:new Date(),...this.maps.get(mapId)};row.id=randomUUID();this.reports.set(row.id,row);this.jobs.push({id:1,report_id:row.id,kind:'report',attempts:1});return row;}
  async getReport(id,token){const row=this.reports.get(id);if(!row){const {AppError}=await import('../src/errors.js');throw new AppError('NOT_FOUND','Report not found.',404);}await this.getMap(row.map_id,token);return row;}
- async claim(){return this.jobs.shift();}
+ async claim(kind=null){const i=this.jobs.findIndex(j=>!kind||j.kind===kind);return i<0?undefined:this.jobs.splice(i,1)[0];}
  async jobData(job){return this.reports.get(job.report_id);}
- async complete(job,report,provider){const row=this.reports.get(job.report_id);if(job.kind==='report'){row.report=report;row.state='generated';this.jobs.push({id:2,report_id:row.id,kind:'email',attempts:1},{id:3,report_id:row.id,kind:'sheet',attempts:1});}if(job.kind==='email'){row.state='sent';row.provider_id=provider;}}
+ async complete(job,report,provider){const row=this.reports.get(job.report_id);if(job.kind==='report'){row.report=report;row.state='generated';row.generated_at=new Date();this.jobs.push({id:2,report_id:row.id,kind:'email',attempts:1},{id:3,report_id:row.id,kind:'sheet',attempts:1});}if(job.kind==='email'){row.state='sent';row.provider_id=provider;row.sent_at=new Date();}}
  async fail(job,code){this.failed={job,code};}
  async recordDelivery(){this.eventReceived=true;}
 }

@@ -55,9 +55,9 @@ test('email retries reuse provider idempotency key and refuse ambiguous sends af
  assert.equal(await sendReport(row,env,fetcher),'mail');assert.equal(key,`device-report/${row.id}`);assert.ok(payload.from.startsWith('F.Learning Studio <'));assert.ok(payload.html.includes('src="cid:flearning-logo"'));assert.equal(payload.attachments[0].content_id,'flearning-logo');assert.equal(Buffer.from(payload.attachments[0].content,'base64').subarray(1,4).toString(),'PNG');assert.equal((payload.html.match(/Part [1-9] of 9/g)||[]).length,9);
  await assert.rejects(sendReport({...row,created_at:new Date(Date.now()-24*3600000)},env,fetcher),/manual review/);
 });
-test('worker records retryable failure without scheduling duplicate emails or stopping other tasks',async()=>{
+test('worker recovers from planner failure with a grounded outline and schedules one email',async()=>{
  const store=new TestStore(),id=randomUUID();store.reports.set(id,{id,answers:patch.answers,result:decorateMap(decide(patch.answers,patch.extraction)),extraction:patch.extraction});store.jobs.push({id:1,kind:'report',report_id:id,attempts:1});
- const worker=startWorker(store,{outline:async()=>{throw new Error('down');}},env);await worker.tick();await worker.stop();assert.equal(store.failed.code,'JOB_ERROR');assert.equal(store.jobs.length,0);
+ const worker=startWorker(store,{outline:async()=>{throw new Error('down');}},env);await worker.tick();await worker.stop();assert.equal(store.reports.get(id).state,'generated');assert.equal(store.reports.get(id).report.sections.outline.length,6);assert.deepEqual(store.jobs.map(j=>j.kind),['email','sheet']);
 });
 test('owned SVG assets can animate while scripts and external resources stay blocked',async t=>{
  const {url}=await setup(t);

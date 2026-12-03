@@ -1,3 +1,4 @@
+import {publicMap,customerReport} from './customer-report.js';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
@@ -39,14 +40,16 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
       const access=token(req),body=await jsonBody(req),answers=normalizeAnswers(body.answers);
       if(!UUID.test(body.requestKey||''))throw new AppError('INVALID_REQUEST_KEY','Please retry the request.');
       const saved=await store.mapByRequest(body.requestKey,access);
-      if(saved){if(JSON.stringify(saved.answers)!==JSON.stringify(answers))throw new AppError('REQUEST_CONFLICT','Answers changed. Please create a new map.',409);return send(200,{id:saved.id,result:saved.result,emailAvailable:emailReady(env)});}
+      if(saved){if(JSON.stringify(saved.answers)!==JSON.stringify(answers))throw new AppError('REQUEST_CONFLICT','Answers changed. Please create a new map.',409);return send(200,{id:saved.id,result:publicMap(saved.result),emailAvailable:emailReady(env)});}
       const forwarded=env.TRUST_PROXY==='1'?req.headers['x-forwarded-for']?.split(',').at(-1)?.trim():null;
       const ip=forwarded||req.socket.remoteAddress||'unknown';
       await store.rate(`map-ip:${hash(ip)}`,8,600);await store.rate('map-global',100,3600);
       const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();});
+      const aiStarted=Date.now();console.log(JSON.stringify({event:'map_ai_started',requestId}));
       const extraction=await ai.extract(answers,controller.signal),result=decorateMap(decide(answers,extraction));
+      console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-aiStarted}));
       const row=await store.saveMap(body.requestKey,access,answers,extraction,result);
-      return send(201,{id:row.id,result:row.result,emailAvailable:emailReady(env)});
+      return send(201,{id:row.id,result:publicMap(row.result),emailAvailable:emailReady(env)});
     }
     if(path==='/api/reports'&&req.method==='POST'){
       const access=token(req),body=await jsonBody(req);
@@ -64,11 +67,11 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
     if(reportMatch&&req.method==='GET'){
       if(!UUID.test(reportMatch[1]))throw new AppError('NOT_FOUND','Report not found.',404);
       const row=await store.getReport(reportMatch[1],token(req));
-      return send(200,{id:row.id,state:row.state,deliveryState:row.delivery_state,report:row.report||null});
+      return send(200,{id:row.id,state:row.state,deliveryState:row.delivery_state,report:row.report?customerReport(row.report):null,timing:{requestedAt:row.created_at,generatedAt:row.generated_at||null,providerAcceptedAt:row.sent_at||null,deliveredAt:row.delivered_at||null,targetSeconds:180,overdue:Date.now()-new Date(row.created_at).getTime()>180000&&!row.delivered_at&&row.delivery_state!=='email.delivered'}});
     }
     if(path==='/api/webhooks/resend'&&req.method==='POST'){
       const event=verifier(await rawBody(req),req.headers,env);
-      if(typeof event.type==='string'&&typeof event.data?.email_id==='string')await store.recordDelivery(req.headers['svix-id'],event.data.email_id,event.type);
+      if(['email.delivered','email.delivery_delayed','email.bounced','email.failed','email.complained','email.suppressed'].includes(event.type)&&typeof event.data?.email_id==='string'){const date=new Date(event.created_at);await store.recordDelivery(req.headers['svix-id'],event.data.email_id,event.type,Number.isFinite(date.getTime())?date:new Date());}
       return send(200,{received:true});
     }
     throw new AppError('NOT_FOUND','Endpoint not found.',404);
