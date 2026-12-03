@@ -6,10 +6,19 @@
 <meta name="theme-color" content="#FF9333"><title>Device Mechanism Mapper — F.Learning</title>
 <link rel="preload" href="/assets/fonts/InterVariable.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preload" href="/assets/fonts/RethinkSans-SemiBold.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="/assets/processing-high-five.png" as="image">
 <link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script>
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to the mapper</a>
 <main><section id="workspace" class="workspace" tabindex="-1" aria-label="Device mapping quiz"><div id="app"></div></section></main>
+<dialog id="processing-dialog" class="processing-dialog" aria-labelledby="processing-title" aria-describedby="processing-description">
+<button class="icon-button processing-close" id="cancel-processing" aria-label="Back to my answers">✕</button>
+<div class="processing-art"><img src="/assets/processing-high-five.png" width="612" height="526" alt="" class="processing-illustration"></div>
+<p class="processing-confirmation">All 7 questions complete</p>
+<h2 id="processing-title">Your answers are ready.<br>Let’s connect the dots.</h2>
+<p id="processing-description">We’re preparing your device map, story outline and recommended format.</p>
+<div class="processing-status" role="status"><span class="processing-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>Putting your map together</span></div>
+</dialog>
 <dialog id="report-dialog" aria-labelledby="report-title"><div class="dialog-top"><span>Outline preview</span><button class="icon-button" id="close-report" aria-label="Close outline preview">✕</button></div><div id="report-content"></div></dialog>
 </body></html>

@@ -5,6 +5,7 @@ const assets = new Map([
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/mapper.js', ['mapper.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
+  ['/assets/processing-high-five.png', ['assets/processing-high-five.png', 'image/png']],
   ['/assets/F-logo-h-b.svg', ['assets/F-logo-h-b.svg', 'image/svg+xml']],
   ['/assets/fonts/InterVariable.ttf', ['assets/fonts/InterVariable.ttf', 'font/ttf']],
   ['/assets/fonts/RethinkSans-SemiBold.ttf', ['assets/fonts/RethinkSans-SemiBold.ttf', 'font/ttf']],

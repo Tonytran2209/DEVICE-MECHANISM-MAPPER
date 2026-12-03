@@ -76,3 +76,7 @@ Design refinement used unslop by Damir Sokolovsky (https://heydamir.design/unslo
 - Heading/body fonts are hosted under `public/assets/fonts/`, with SIL Open Font License files. Runtime requests stay same-origin.
 - Hero, global header, footer and the supporting marketing section have been removed. The SVG logo lives inside the quiz aside, not a global navigation/header.
 - All quiz rules, local persistence, previews and text downloads remain frontend-only.
+
+## Processing transition
+
+After the final validated answer, a modal confirms completion and shows the user-supplied high-five PNG with a CSS animation loop. The frontend currently waits 2.6 seconds before rendering the local result; it does not send answers to an API. Replace the transition timer with the real API await when backend processing is connected. Closing the modal or pressing Escape cancels the timer and returns to the saved answers. Reduced-motion preferences disable the animation.
