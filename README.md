@@ -74,13 +74,13 @@ The receiver verifies HMAC-SHA256 with the exact raw body, a five-minute timesta
 6. Set `GOOGLE_SHEET_ID` and `GOOGLE_SHEET_TAB`; apply/deploy.
 7. If reports were requested before Sheets was configured, run `node scripts/retry-sheets.js` inside the deployed service.
 
-Put these 20 headers in row 1, A:T:
+The app creates these 20 headers automatically when the tab is empty (A:T):
 
 ```text
 Report ID | Created at | First name | Email | Q1 | Q2 | Q3 | Q4 | Q5 | Q6 | Q7 | Main result | Missing parts | Style | Detail | Minutes | Price low USD | Price high USD | Request status | Consent at
 ```
 
-Values are appended with `valueInputOption=RAW`, and formula prefixes are escaped. Report ID in column A is used to recover from append timeouts; keep this a dedicated append-only tab. The request row is a lead record, not an inbox-delivery guarantee.
+Records use `appendCells` anchored at column A, so optional blank answers cannot shift later rows into another logical table. Text is written as literal strings, and minutes/prices as numeric cells. Report ID in column A is used to recover from append timeouts; keep this a dedicated append-only tab. The request row is a lead record, not an inbox-delivery guarantee.
 
 ## API
 

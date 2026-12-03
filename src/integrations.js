@@ -24,17 +24,27 @@ export function verifyWebhook(body,headers,env=process.env){
     return JSON.parse(body);
   }catch{throw new AppError('INVALID_SIGNATURE','Invalid webhook signature.',400);}
 }
-const rawCell=value=>String(value??'').replace(/^[=+@-]/,"'$&");
-export async function syncSheet(row,env=process.env){
+export const SHEET_HEADERS=['Report ID','Created at (UTC)','First name','Email','Q1 · Device description','Q2 · Audience','Q3 · Goal','Q4 · Hidden parts','Q5 · Current materials','Q6 · Sticking point','Q7 · Difference','Main result','Missing parts','Style','Visual detail','Minutes','Price low (USD)','Price high (USD)','Request status','Consent at (UTC)'];
+export const sheetCell=value=>({userEnteredValue:typeof value==='number'?{numberValue:value}:{stringValue:String(value??'')}});
+export async function syncSheet(row,env=process.env,providedClient=null){
   if(!sheetsReady(env))throw new AppError('SHEETS_NOT_CONFIGURED','Google Sheets is not configured.',503);
   let credentials;try{credentials=JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON);}catch{throw new AppError('SHEETS_NOT_CONFIGURED','Google credential is invalid.',503);}
   const auth=new GoogleAuth({credentials,scopes:['https://www.googleapis.com/auth/spreadsheets']});
-  const client=await auth.getClient();const base=`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(env.GOOGLE_SHEET_ID)}/values/`;
+  const client=providedClient||await auth.getClient();const base=`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(env.GOOGLE_SHEET_ID)}/values/`;
   const tab=env.GOOGLE_SHEET_TAB||'Leads', escapedTab=`'${tab.replaceAll("'","''")}'`;
-  // A dedicated append-only sheet + report ID makes retries recoverable after a timeout.
+  // appendCells always starts in column A; values.append may infer a table starting
+  // after optional blank answers and silently shift the next record right.
   const existing=await client.request({url:base+encodeURIComponent(`${escapedTab}!A:A`),timeout:20000});
   if((existing.data.values||[]).some(([id])=>id===row.id))return;
   const a=row.answers,m=row.result;
   const values=[row.id,new Date(row.created_at).toISOString(),row.first_name,row.email,...['q1','q2','q3','q4','q5','q6','q7'].map(k=>Array.isArray(a[k])?a[k].join('; '):a[k]),m.main,m.missing.join('; '),m.style,m.detail,m.minutes,m.price.low,m.price.high,'Report requested',new Date(row.consent_at).toISOString()];
-  await client.request({url:base+encodeURIComponent(`${escapedTab}!A:T`)+':append',method:'POST',params:{valueInputOption:'RAW',insertDataOption:'INSERT_ROWS'},data:{values:[values.map(rawCell)]},timeout:20000});
+  const spreadsheetUrl=base.slice(0,-'/values/'.length);
+  const metadata=await client.request({url:spreadsheetUrl,params:{fields:'sheets.properties'},timeout:20000});
+  const sheet=metadata.data.sheets.find(s=>s.properties.title===tab);
+  if(!sheet)throw new AppError('SHEET_TAB_MISSING','Configured sheet tab does not exist.',503);
+  const sheetId=sheet.properties.sheetId;
+  const requests=[];
+  if(!(existing.data.values||[]).some(r=>r.some(v=>String(v).trim())))requests.push({updateCells:{start:{sheetId,rowIndex:0,columnIndex:0},rows:[{values:SHEET_HEADERS.map(sheetCell)}],fields:'userEnteredValue'}});
+  requests.push({appendCells:{sheetId,rows:[{values:values.map(sheetCell)}],fields:'userEnteredValue'}});
+  await client.request({url:spreadsheetUrl+':batchUpdate',method:'POST',data:{requests},timeout:20000});
 }
