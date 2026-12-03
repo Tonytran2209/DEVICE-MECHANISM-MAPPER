@@ -46,7 +46,11 @@ export class OpenAI {
       headers: { Authorization: `Bearer ${this.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ model: this.env.OPENAI_MODEL, store: false, instructions, input: [{ role: 'user', content: JSON.stringify(input) }], max_output_tokens: 6000, text: { format: { type: 'json_schema', name, strict: true, schema } } })
     });
-    if (!response.ok) throw new AppError('AI_UNAVAILABLE', 'Analysis is temporarily unavailable. Your answers are saved; please try again.', 503);
+    if (!response.ok) {
+      const detail=await response.json().catch(()=>({}));
+      console.error(JSON.stringify({event:'ai_provider_error',status:response.status,code:detail.error?.code,type:detail.error?.type,param:detail.error?.param,...(detail.error?.message?.startsWith('Invalid schema')?{schemaError:detail.error.message.slice(0,700)}:{})}));
+      throw new AppError('AI_UNAVAILABLE', 'Analysis is temporarily unavailable. Your answers are saved; please try again.', 503);
+    }
     const body = await response.json();
     if (body.status !== 'completed') throw new AppError('AI_INCOMPLETE', 'Analysis could not be completed. Please try again.', 502);
     const outputs = (body.output || []).flatMap(o => o.content || []);
