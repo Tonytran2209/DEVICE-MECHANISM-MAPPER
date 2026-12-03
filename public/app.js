@@ -68,11 +68,18 @@ function showReport(){
  });
  document.querySelector('#report-dialog').showModal();
 }
-async function pollReport(id){
+async function pollReport(id,deliveryChecks=0){
  try{
   const data=await api(`/api/reports/${id}`);const status=document.querySelector('#report-status');
   if(data.report&&!document.querySelector('#download'))renderReport(data.report);
-  if(data.state==='sent'){status.textContent=data.deliveryState==='email.bounced'?'Your email bounced. Please contact us with another email address.':data.deliveryState==='email.delivered'?'Your report has been delivered.':'Your report has been sent. Please check your inbox and spam folder.';return;}
+  if(data.state==='sent'){
+   const delivery=data.deliveryState;
+   if(delivery==='email.delivered'){status.textContent='Your mail server accepted the report. If it is missing from your inbox, check Spam or ask your mail administrator to check quarantine. You can also download the full report below.';return;}
+   if(['email.bounced','email.failed','email.complained'].includes(delivery)){status.textContent='Email delivery needs attention. Please contact us to check your address. Your full report is ready to download below.';return;}
+   status.textContent=delivery==='email.delivery_delayed'?'Email delivery is delayed. Your full report is ready to download below.':'Your full report is ready. The email provider accepted it, but delivery to your mail server is not confirmed yet. You can download it below.';
+   if(document.querySelector('#report-dialog').open&&deliveryChecks<40)reportPollTimer=setTimeout(()=>pollReport(id,deliveryChecks+1),15000);
+   return;
+  }
   if(['generation_failed','email_failed'].includes(data.state)){status.textContent='We couldn’t complete email delivery. Your request is saved. Please contact us for help.';return;}
   status.textContent=data.report?'Your report is ready. Email delivery is in progress.':'We’re preparing your full report. You can close this window; delivery will continue.';
   if(document.querySelector('#report-dialog').open)reportPollTimer=setTimeout(()=>pollReport(id),2500);
