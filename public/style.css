@@ -198,3 +198,15 @@ body{min-height:100svh;background-color:var(--paper);background-image:linear-gra
 .report-progress-sent,.report-progress-delivered{background:#E2F3E6;border-color:#17633B}
 .report-progress-error{background:#FFE0D7;border-color:#B42318}
 @media(max-width:500px){.report-body .report-progress-steps{flex-direction:column;gap:10px}.report-progress{padding:16px}}
+
+/* Indeterminate movement means work is active, never a simulated percentage. */
+.report-progress-steps li>span{position:relative}.report-progress-steps li>span .ui-icon{width:14px;height:14px}
+.report-progress-creating .current>span:after,.report-progress-sending .current>span:after{content:"";position:absolute;inset:-5px;border:2px solid transparent;border-top-color:#8A3D00;border-right-color:#8A3D00;border-radius:50%;animation:report-spin 1s linear infinite}
+.report-motion-track{display:flex;gap:6px;margin:4px 0 16px;height:4px}
+.report-motion-track>span{flex:1;background:#D9DDE3;border-radius:4px;overflow:hidden;position:relative}
+.report-motion-track>.done{background:#17633B}
+.report-motion-track>.running{background:#F0D7B5}
+.report-motion-track>.running:after{content:"";position:absolute;inset:0 auto 0 0;width:36%;background:#B64E00;border-radius:4px;animation:report-working 1.6s ease-in-out infinite}
+@keyframes report-spin{to{transform:rotate(360deg)}}
+@keyframes report-working{0%{transform:translateX(-110%)}100%{transform:translateX(390%)}}
+@media(prefers-reduced-motion:reduce){.report-progress-creating .current>span:after,.report-progress-sending .current>span:after,.report-motion-track>.running:after{animation:none}.report-motion-track>.running:after{transform:translateX(90%)}}

@@ -60,7 +60,8 @@ let reportPollTimer=null,reportRequest=null;
 function setReportStatus(stage,title,message){
  const status=document.querySelector('#report-status');if(!status)return;
  const current=['error','unavailable'].includes(stage)?-1:stage==='creating'?0:stage==='sending'?1:2;
- const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><ol class="report-progress-steps" aria-label="Report progress">${['Creating report','Sending email','Email sent'].map((label,i)=>`<li class="${i<current?'complete':i===current?'current':''}" ${i===current?'aria-current="step"':''}><span aria-hidden="true">${i+1}</span>${label}</li>`).join('')}</ol><p class="report-progress-message">${esc(message)}</p></div>`;
+ const finished=['sent','delivered','delayed'].includes(stage);
+ const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><ol class="report-progress-steps" aria-label="Report progress">${['Creating report','Sending email','Email sent'].map((label,i)=>`<li class="${i<current||finished?'complete':i===current?'current':''}" ${i===current?'aria-current="step"':''}><span aria-hidden="true">${i<current||finished?icon('check'):i+1}</span>${label}</li>`).join('')}</ol><div class="report-motion-track" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<current||finished?'done':i===current&&['creating','sending'].includes(stage)?'running':''}"></span>`).join('')}</div><p class="report-progress-message">${esc(message)}</p></div>`;
  if(status.innerHTML!==html)status.innerHTML=html;
 }
 function showReport(){
