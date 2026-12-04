@@ -42,7 +42,7 @@ test('prototype report keeps nine parts, customer scene labels, coverage and exp
  const customer=customerReport(report),html=reportHtml(report),text=reportText(report);
  assert.equal(customer.sections.outline[0].title,'Why it matters');
  assert.equal(customer.sections.outline.at(-1).title,'What to remember');
- assert.match(customer.sections.outline.at(-1).text,/key difference/);
+ assert.match(customer.sections.outline.at(-2).text,/key difference/);
  assert.equal(customer.sections.works.requirements.length,3);
  assert.ok(customer.sections.layers.every(l=>typeof l.needed==='boolean'));
  assert.match(html,/Audience needs it/);
@@ -52,6 +52,6 @@ test('prototype report keeps nine parts, customer scene labels, coverage and exp
  assert.match(text,/The full outline/);
  const answers={...patch.answers,q7:'A lighter, reusable housing.'};
  const stated=buildReport(answers,map,patch.extraction,evidencePlan(patch.extraction));
- assert.equal(stated.sections.outline.at(-1).text,answers.q7);
+ assert.equal(stated.sections.outline.at(-2).text,answers.q7);
  assert.ok(stated.sections.outline.length>=6&&stated.sections.outline.length<=8);
 });

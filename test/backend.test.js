@@ -57,7 +57,7 @@ test('email retries reuse provider idempotency key and refuse ambiguous sends af
 });
 test('worker recovers from planner failure with a grounded outline and schedules one email',async()=>{
  const store=new TestStore(),id=randomUUID();store.reports.set(id,{id,answers:patch.answers,result:decorateMap(decide(patch.answers,patch.extraction)),extraction:patch.extraction});store.jobs.push({id:1,kind:'report',report_id:id,attempts:1});
- const worker=startWorker(store,{outline:async()=>{throw new Error('down');}},env);await worker.tick();await worker.stop();assert.equal(store.reports.get(id).state,'generated');assert.equal(store.reports.get(id).report.sections.outline.length,6);assert.deepEqual(store.jobs.map(j=>j.kind),['email','sheet']);
+ const worker=startWorker(store,{outline:async()=>{throw new Error('down');}},env);await worker.tick();await worker.stop();assert.equal(store.reports.get(id).state,'generated');assert.equal(store.reports.get(id).report.sections.outline.length,8);assert.deepEqual(store.jobs.map(j=>j.kind),['email','sheet']);
 });
 test('owned SVG assets can animate while scripts and external resources stay blocked',async t=>{
  const {url}=await setup(t);

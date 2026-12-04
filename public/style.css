@@ -223,3 +223,5 @@ body{min-height:100svh;background-color:var(--paper);background-image:linear-gra
 .quiz-navigation{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 .quiz-navigation .text-button{color:var(--muted)}
 @media(max-width:700px){.quiz-bottom{flex-wrap:wrap}.quiz-bottom>.saved{order:3;width:100%;justify-content:center}.quiz-navigation{gap:12px}}
+
+.scene-content .scene-direction{font-size:.875rem;line-height:1.6;color:var(--muted);margin-top:12px}

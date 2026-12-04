@@ -16,7 +16,7 @@ export function customerReport(report){
  device:s.device,layers:s.layers.map(({part,layer,text,needed,descriptionStatus,materialStatus})=>({part,layer,text,needed:needed??true,descriptionStatus,materialStatus})),
  problem:{scenario:s.problem.scenario,verdict:s.problem.verdict,diagnosis:s.problem.diagnosis||report.map.main,...g},
  works:{principle:g.principle,requirements:s.works.requirements,secondary:sg?{name:secondary.name,definition:sg.definition,firstFix:sg.principle}:null},
- outline:s.outline.map(({number,part,layer,text,title})=>({number,part,layer,text,title:title||(part==='Why it matters'&&number>1?'What to remember':part)})),questions:s.questions,format:s.format,
+ outline:s.outline.map(({number,part,layer,text,title,direction})=>({number,part,layer,text,...(direction?{direction}:{}),title:title||(part==='Why it matters'&&number>1?'What to remember':part)})),questions:s.questions,format:s.format,
  // Only an authored customer summary is published, never the library entry or quote.
  client:(s.client?.approved||report.version===2)&&['UV Smart','Vocareum'].includes(s.client?.name)?{
  name:s.client.name,
