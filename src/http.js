@@ -47,7 +47,12 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
       await store.rate(`map-ip:${hash(ip)}`,8,600);await store.rate('map-global',100,3600);
       const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();});
       const aiStarted=Date.now();console.log(JSON.stringify({event:'map_ai_started',requestId}));
-      const extraction=await ai.extract(answers,controller.signal),result=decorateMap(decide(answers,extraction));
+      const extraction=await ai.extract(answers,controller.signal);
+      let result=decorateMap(decide(answers,extraction));
+      if(ai.story){
+        try{result=await ai.story(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]));}
+        catch(error){console.warn(JSON.stringify({event:'story_editorial_fallback',requestId,code:error.code||'STORY_UNAVAILABLE'}));}
+      }
       console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-aiStarted}));
       const row=await store.saveMap(body.requestKey,access,answers,extraction,result);
       return send(201,{id:row.id,result:publicMap(row.result),emailAvailable:emailReady(env)});
