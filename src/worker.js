@@ -12,14 +12,15 @@ export function startWorker(store,ai,env=process.env,integrations={sendReport,sy
    if(job.kind==='report'){
     let plan;const controller=new AbortController();let timer;
     try{
-     plan=Date.now()-new Date(row.created_at).getTime()>45000?evidencePlan(row.extraction):await Promise.race([ai.outline(row.answers,row.result,row.extraction,controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Planner deadline'));},45000);})]);
+     plan=row.result.narrative?{scenes:[]}:Date.now()-new Date(row.created_at).getTime()>45000?evidencePlan(row.extraction):await Promise.race([ai.outline(row.answers,row.result,row.extraction,controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Planner deadline'));},45000);})]);
     }catch(error){
      plan=evidencePlan(row.extraction);
      console.warn(JSON.stringify({event:'outline_evidence_fallback',reportId:row.id,code:error.code||'PLANNER_DEADLINE_OR_UNAVAILABLE'}));
     }finally{clearTimeout(timer);}
     let report=buildReport(row.answers,row.result,row.extraction,plan);
+    if(row.result.narrative)console.log(JSON.stringify({event:'report_narrative_reused',reportId:row.id,quality:row.result.narrative.quality.status,rejectedCount:row.result.narrative.quality.rejected.length}));
     const remaining=75000-(Date.now()-start);
-    if(ai.edit&&remaining>1000){
+    if(!row.result.narrative&&ai.edit&&remaining>1000){
      const editorController=new AbortController();let editorTimer;
      try{
       const draft=await Promise.race([ai.edit(report,row.extraction,editorController.signal),new Promise((_,reject)=>{editorTimer=setTimeout(()=>{editorController.abort();reject(Error('Editor deadline'));},Math.min(remaining,60000));})]);

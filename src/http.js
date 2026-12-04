@@ -50,7 +50,7 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
       const extraction=await ai.extract(answers,controller.signal);
       let result=decorateMap(decide(answers,extraction));
       if(ai.story){
-        try{result=await ai.story(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(20000)]));}
+        try{result=await ai.story(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(100000)]));}
         catch(error){console.warn(JSON.stringify({event:'story_editorial_fallback',requestId,code:error.code||'STORY_UNAVAILABLE'}));}
       }
       console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-aiStarted}));

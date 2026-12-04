@@ -1,7 +1,7 @@
 import {evidenceText} from './evidence.js';
 import { PARTS, QUESTIONS, validAnswers } from '../public/mapper.js';
 import { AppError } from './errors.js';
-export const RULE_VERSION = 'brief-2026-12-04.2';
+export const RULE_VERSION = 'brief-2026-12-04.3';
 export const LAYER = { 'What it is': 'System', 'How it connects': 'Structure', 'What happens': 'Process', 'Why it matters': 'Application' };
 const [DEV, BODY, FLOW] = QUESTIONS[3].options;
 const OPERATORS = QUESTIONS[1].options[1];

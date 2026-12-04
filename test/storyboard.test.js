@@ -14,9 +14,10 @@ test('schema excludes misconception IDs and forbids cross-layer references befor
  });
  await ai.outline(pen.answers,decide(pen.answers,pen.extraction),pen.extraction);
  const check=new Ajv().compile(schema);
- assert.equal(check(evidencePlan(pen.extraction)),true);
- const crossed=evidencePlan(pen.extraction);crossed.scenes[0].factIds=['device'];assert.equal(check(crossed),false);
- const misconception=evidencePlan(pen.extraction);misconception.scenes[3].factIds=['misunderstanding'];assert.equal(check(misconception),false);
+ const rich=p=>({...p,scenes:p.scenes.map(s=>({...s,title:s.part,goal:'Introduce this part',unknown:'Confirm details'}))});
+ assert.equal(check(rich(evidencePlan(pen.extraction))),true);
+ const crossed=rich(evidencePlan(pen.extraction));crossed.scenes[0].factIds=['device'];assert.equal(check(crossed),false);
+ const misconception=rich(evidencePlan(pen.extraction));misconception.scenes[3].factIds=['misunderstanding'];assert.equal(check(misconception),false);
 });
 test('storyboard expands evidence into visual proposals without inventing clinical facts',()=>{
  const map=decide(patch.answers,patch.extraction),scenes=storyboard(patch.answers,map,patch.extraction,patchPlan);
