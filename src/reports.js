@@ -25,7 +25,9 @@ export function buildReport(answers, map, extraction, plan) {
     if(outline.length<8)outline.push({number:outline.length+1,part:'Why it matters',layer:'Application',factIds:[],text:answers.q7});
     else {const lastApplication=outline.findLast(s=>s.part==='Why it matters');lastApplication.text+=` User-stated difference: ${answers.q7}`;}
   }
-  outline.forEach((s,i)=>s.number=i+1);
+  const closing=outline.at(-1);
+  if(closing.part==='Why it matters'&&!closing.factIds.length) closing.text=answers.q7||'[Your key difference from the alternatives, supported by approved evidence]';
+  outline.forEach((s,i)=>{s.number=i+1;s.title=s.part==='Why it matters'&&i>0?'What to remember':s.part;});
   const questions = PARTS.filter(part=>!map.described[part]).map(part=>`What should we show for “${part}” (${LAYER[part]} layer)?`);
   for (const scene of outline.filter(s=>s.text.includes('['))) questions.push(`Scene ${scene.number}: what confirmed information should replace ${scene.text}?`);
   if (!answers.q7) questions.push('What makes the device different from the alternatives, and what evidence supports that difference?');
@@ -43,7 +45,7 @@ export function buildReport(answers, map, extraction, plan) {
   return {version:1,subject:`Your device map: what ${map.audience.toLowerCase()} need to see`,answers,map,
     sections:{
       device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5},
-      layers:PARTS.map(part=>({part,layer:LAYER[part],text:map.described[part]||'[Not described yet]',descriptionStatus:map.described[part]?'From your description':'Tell us more',materialStatus:map.missing.includes(part)?'Likely missing from your material':'No priority material gap identified'})),
+      layers:PARTS.map(part=>({part,layer:LAYER[part],text:map.described[part]||'[Not described yet]',needed:map.needed.includes(part),descriptionStatus:map.described[part]?'From your description':'Tell us more',materialStatus:map.missing.includes(part)?'Likely missing from your material':'No priority material gap identified'})),
       problem:{scenario:context,verdict:map.verdict,diagnosis:map.main,definition:concept.definition,research:concept.research,sourceId:concept.id,source:concept.source,sourceSection:concept.sourceSection},
       works:{principle:concept.solution,requirements:map.requirements,secondary:secondary?{name:secondary.name,definition:secondary.definition,firstFix:secondary.solution,sourceId:secondary.id}:null},
       outline,questions:[...new Set(questions)],format:{style:map.style,reason:map.reason,detail:map.detail,minutes:map.minutes,addons:map.addons,price:map.price},client:catalog.cases[map.client]?.approved?catalog.cases[map.client]:null,
@@ -54,11 +56,11 @@ export const escapeHtml = value => String(value).replace(/[&<>"']/g,c=>({'&':'&a
 export function reportSections(report) {
   const s=customerReport(report).sections,fmt=s.format,p=fmt.price;
   return [
-    ['Your device and your audience',[s.device.description,`Audience: ${s.device.audience}. Purpose: ${s.device.purpose}.`,`Hidden parts: ${s.device.hidden.join('; ')}. Current material: ${s.device.materials.join(', ')}.`]],
-    ['Your four-layer map',s.layers.map(l=>`${l.part} (${l.layer}): ${l.text} — ${l.descriptionStatus}; ${l.materialStatus}.`)],
+    ['At a glance',[s.problem.verdict,s.problem.principle,s.device.description,`Audience: ${s.device.audience}. Purpose: ${s.device.purpose}.`,`Hidden parts: ${s.device.hidden.join('; ')}. Current material: ${s.device.materials.join(', ')}.`]],
+    ["Your device’s story, in four parts",s.layers.map(l=>`${l.part} (${l.layer}): ${l.text} — ${l.descriptionStatus}; ${l.materialStatus}.`)],
     ["What's going wrong",[s.problem.scenario,s.problem.verdict,s.problem.definition,s.problem.research]],
-    ['What works',[s.works.principle,...s.works.requirements,...(s.works.secondary?[`Once that's fixed, watch for ${s.works.secondary.name}: ${s.works.secondary.definition}`,`First fix: ${s.works.secondary.firstFix}`]:[])]],
-    ['Scene outline',s.outline.map(o=>`${o.number}. ${o.layer} — ${o.text}`)],
+    ['What your video must do',[s.works.principle,...s.works.requirements,...(s.works.secondary?[`Once that's fixed, watch for ${s.works.secondary.name}: ${s.works.secondary.definition}`,`First fix: ${s.works.secondary.firstFix}`]:[])]],
+    ['The full outline',s.outline.map(o=>`${o.number}. ${o.title} (${o.layer}) — ${o.text}`)],
     ['Questions for your clinical team',s.questions],
     ['Format',[`${fmt.style} / ${fmt.detail} / About ${fmt.minutes} minutes`,fmt.reason,fmt.addons.join(' and '),`Estimated USD ${p.low.toLocaleString('en-US')} to ${p.high.toLocaleString('en-US')} (ballpark, not a quote).`, `Rates: ${p.version}.`]],
     ['Client case',s.client?[s.client.name,s.client.problem,`What they valued: ${s.client.values}`]:['Client case is awaiting publication approval.']],

@@ -35,3 +35,23 @@ test('slow report lane cannot delay a queued email in another lane',async()=>{
 test('email API retries are prompt and independent of slow Sheets retry policy',()=>{
  assert.deepEqual([1,2,3].map(n=>retrySeconds(n,'email')),[5,15,30]);assert.equal(retrySeconds(3,'sheet'),240);
 });
+
+test('prototype report keeps nine parts, customer scene labels, coverage and explicit closing difference',()=>{
+ const map=decorateMap(decide(patch.answers,patch.extraction));
+ const report=buildReport(patch.answers,map,patch.extraction,evidencePlan(patch.extraction));
+ const customer=customerReport(report),html=reportHtml(report),text=reportText(report);
+ assert.equal(customer.sections.outline[0].title,'Why it matters');
+ assert.equal(customer.sections.outline.at(-1).title,'What to remember');
+ assert.match(customer.sections.outline.at(-1).text,/key difference/);
+ assert.equal(customer.sections.works.requirements.length,3);
+ assert.ok(customer.sections.layers.every(l=>typeof l.needed==='boolean'));
+ assert.match(html,/Audience needs it/);
+ assert.match(html,/inferred from your selected formats/);
+ assert.match(html,/What to remember/);
+ assert.match(text,/At a glance/);
+ assert.match(text,/The full outline/);
+ const answers={...patch.answers,q7:'A lighter, reusable housing.'};
+ const stated=buildReport(answers,map,patch.extraction,evidencePlan(patch.extraction));
+ assert.equal(stated.sections.outline.at(-1).text,answers.q7);
+ assert.ok(stated.sections.outline.length>=6&&stated.sections.outline.length<=8);
+});
