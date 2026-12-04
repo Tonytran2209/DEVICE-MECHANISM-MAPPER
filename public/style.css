@@ -62,7 +62,7 @@
 .quiz-card{border:var(--outline);box-shadow:var(--panel-shadow);border-radius:16px}
 .quiz-top{color:var(--ink)}
 .quiz-top>span:first-child{font-weight:600;background:var(--peach);border:1px solid var(--ink);padding:6px 10px;border-radius:6px}
-.progress{height:6px;background:var(--paper);border:1px solid var(--ink);margin-top:20px}
+.progress{height:12px;background:var(--paper);border:1px solid var(--ink);border-radius:6px;margin-top:20px}
 .step-list li{padding:8px 12px;border:1px solid transparent;border-radius:8px;min-height:44px}
 .step-list li.active{background:var(--peach);border-color:var(--ink);box-shadow:0 2px 0 var(--ink)}
 .step-dot{border-color:var(--ink)}
