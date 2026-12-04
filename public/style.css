@@ -226,7 +226,7 @@ body{min-height:100svh;background-color:var(--paper);background-image:linear-gra
 
 .scene-content .scene-direction{font-size:.875rem;line-height:1.6;color:var(--muted);margin-top:12px}
 
-.scene-heading small,.format-specs .detail-note{display:block;font-size:.85rem;font-weight:400;color:var(--muted);margin-top:5px}
+.scene-heading small{display:block;font-size:.85rem;font-weight:400;color:var(--muted);margin-top:5px}
 .scene-content{display:block}
 
 
