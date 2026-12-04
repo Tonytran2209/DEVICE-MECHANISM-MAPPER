@@ -1,0 +1,61 @@
+{
+  "patch": {
+    "input": {
+      "q1": "A wearable patch that records heart rhythm for 14 days and sends the data to the cardiologist.",
+      "q2": "Doctors or surgeons",
+      "q3": "Sales meetings and reps",
+      "q4": [
+        "What it does inside the body",
+        "The results or data it produces"
+      ],
+      "q5": [
+        "Brochure",
+        "Slide deck"
+      ],
+      "q6": "",
+      "q7": ""
+    },
+    "main": "False Certainty",
+    "verdict": "Your brochure and deck list the steps. Doctors need to see them happen.",
+    "missing": [
+      "What happens"
+    ],
+    "style": "3D",
+    "detail": "Standard",
+    "minutes": 2,
+    "requirements": [
+      "Show what happens inside the body, step by step.",
+      "Show the one difference from the alternatives at the moment it matters.",
+      "End on the one sentence a doctor should be able to repeat."
+    ]
+  },
+  "pen": {
+    "input": {
+      "q1": "A reusable insulin pen that allows patients to select a prescribed dose and administer insulin through a subcutaneous injection.",
+      "q2": "Patients",
+      "q3": "Training people to use it",
+      "q4": [
+        "How it works inside the device"
+      ],
+      "q5": [
+        "Brochure",
+        "Filmed video"
+      ],
+      "q6": "Patients think pressing the injection button means the full dose has been delivered immediately.",
+      "q7": "A large dose display and a dose confirmation mechanism."
+    },
+    "main": "Transfer Failure",
+    "verdict": "Knowing how it works isn't the same as using it right. Patients need to see it at home.",
+    "missing": [
+      "What happens"
+    ],
+    "style": "3D",
+    "detail": "Standard",
+    "minutes": 3,
+    "requirements": [
+      "Show the device in use, in the real setting, by people like the viewer.",
+      "Slow down at the steps where users most often go wrong.",
+      "Show what to do when something doesn't go as expected."
+    ]
+  }
+}

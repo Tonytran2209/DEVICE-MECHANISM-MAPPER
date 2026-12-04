@@ -32,7 +32,7 @@ export function decide(a, extraction) {
   if (!missing.length) { const fallback = PARTS.find(p => need.includes(p) && !q1Described(p)); if (fallback) missing = [fallback]; }
   const where = a.q4.includes(DEV) && a.q4.includes(BODY) ? 'device and the body' : a.q4.includes(DEV) ? 'device' : 'body';
   let verdict;
-  if (training) verdict = `Knowing how it works isn't the same as using it right. ${audience} need to see it in a real ward or clinic.`;
+  if (training) verdict = `Knowing how it works isn't the same as using it right. ${audience} need to see it ${a.q2==='Patients'?'at home':'in a real ward or clinic'}.`;
   else if (missing[0] === PARTS[2] && staticOnly) verdict = `Your ${mat} ${mat === 'brochure and deck' ? 'list' : 'lists'} the steps. ${audience} need to see them happen.`;
   else if (video && inside && !animation) verdict = `Your video shows the outside. ${audience} need to see what happens inside the ${where}.`;
   else if (nothing) verdict = `You're starting fresh. Here's the story ${audience.toLowerCase()} need to see.`;
@@ -70,6 +70,6 @@ export function decide(a, extraction) {
     return { title, part, text: text || `[${missingLine}]`, missing: !text, guidance: !text ? missingLine : null, tag: text && part && missing.includes(part) ? tagText : null };
   });
   const secondary = a.q2 === OPERATORS && !training ? 'Transfer Failure' : a.q4.includes(FLOW) ? 'Concept Fragmentation' : a.q4.length >= 3 ? 'Cognitive Overload' : null;
-  const requirements = training ? ['Show the device in use, in the real setting, by people like the viewer.', 'Slow down at the steps where users most often go wrong.', "Show what to do when something doesn't go as expected."] : [`Show ${inside ? `what happens inside the ${where}` : 'how the device works'}, step by step.`, 'Show the one difference from the alternatives at the moment it matters.', `End on the one sentence ${audience.toLowerCase()} should be able to repeat.`];
+  const requirements = training ? ['Show the device in use, in the real setting, by people like the viewer.', 'Slow down at the steps where users most often go wrong.', "Show what to do when something doesn't go as expected."] : [`Show ${inside ? `what happens inside the ${where}` : a.q4.includes(FLOW)||a.q4.includes(QUESTIONS[3].options[3]) ? 'how it fits the workflow and what the data means' : 'how the device works'}, step by step.`, 'Show the one difference from the alternatives at the moment it matters.', `End on the one sentence ${a.q2==='Doctors or surgeons'?'a doctor':a.q2==='Patients'?'a patient':a.q2==='Investors'?'an investor':a.q2==='Procurement or hospital management'?'a buyer':'a user'} should be able to repeat.`];
   return { ruleVersion: RULE_VERSION, audience, training, main, verdict, sub, described, missing, needed: need, sceneData, scenes: sceneData.map(s => [s.title, s.text, s.part]), style, reason, detail: ['A launch or trade show', 'Fundraising'].includes(a.q3) ? 'Premium' : 'Standard', minutes: a.q3 === 'A launch or trade show' ? 1 : training ? 3 : 2, addons: ['Scriptwriting', 'Human voice-over'], secondary, requirements, client: ['Procurement or hospital management', 'Investors'].includes(a.q2) ? 'Vocareum' : 'UV Smart' };
 }

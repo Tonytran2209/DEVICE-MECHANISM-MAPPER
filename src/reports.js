@@ -19,15 +19,20 @@ export function decorateMap(map) {
 }
 export function buildReport(answers, map, extraction, plan) {
   const facts = new Map(extraction.facts.map(f=>[f.id,f]));
-  const outline = plan.scenes.map((scene,i)=>({ number:i+1,part:scene.part,layer:LAYER[scene.part],factIds:scene.factIds,text:scene.factIds.length?scene.factIds.map(id=>facts.get(id).quote).join(' '):`[${PLACEHOLDERS[scene.part]}]` }));
+  const rank={'What it is':0,'How it connects':1,'What happens':2,'Why it matters':3};
+  const ordered=[plan.scenes[0],...plan.scenes.slice(1).sort((a,b)=>rank[a.part]-rank[b.part])];
+  const outline = ordered.map((scene,i)=>({ number:i+1,part:scene.part,layer:LAYER[scene.part],factIds:scene.factIds,text:scene.factIds.length?scene.factIds.map(id=>facts.get(id).quote).join(' '):`[${PLACEHOLDERS[scene.part]}]` }));
   // Explicit optional answers must survive the outline, not only the model's plan.
   if (answers.q7 && !outline.some(s=>s.factIds.some(id=>facts.get(id).question==='q7'))) {
     if(outline.length<8)outline.push({number:outline.length+1,part:'Why it matters',layer:'Application',factIds:[],text:answers.q7});
     else {const lastApplication=outline.findLast(s=>s.part==='Why it matters');lastApplication.text+=` User-stated difference: ${answers.q7}`;}
   }
+  if(map.training&&!outline.some(s=>s.factIds.some(id=>facts.get(id).role==='error_response'))&&outline.length<8){
+    outline.splice(outline.length-1,0,{part:'What happens',layer:'Process',title:'If something goes wrong',factIds:[],text:'[The approved action when something does not go as expected, confirmed by your clinical team]'});
+  }
   const closing=outline.at(-1);
   if(closing.part==='Why it matters'&&!closing.factIds.length) closing.text=answers.q7||'[Your key difference from the alternatives, supported by approved evidence]';
-  outline.forEach((s,i)=>{s.number=i+1;s.title=s.part==='Why it matters'&&i>0?'What to remember':s.part;});
+  outline.forEach((s,i)=>{s.number=i+1;s.title=s.title||(s.part==='Why it matters'&&i>0?'What to remember':s.part);});
   const questions = PARTS.filter(part=>!map.described[part]).map(part=>`What should we show for “${part}” (${LAYER[part]} layer)?`);
   for (const scene of outline.filter(s=>s.text.includes('['))) questions.push(`Scene ${scene.number}: what confirmed information should replace ${scene.text}?`);
   if (!answers.q7) questions.push('What makes the device different from the alternatives, and what evidence supports that difference?');
