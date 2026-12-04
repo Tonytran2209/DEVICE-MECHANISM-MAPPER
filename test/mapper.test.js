@@ -62,5 +62,5 @@ test('all audience, purpose and material combinations remain consistent',()=>{
  for(const q2 of QUESTIONS[1].options)for(const q3 of QUESTIONS[2].options)for(const q5 of QUESTIONS[4].options){const m=decide({...patch.answers,q2,q3,q5:[q5]},patch.extraction);assert.equal(m.scenes.length,5);assert.ok(m.missing.length<=2);assert.equal(m.client,['Investors','Procurement or hospital management'].includes(q2)?'Vocareum':'UV Smart');assert.equal(m.detail,['Fundraising','A launch or trade show'].includes(q3)?'Premium':'Standard');}
 });
 test('email escapes both user and model-sourced text',()=>{
- const m=decorateMap(decide(patch.answers,patch.extraction));const r=buildReport({...patch.answers,q1:'<img src=x onerror=alert(1)>'},m,patch.extraction,patchPlan);const html=reportHtml(r,'<script>bad</script>','https://example.com');assert.ok(html.includes('&lt;img'));assert.equal(html.includes('<script>'),false);
+ const m=decorateMap(decide(patch.answers,patch.extraction));const r=buildReport({...patch.answers,q1:'<img src=x onerror=alert(1)>'},m,patch.extraction,patchPlan);r.sections.layers[0].text=r.answers.q1;const html=reportHtml(r,'<script>bad</script>','https://example.com');assert.ok(html.includes('&lt;img'));assert.equal(html.includes('<script>'),false);
 });
