@@ -7,7 +7,7 @@ import {decide} from '../src/rules.js';
 import {decorateMap,buildReport} from '../src/reports.js';
 import {evidencePlan} from '../src/report-plan.js';
 const report=()=>buildReport(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction,evidencePlan(patch.extraction));
-const draft=r=>({scenes:r.sections.outline.map(({number,text,direction})=>({number,text,direction})),questions:r.sections.questions});
+const draft=r=>({scenario:r.sections.problem.scenario,advice:'Show the recording period on a timeline.',scenes:r.sections.outline.map(({number,text,direction})=>({number,text,direction})),questions:r.sections.questions});
 test('editor preserves missing scenes and rejects unsupported numbers, reordered scenes and private sources',()=>{
  const r=report(),good=draft(r);assert.equal(validateEditorial(good,r),good);
  for(const mutate of [
@@ -25,10 +25,10 @@ test('editor refuses prose when the independent evidence reviewer rejects it',as
  const r=report();let calls=0;
  const ai=new OpenAI({OPENAI_API_KEY:'test',OPENAI_MODEL:'test'},async()=>{
  calls++;
- const output=calls===1?draft(r):{approved:false,reason:'Unsupported device behavior'};
+ const output=calls%2===1?draft(r):{approved:false,reason:'Unsupported device behavior'};
  return {ok:true,json:async()=>({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(output)}]}]})};
  });
- await assert.rejects(()=>ai.edit(r,patch.extraction));assert.equal(calls,2);
+ await assert.rejects(()=>ai.edit(r,patch.extraction));assert.equal(calls,4);
 });
 test('editor applies approved prose without replacing recommendations or evidence metadata',async()=>{
  const r=report();let calls=0;const d=draft(r);d.scenes[3].direction='Use a 14-day timeline to show the recording period.';
@@ -37,7 +37,7 @@ test('editor applies approved prose without replacing recommendations or evidenc
  assert.deepEqual(edited.sections.outline[3].factIds,r.sections.outline[3].factIds);
 });
 test('approved editor cannot drop the required approved-claims question',()=>{
- const r=report(),d=draft(r);d.questions=d.questions.filter(q=>!/claims/i.test(q));
+ const r=report(),d=draft(r);d.questions=d.questions.map(q=>/claims/i.test(q)?'What closing message should doctors remember?':q);
  const out=applyEditorial(r,d);
  assert.ok(out.sections.questions.some(q=>/claims.*approved/i.test(q)));
 });

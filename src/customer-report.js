@@ -13,15 +13,16 @@ export function customerReport(report){
  if(!g)throw Error('Unknown report diagnosis');
  const secondary=s.works.secondary,sg=secondary&&guidance[secondary.name];
  return {version:2,subject:report.subject,map:{calculatorUrl:report.map.calculatorUrl},disclaimer:report.disclaimer,sections:{
- device:s.device,layers:s.layers.map(({part,layer,text,needed,descriptionStatus,materialStatus})=>({part,layer,text,needed:needed??true,descriptionStatus,materialStatus})),
- problem:{scenario:s.problem.scenario,verdict:s.problem.verdict,diagnosis:s.problem.diagnosis||report.map.main,...g},
- works:{principle:g.principle,requirements:s.works.requirements,secondary:sg?{name:secondary.name,definition:sg.definition,firstFix:sg.principle}:null},
+ device:s.device,layers:s.layers.map(({part,layer,text,needed,descriptionStatus,materialStatus,priority})=>({priority:priority??materialStatus.startsWith('Likely'),part,layer,text,needed:needed??true,descriptionStatus,materialStatus})),
+ problem:{scenario:s.problem.scenario,verdict:s.problem.verdict,diagnosis:s.problem.diagnosis||report.map.main,...g,sub:s.problem.sub||report.map.sub||g.principle},
+ works:{principle:s.works.editorialAdvice||g.principle,...(s.works.editorialAdvice?{editorialAdvice:s.works.editorialAdvice}:{}),requirements:s.works.requirements,secondary:sg?{name:secondary.name,definition:sg.definition,firstFix:sg.principle}:null},
  outline:s.outline.map(({number,part,layer,text,title,direction})=>({number,part,layer,text,...(direction?{direction}:{}),title:title||(part==='Why it matters'&&number>1?'What to remember':part)})),questions:s.questions,format:s.format,
- // Only an authored customer summary is published, never the library entry or quote.
+ // Publish approved case copy and the public prototype testimonial only.
  client:(s.client?.approved||report.version===2)&&['UV Smart','Vocareum'].includes(s.client?.name)?{
  name:s.client.name,
- problem:s.client.name==='UV Smart'?'For UV Smart, the communication challenge was to make a complex medical device easier to explain in sales conversations.':'For Vocareum, the communication challenge was to explain a technical platform clearly while keeping its operation accurate.',
- values:s.client.name==='UV Smart'?'A useful takeaway for your brief: connect the mechanism to the audience’s buying questions.':'A useful takeaway for your brief: use a consistent visual model to connect technical capabilities with the decisions your audience needs to make.'
+ ...(s.client.name==='UV Smart'?{made:'A scenario-based explainer follows the consultation step by step. A workflow infographic and reseller catalog use the same sequence.',quote:'F.Learning Studio helped us explain the D60 and its accessories with clarity and impact.',attribution:'Fatou, UV Smart',url:'https://flearningstudio.com/case-study/uv-smart-medical-device-explainer/'}:{}),
+ problem:s.client.name==='UV Smart'?'UV Smart needed to show where each D60 accessory fits into an ENT consultation.':'For Vocareum, the communication challenge was to explain a technical platform clearly while keeping its operation accurate.',
+ values:s.client.name==='UV Smart'?'Connect the mechanism to the audience’s buying questions.':'Use a consistent visual model to connect technical capabilities with the decisions your audience needs to make.'
  }:null,
  next:s.next
  }};

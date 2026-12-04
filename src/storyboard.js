@@ -32,22 +32,24 @@ export function storyboard(answers,map,extraction,plan){
 export function clinicalQuestions(answers,map,outline){
  const text=answers.q1+' '+answers.q7,questions=[];
  const device=/\bpatch\b/i.test(text)?'patch':/\bpen\b/i.test(text)?'pen':'device';
- questions.push(map.training?'Where and when do people use the '+device+', and which setting should the opening scene show?':'When would '+map.audience.toLowerCase()+' choose this '+device+', and what do they do with its results?');
+ questions.push(map.training?'Where and when do people use the '+device+', and which setting should the opening scene show?':'When would '+map.audience.toLowerCase()+' choose this '+device+', and what decision, if any, follows the result?');
  if(map.training){
- questions.push(/confirmation/i.test(text)?'How does the confirmation mechanism signal completion, and what timing or dose-dependent instructions are approved?':'Which action or completion cue tells the user that each step is finished?');
+ questions.push(/confirmation/i.test(text)?'How does the confirmation mechanism signal completion, and which timing instructions, if any, are approved?':'What are the approved steps, and how can the user tell each one is finished?');
  if(answers.q6)questions.push('You described this misunderstanding: “'+answers.q6+'”. What is the approved explanation to show instead?');
  questions.push('What should users do if the expected result or confirmation does not appear? Please provide the approved steps.');
  }else{
  questions.push('What makes the '+device+' different from the alternatives, and what evidence supports that difference?');
  questions.push(/14 days/i.test(text)?'Which parts of the 14-day recording should be shown, and which can be simplified without changing their meaning?':'Which process steps must be shown, and which can be simplified without changing their meaning?');
- questions.push(/data|cardiologist/i.test(text)?'How does the data reach its recipient, what do they see, and who interprets it?':'How do the components, people and outputs connect, and which links need confirmation?');
+ questions.push(/data|cardiologist/i.test(text)?'How and when does the data reach its recipient, and what do they see?':'How do the components, people and outputs connect, and which links and outputs need confirmation?');
  }
  for(const part of ['What it is','How it connects','What happens','Why it matters']){
  if(!map.described[part]&&part!=='Why it matters')questions.push('For “'+part+'”, which details are confirmed and which are still unknown?');
  }
  // Each unresolved scene remains explicitly covered, without repeating the same general question.
- const gaps=outline.filter(s=>s.text.includes('[')).map(s=>'Scene '+s.number+': '+s.title);
- if(gaps.length)questions.push('Confirm the bracketed details in '+gaps.join('; ')+', including the closing takeaway, before production.');
- questions.push('Which claims are approved for the '+device+' in '+(map.training?'training':answers.q3==='Patient information'?'patient information':'sales/presentation')+' material?');
+ if(outline.some(scene=>scene.title==='What to remember'&&scene.text.startsWith('['))){
+ questions.push('Which message should '+map.audience.toLowerCase()+' take away, and which claims are approved for the '+device+' in '+(map.training?'training':answers.q3==='Patient information'?'patient information':'sales/presentation')+' material?');
+ }else{
+ questions.push('Which claims are approved for this '+device+' and audience?');
+ }
  return questions;
 }

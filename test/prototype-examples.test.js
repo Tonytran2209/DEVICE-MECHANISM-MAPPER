@@ -16,7 +16,9 @@ for(const [key,fixture] of Object.entries({patch,pen}))test('prototype '+key+' m
  const order={'What it is':0,'How it connects':1,'What happens':2,'Why it matters':3};
  const middle=report.sections.outline.slice(1).map(s=>order[s.part]);
  assert.deepEqual(middle,[...middle].sort((a,b)=>a-b));
- assert.ok(report.sections.outline.length>=6&&report.sections.outline.length<=8);
+ assert.equal(report.sections.outline.length,key==='pen'?7:8);
+ assert.deepEqual(report.sections.layers.filter(l=>l.priority).map(l=>l.part),['What happens']);
+ assert.deepEqual(report.sections.layers.filter(l=>l.materialStatus.startsWith('Likely')).map(l=>l.part),key==='pen'?['What it is','What happens']:['What happens']);
  if(key==='pen'){
   assert.ok(report.sections.outline.some(s=>s.title==='If something goes wrong'&&s.text.startsWith('[')));
   assert.ok(!report.sections.outline.some(s=>s.factIds.includes('misunderstanding')));

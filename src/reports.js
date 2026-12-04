@@ -4,7 +4,7 @@ import {customerReport} from './customer-report.js';
 import { renderEmail } from './email-template.js';
 import { readFile } from 'node:fs/promises';
 import { PARTS } from '../public/mapper.js';
-import { LAYER } from './rules.js';
+import { decide, LAYER } from './rules.js';
 import { estimate } from '../public/pricing.js';
 export const catalog = JSON.parse(await readFile(new URL('../knowledge/catalog.json', import.meta.url), 'utf8'));
 export const DISCLAIMER = 'This outline is a starting point, not a script. Every claim is confirmed by your team before production.';
@@ -15,6 +15,7 @@ export function decorateMap(map) {
 }
 export function buildReport(answers, map, extraction, plan) {
   const outline=storyboard(answers,map,extraction,plan).map(s=>({...s,layer:LAYER[s.part]}));
+  const materialGaps=map.materialGaps ?? decide(answers,extraction).materialGaps;
   const questions=clinicalQuestions(answers,map,outline);
   const context = {
     'Sales meetings and reps': `Imagine ${map.audience.toLowerCase()} following a sales pitch, then being asked to explain the device to a colleague. Which parts could they explain back?`,
@@ -27,7 +28,7 @@ export function buildReport(answers, map, extraction, plan) {
   return {version:1,subject:`Your device map: what ${map.audience.toLowerCase()} need to see`,answers,map,
     sections:{
       device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5},
-      layers:PARTS.map(part=>({part,layer:LAYER[part],text:map.described[part]||'[Not described yet]',needed:map.needed.includes(part),descriptionStatus:map.described[part]?'From your description':'Tell us more',materialStatus:map.missing.includes(part)?'Likely missing from your material':'No priority material gap identified'})),
+      layers:PARTS.map(part=>({part,layer:LAYER[part],text:map.described[part]||'[Not described yet]',needed:map.needed.includes(part),descriptionStatus:map.described[part]?'From your description':'Tell us more',priority:map.missing.includes(part),materialStatus:materialGaps.includes(part)?'Likely missing from your material':'No gap inferred from format'})),
       problem:{scenario:context,verdict:map.verdict,diagnosis:map.main,definition:concept.definition,research:concept.research,sourceId:concept.id,source:concept.source,sourceSection:concept.sourceSection},
       works:{principle:concept.solution,requirements:map.requirements,secondary:secondary?{name:secondary.name,definition:secondary.definition,firstFix:secondary.solution,sourceId:secondary.id}:null},
       outline,questions:[...new Set(questions)],format:{style:map.style,reason:map.reason,detail:map.detail,minutes:map.minutes,addons:map.addons,price:map.price},client:catalog.cases[map.client]?.approved?catalog.cases[map.client]:null,

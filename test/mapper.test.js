@@ -48,7 +48,7 @@ test('report has nine sections, starts Application, covers every layer, preserve
  const m=decorateMap(decide(patch.answers,patch.extraction));const r=buildReport(patch.answers,m,patch.extraction,patchPlan);
  assert.equal(reportSections(r).length,9);assert.equal(r.sections.outline[0].layer,'Application');assert.equal(new Set(r.sections.outline.map(s=>s.layer)).size,4);
  assert.ok(r.sections.questions.some(q=>q.includes('claims are approved')));
- for(const s of r.sections.outline.filter(s=>s.text.includes('[')))assert.ok(r.sections.questions.some(q=>q.includes(`Scene ${s.number}:`)));
+ assert.ok(r.sections.questions.some(q=>/take away/.test(q)));assert.ok(!r.sections.questions.some(q=>/Scene \d+:/.test(q)));
  assert.equal(r.sections.problem.research,catalog.concepts['False Certainty'].research);assert.equal(r.sections.client.name,'UV Smart');assert.equal(r.sections.client.page,20);
  assert.equal(LAYER['What it is'],'System');assert.equal(LAYER['How it connects'],'Structure');
 });
