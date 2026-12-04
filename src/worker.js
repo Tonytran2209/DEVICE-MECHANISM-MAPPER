@@ -1,3 +1,4 @@
+import {applyEditorial} from './editorial.js';
 import {buildReport} from './reports.js';
 import {sendReport,syncSheet} from './integrations.js';
 import {evidencePlan} from './report-plan.js';
@@ -16,7 +17,18 @@ export function startWorker(store,ai,env=process.env,integrations={sendReport,sy
      plan=evidencePlan(row.extraction);
      console.warn(JSON.stringify({event:'outline_evidence_fallback',reportId:row.id,code:error.code||'PLANNER_DEADLINE_OR_UNAVAILABLE'}));
     }finally{clearTimeout(timer);}
-    await store.complete(job,buildReport(row.answers,row.result,row.extraction,plan));
+    let report=buildReport(row.answers,row.result,row.extraction,plan);
+    const remaining=75000-(Date.now()-start);
+    if(ai.edit&&remaining>1000){
+     const editorController=new AbortController();let editorTimer;
+     try{
+      const draft=await Promise.race([ai.edit(report,row.extraction,editorController.signal),new Promise((_,reject)=>{editorTimer=setTimeout(()=>{editorController.abort();reject(Error('Editor deadline'));},Math.min(remaining,60000));})]);
+      report=applyEditorial(report,draft);
+      console.log(JSON.stringify({event:'report_editorial_approved',reportId:row.id}));
+     }catch(error){console.warn(JSON.stringify({event:'report_editorial_fallback',reportId:row.id,code:error.code||'EDITOR_DEADLINE_OR_UNAVAILABLE'}));}
+     finally{clearTimeout(editorTimer);}
+    }
+    await store.complete(job,report);
    }else if(job.kind==='email')await store.complete(job,null,await integrations.sendReport(row,env));
    else{await integrations.syncSheet(row,env);await store.complete(job);}
    console.log(JSON.stringify({event:'job_completed',kind:job.kind,reportId:row.id,durationMs:Date.now()-start,requestAgeMs:Date.now()-new Date(row.created_at).getTime()}));
