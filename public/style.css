@@ -164,7 +164,7 @@ dialog{border:var(--outline);border-radius:16px;box-shadow:var(--panel-shadow);p
 @media print{.map-illustration{width:150px}}
 
 /* A distinct progress group, separate from the question and its controls. */
-.quiz-tracker{margin-top:32px;background:var(--white);border:1px solid var(--line);border-radius:12px;padding:16px 12px}
+.quiz-tracker{margin-top:32px;background:var(--white);border:var(--outline);border-radius:16px;box-shadow:var(--panel-shadow);padding:16px 12px}
 .tracker-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 8px 12px;border-bottom:1px solid var(--line);font-size:.75rem;font-weight:600;color:var(--muted)}
 .tracker-heading>span:last-child{font-variant-numeric:tabular-nums;color:var(--ink)}
 .quiz-tracker .step-list{margin:12px 0 0;gap:4px}
