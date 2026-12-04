@@ -1,11 +1,15 @@
+import {evidenceText} from './evidence.js';
 // Visual directions are proposals, never extra device facts or clinical instructions.
 export function storyboard(answers,map,extraction,plan){
  const facts=new Map(extraction.facts.map(f=>[f.id,f]));
  const ids=part=>[...new Set(plan.scenes.filter(s=>s.part===part).flatMap(s=>s.factIds))];
- const make=(title,part,factIds,direction,missing)=>({title,part,factIds,text:factIds.length?factIds.map(id=>facts.get(id).quote).join(' '):'['+missing+']',direction});
- const process=plan.scenes.filter(s=>s.part==='What happens').map(s=>s.factIds).filter(a=>a.length);
+ const make=(title,part,factIds,direction,missing)=>({title,part,factIds,text:factIds.length?evidenceText(factIds.map(id=>facts.get(id))):'['+missing+']',direction});
+ const seen=new Set();
+ const process=plan.scenes.filter(s=>s.part==='What happens').flatMap(s=>s.factIds).filter(id=>{
+  const f=facts.get(id);if(f.role==='error_response'||seen.has(f.quote))return false;seen.add(f.quote);return true;
+ }).sort((a,b)=>extraction.facts.indexOf(facts.get(a))-extraction.facts.indexOf(facts.get(b)));
  const count=map.training?2:3;
- const steps=Array.from({length:count},(_,i)=>i===count-1?process.slice(i).flat():process[i]||[]);
+ const steps=Array.from({length:count},(_,i)=>i===count-1?process.slice(i):process.slice(i,i+1));
  const scene=[
  make('Why it matters','Why it matters',ids('Why it matters'),'Open on the audience’s real decision or use situation. Confirm the setting before production.','The situation in which '+map.audience.toLowerCase()+' need this device'),
  make('What it is','What it is',ids('What it is'),'Introduce the device and its confirmed components in one clear view.','The components and people to introduce'),
@@ -19,7 +23,10 @@ export function storyboard(answers,map,extraction,plan){
  }
  if(!map.training)scene.push({title:'What to remember',part:'Why it matters',factIds:[],text:answers.q7||'[Your key difference from the alternatives, supported by approved evidence]',direction:'Show the stated difference at the point where it matters to the audience.'});
  scene.push({title:'What to remember',part:'Why it matters',factIds:[],text:map.training?'[The one approved sentence that corrects the misunderstanding and explains the next action]':'[The one sentence '+map.audience.toLowerCase()+' should repeat to a colleague]',direction:map.training?'End with the confirmed action and completion cue. Do not invent timing or instructions.':'Return to the opening decision and the device’s confirmed difference.'});
- if(map.training&&answers.q7)scene[1].text+=' User-stated difference: '+answers.q7;
+ if(map.training&&answers.q7){
+ const evidence=scene[1].factIds.map(id=>facts.get(id));
+ scene[1].text=evidence.length?evidenceText([...evidence,{quote:answers.q7}]):scene[1].text+' User-stated difference: '+answers.q7;
+ }
  return scene.map((s,i)=>({...s,number:i+1}));
 }
 export function clinicalQuestions(answers,map,outline){

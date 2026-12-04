@@ -1,3 +1,4 @@
+import {reportContent,formatReportText} from '../public/report-content.js';
 import {storyboard,clinicalQuestions} from './storyboard.js';
 import {customerReport} from './customer-report.js';
 import { renderEmail } from './email-template.js';
@@ -34,21 +35,8 @@ export function buildReport(answers, map, extraction, plan) {
     },disclaimer:DISCLAIMER,knowledgeVersion:catalog.version,sourceHashes:catalog.hashes};
 }
 export const escapeHtml = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-export function reportSections(report) {
-  const s=customerReport(report).sections,fmt=s.format,p=fmt.price;
-  return [
-    ['At a glance',[s.problem.verdict,s.problem.principle,s.device.description,`Audience: ${s.device.audience}. Purpose: ${s.device.purpose}.`,`Hidden parts: ${s.device.hidden.join('; ')}. Current material: ${s.device.materials.join(', ')}.`]],
-    ["Your device’s story, in four parts",s.layers.map(l=>`${l.part} (${l.layer}): ${l.text} — ${l.descriptionStatus}; ${l.materialStatus}.`)],
-    ["What's going wrong",[s.problem.scenario,s.problem.verdict,s.problem.definition,s.problem.research]],
-    ['What your video must do',[s.works.principle,...s.works.requirements,...(s.works.secondary?[`Once that's fixed, watch for ${s.works.secondary.name}: ${s.works.secondary.definition}`,`First fix: ${s.works.secondary.firstFix}`]:[])]],
-    ['The full outline',s.outline.map(o=>`${o.number}. ${o.title} (${o.layer}) — ${o.text} Proposed visual: ${o.direction||'Confirm with your team.'}`)],
-    ['Questions for your clinical team',s.questions],
-    ['Format',[`${fmt.style} / ${fmt.detail} / About ${fmt.minutes} minutes`,fmt.reason,fmt.addons.join(' and '),`Estimated USD ${p.low.toLocaleString('en-US')} to ${p.high.toLocaleString('en-US')} (ballpark, not a quote).`, `Rates: ${p.version}.`]],
-    ['Client case',s.client?[s.client.name,s.client.problem,`What they valued: ${s.client.values}`]:['Client case is awaiting publication approval.']],
-    ['Next step',[s.next.text,s.next.url,'Or simply reply to this email.']]
-  ];
-}
-export function reportText(report,name='') { return `${name?`Hi ${name},\n\n`:''}${report.subject}\n\n${reportSections(report).map(([title,lines],i)=>`${i+1}. ${title}\n${lines.join('\n\n')}`).join('\n\n')}\n\n${report.disclaimer}\nWe don’t make or check clinical claims.\nThe F.Learning team`; }
+export function reportSections(report){return reportContent(customerReport(report));}
+export function reportText(report,name=''){return formatReportText(customerReport(report),name);}
 export function reportHtml(report,name='',origin='',logoSource=null) {
   return renderEmail(customerReport(report),reportSections(report),name,origin,logoSource);
 }

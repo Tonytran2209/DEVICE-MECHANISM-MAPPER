@@ -1,3 +1,4 @@
+import {reportContent,formatReportText} from './report-content.js';
 import {icon} from './icons.js';
 import {QUESTIONS,blankAnswers,EXAMPLE,validAnswers} from './mapper.js';
 import {estimate,money,RATES} from './pricing.js';
@@ -98,21 +99,10 @@ async function pollReport(id,deliveryChecks=0){
  }catch{if(reportRequest?.id===id)setReportStatus('unavailable','Your request is saved','Status could not be refreshed. Your report will continue in the background. Reopen this window to check again.');}
 }
 function renderReport(report){
- const s=report.sections;
- const sections=[
- ['Your device and your audience',[s.device.description,`${s.device.audience} · ${s.device.purpose}`,`Current materials: ${s.device.materials.join(', ')}`]],
- ['Your four-layer map',s.layers.map(l=>`${l.part} (${l.layer}): ${l.text} — ${l.descriptionStatus}; ${l.materialStatus}`)],
- ["What’s going wrong",[s.problem.scenario,s.problem.verdict,s.problem.definition,s.problem.research]],
- ['What works',[s.works.principle,...s.works.requirements,...(s.works.secondary?[`Once that’s fixed, watch for ${s.works.secondary.name}: ${s.works.secondary.definition}`,s.works.secondary.firstFix]:[])]],
- ['Scene outline',s.outline.map(o=>`${o.number}. ${o.layer}: ${o.text}`)],
- ['Questions for your clinical team',s.questions],
- ['Format',[`${s.format.style} / ${s.format.detail} / About ${s.format.minutes} minutes`,s.format.reason,s.format.addons.join(' and '),`Estimated ${money(s.format.price.low)}–${money(s.format.price.high)}`]],
- ['Client case',s.client?[s.client.name,s.client.problem,s.client.values]:['Case awaiting approval.']],
- ['Next step',[s.next.text,s.next.url]]
- ];
+ const sections=reportContent(report);
  const container=document.createElement('div');container.innerHTML=sections.map(([title,lines],i)=>`<h3>${i+1}. ${esc(title)}</h3>${lines.map(line=>`<p>${esc(line).replaceAll('\n','<br>')}</p>`).join('')}`).join('')+`<p>${esc(report.disclaimer)}</p><button class="button" id="download">Download report (.txt)</button>`;
  document.querySelector('.report-body').append(container);
- document.querySelector('#download').onclick=()=>{const text=sections.map(([title,lines],i)=>`${i+1}. ${title}\n${lines.join('\n\n')}`).join('\n\n')+'\n\n'+report.disclaimer;const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='my-device-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+ document.querySelector('#download').onclick=()=>{const text=formatReportText(report);const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='my-device-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 }
 function renderCalculator(){
  const params=new URLSearchParams(location.search),style=RATES[params.get('style')]?params.get('style'):'3D',detail=['Standard','Premium'].includes(params.get('detail'))?params.get('detail'):'Standard';

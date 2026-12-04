@@ -1,3 +1,4 @@
+import {evidenceText} from './evidence.js';
 import { PARTS, QUESTIONS, validAnswers } from '../public/mapper.js';
 import { AppError } from './errors.js';
 export const RULE_VERSION = 'brief-2026-12-03.1';
@@ -15,7 +16,7 @@ export function decide(a, extraction) {
   const main = training ? 'Transfer Failure' : 'False Certainty';
   const audience = ({ 'Doctors or surgeons': 'Doctors', [OPERATORS]: 'Your users', 'Procurement or hospital management': 'Buyers', Patients: 'Patients', Investors: 'Investors' })[a.q2];
   const need = a.q2 === 'Doctors or surgeons' ? [PARTS[0], PARTS[2], PARTS[3]] : [OPERATORS, 'Patients'].includes(a.q2) ? [PARTS[2], PARTS[3]] : [PARTS[0], PARTS[3]];
-  const described = Object.fromEntries(PARTS.map(part => [part, extraction.facts.filter(f => f.part === part && ['description', 'difference'].includes(f.role)).map(f => f.quote).join(' ')]));
+  const described = Object.fromEntries(PARTS.map(part => [part, evidenceText(extraction.facts.filter(f => f.part === part && ['description', 'difference'].includes(f.role)))]));
   const q1Described = part => extraction.facts.some(f => f.part === part && f.question === 'q1' && ['description', 'difference'].includes(f.role));
   const mats = a.q5, animation = mats.includes('Animation'), video = mats.includes('Filmed video');
   const inside = a.q4.includes(DEV) || a.q4.includes(BODY), nothing = mats.includes('Nothing yet');

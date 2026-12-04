@@ -9,7 +9,7 @@ import {emailReady,verifyWebhook} from './integrations.js';
 import {hash} from './store.js';
 const ASSETS=new Map([
  ['/', ['index.html','text/html; charset=utf-8']],['/calculator',['index.html','text/html; charset=utf-8']],
- ...['app.js','mapper.js','pricing.js','icons.js'].map(n=>['/'+n,[n,'text/javascript; charset=utf-8']]),
+ ...['app.js','report-content.js','mapper.js','pricing.js','icons.js'].map(n=>['/'+n,[n,'text/javascript; charset=utf-8']]),
  ['/assets/F-logo-email.png',['assets/F-logo-email.png','image/png']],
  ['/assets/device-map-high-five.png',['assets/device-map-high-five.png','image/png']],
  ['/style.css',['style.css','text/css; charset=utf-8']],
