@@ -7,7 +7,8 @@ F.Learning's seven-question quiz, server-side decision engine, evidence-based AI
 - Node.js 22+ serves the static UI and same-origin JSON API.
 - PostgreSQL is required for analysis and durable reports/jobs; there is no in-memory production fallback.
 - The web process also polls the durable job queue. Jobs use `FOR UPDATE SKIP LOCKED`, a 90-second lease and a per-claim fence. Email and Sheet are separate jobs so one failure does not resend the other. Keep one replica initially.
-- OpenAI Responses API with Structured Outputs generates exact evidence quotes and the four-layer/five-card summary together, followed by a separate review. The server saves an evidence-only outline plan with that core. After email submission, one report draft and separate review expand only the missing report sections; new maps do not call an AI planner or regenerate the summary. The model cannot choose prices, verdict rules, references or case quotations.
+- One OpenAI Responses API call (Structured Outputs) per new map returns exact evidence quotes and the four-layer/five-card summary together. Local checks (verbatim quotes, negation, allowed numbers, bracketed unknowns, stock-copy filter) replace a second model review; a field that fails keeps its rule-based text. The emailed report is built from the saved map with no further model call. The model cannot choose prices, verdict rules, references or case quotations.
+- If the model fails, times out (45 s), refuses budget (100 model maps/hour) or is not configured, the map falls back to the rule-based result: Q1 verbatim as "What it is" and bracketed prompts elsewhere, as in the prototype. Identical answers reuse a saved model result, and identical requests in flight share one call. At most six model calls run at once per process; 429/5xx responses are retried with backoff.
 - Report prose uses tailored scenarios and customer-facing summaries informed by the approved library concepts. Raw library excerpts and file citations are private. Device facts are rendered from verbatim evidence rather than unconstrained model paraphrases. Missing material remains bracketed.
 - Resend sends HTML and plain text. Google Sheets receives one lead row per report ID.
 
@@ -118,7 +119,7 @@ For actual OpenAI + PostgreSQL checks **inside the Railway service**, with its c
 node scripts/live-check.js
 ```
 
-This runs the two brief examples through real extraction and outline generation, checks evidence/diagnosis/layer/price invariants and database connectivity. It does not send emails. It spends a small amount of API credit. Do not label mocked tests as live provider verification.
+This runs the two brief examples through the real combined map call, checks evidence/diagnosis/layer/price invariants and database connectivity. It does not send emails. It spends a small amount of API credit. Do not label mocked tests as live provider verification.
 
 Email retries use a stable Resend idempotency key and a persistent job state. Automatic sending stops for requests older than 23 hours to avoid ambiguous replay beyond the provider's 24-hour key window. Such sends need manual receipt review. Failed Sheet jobs can be retried independently with the script above. Do not blindly reset failed email jobs.
 
@@ -144,20 +145,17 @@ Report status includes requested/generated/provider-accepted/delivered timestamp
 
 Resend may defer/retry messages after acceptance because of downstream SMTP or mailbox filtering. The historical test IDs show one message sent at 2026-12-03 09:10 UTC and delivered at 10:23 UTC, while another sent at 09:15 UTC was delivered at 09:16 UTC. The app cannot override a receiving provider's deferral. Inspect Resend's SMTP timeline and Lark Email Log for the specific rejection/deferral reason; do not change DNS or allowlists speculatively.
 
-### Evidence-based editorial pass
-New full reports run: saved reviewed core + evidence-only plan → grounded storyboard with locked web scenes → report-only editorial draft → independent claim/prose review → shared email/preview/TXT formatter.
-The editor rewrites scene prose, device-specific visual proposals and clinical questions. It cannot change recommendations, prices, client cases, scene order, or turn missing facts into confirmed behavior. Unknown scene text stays bracketed; new numerical claims and private source names are rejected. The approved-claims question is always retained.
-
-The report worker caps the editorial phase at 60 seconds within a 75-second report-generation budget. If generation, validation or claim review fails, delivery continues with the grounded storyboard; structured logs record `report_editorial_approved` or `report_editorial_fallback`. This does not guarantee inbox delivery time. Choose the model in Railway → DEVICE-MECHANISM-MAPPER → Variables → `OPENAI_MODEL`, then deploy the variable change. Every AI stage reads this environment variable through `process.env`; changing the model requires no source edit. There is no default model when the variable is absent. The chosen model must support Responses structured output and editorial `reasoning.effort=low`.
+### Report generation
+New full reports run: saved core + evidence-only plan → grounded storyboard with locked web scenes → shared email/preview/TXT formatter. No model call runs after the email is submitted, so report generation takes milliseconds and cannot hold the queue. Unknown scene text stays bracketed and the approved-claims question is always retained. Choose the model in Railway → DEVICE-MECHANISM-MAPPER → Variables → `OPENAI_MODEL`; it must support Responses structured output and `reasoning.effort=low`.
 
 ### Phase 1 prototype alignment
 
 The supplied brief controls the eight decision steps; `Medical Device Map.html` controls scene presentation and public case selection. Its worked examples are editorial references, not additional device evidence.
 
 - The five web-card roles remain fixed. The report frame is fixed at eight scenes for non-training and seven for training, beginning with Application, System and Structure. Process actions follow source order. Sales closes with the supplied difference in its actual evidence layer and an unconfirmed takeaway; training closes with the approved exception response and an unconfirmed takeaway.
-- New maps use a server-built evidence plan; older maps can still use the AI planner. Proposed titles, visual goals and unknown descriptions cannot replace the server-owned frame. The editor writes concise scene prose and separate proposed visuals; unknown text stays bracketed. Missing web cards retain their original short input prompts.
-- Reviewed repairs use the reviewer's `accepted` IDs, not an absent `approved` property. Invalid repair/review structures, private source names, unsupported numbers and filled placeholders fall back independently. One rejected field does not discard other accepted prose.
-- Clinical questions share wording across scenes with the same gap. Every unresolved scene, missing layer, sales/training focus and approved-claims check remains covered after narrative and report editing. Additional unknowns can require more than five questions.
+- Maps use a server-built evidence plan. Unknown text stays bracketed. Missing web cards retain their original short input prompts.
+- Private source names, unsupported numbers and filled placeholders fall back field by field. One rejected field does not discard other accepted prose.
+- Clinical questions share wording across scenes with the same gap. Every unresolved scene, missing layer, sales/training focus and approved-claims check remains covered. Additional unknowns can require more than five questions.
 - Patients select ExEm Women's Health; procurement/management and investors select Cargoful; other audiences select UV Smart. Public copy/testimonials come only from the supplied prototype. ExEm has no invented testimonial. Saved Vocareum reports remain readable. Private library records are still excluded from customer surfaces.
 - Research remains limited to the Concept Ownership Library. Training uses Perkins & Salomon / situated cognition, not the prototype's Barnett & Ceci citation. Animation continues to supersede inherent medium limitations in a mixed selection.
 
@@ -167,7 +165,7 @@ Phase 1 established the content contract; phases 2–3 below now implement the r
 
 ### Phases 2–3: report flow and prototype presentation
 
-- Creating a map never invokes full-outline planning or full-report editing. The map stores its reviewed short summary; the public response hides internal review/provenance fields. Report planning and claim review receive the saved web story, and the report preserves its layer summaries and outstanding confirmation questions.
+- Creating a map makes at most one model call. The map stores its checked short summary; the public response hides internal provenance fields. The report reuses the saved web story, layer summaries and outstanding confirmation questions.
 - `requestReport()` atomically inserts the consented request plus independent report and Sheet jobs. Sheet syncing can finish before report generation. Report completion still ensures an email job and a Sheet job exist for compatibility with older queued requests; the unique job constraint prevents duplicate scheduling. Existing retry/lease/provider idempotency behavior is retained.
 - Work-email validation is shared by browser and server. As in the prototype, Gmail, Yahoo, Hotmail, Outlook and iCloud domains are rejected for new requests. This is a domain filter, not proof of company ownership; old saved reports remain accessible with their original token.
 - The introduction, five desktop cards, stacked mobile cards, three-state legend, compact format/price panel and outline teaser follow the prototype while retaining F.Learning branding. Preview and TXT share the report content; the HTML email retains all nine sections, the coverage caveat and bracketed unknowns. Email tables use fixed layout so the coverage table fits mobile widths.
@@ -175,15 +173,13 @@ Phase 1 established the content contract; phases 2–3 below now implement the r
 
 For local browser verification, use fixture-backed integrations that send no real email or Sheet data. Automated tests cover map-to-summary separation, deferred report generation, consent/work-email checks, atomic queue scheduling/rollback, independent lead syncing, legacy narratives, unchanged price rules and nine-section customer-safe output. Real provider access, PostgreSQL concurrency, mailbox rendering and receiving-server delivery must be checked in the configured deployment.
 
-### Two-stage generation and writing quality
+### Single-call generation and writing quality
 
-The normal new-map path uses two content-generation requests plus two review requests: combined evidence/summary and review before email, then report expansion and review after email. It does not make an additional outline-planning call. New maps skip repair/rewrite loops: an unsuccessful field or report draft falls back without another generation. Existing direct summary/planner helpers remain for older maps and diagnostics.
+The new-map path makes one content-generation request (combined evidence and summary) and no review, repair, outline or report-editing requests. The stored version-2 core contains the four layers, five web cards, source-grounded outline plan and clinical questions. The report reuses layer text exactly; confirmed cards are copied into matching report scenes and locked. Remaining report scenes use verbatim evidence or bracketed unknowns. Prices, verdicts, format and cases remain controlled by code.
 
-The stored version-2 core contains the four layers, five web cards, source-grounded outline plan and clinical questions. The report reuses layer text exactly. Confirmed opening, component, relationship, difference and exception cards are copied into matching full-report scenes; their text and visual direction are locked in both the model schema and server validation. Process cards can expand into distinct evidence-backed actions; the independent reviewer checks these against the saved story and original evidence. Bracketed unknowns and their questions remain unresolved until the user supplies information. Prices, verdicts, format and cases remain controlled by code.
+Writing checks apply to newly generated copy, not the user's original brief: summary text is capped at 45 words, proposals at 60, and common stock marketing phrases, unsupported numbers, private source names and filled placeholders are rejected per field. A phrase list cannot judge prose quality the way a model reviewer could; that is the trade-off for one call per map.
 
-Writing checks apply to newly generated copy, not the user's original brief. Summary text is capped at 45 words, report scenarios at 80, advice at 100, and scene text/directions and questions at 60. Common stock marketing phrases and duplicate scene/text-direction pairs are rejected. The separate reviewer also checks device specificity, distinct visual jobs, unsupported promises and consistency; a phrase list alone cannot determine prose quality. Failed report editing retains the grounded, locked storyboard and queues delivery.
-
-`node scripts/live-check.js` now exercises the combined core and report-only editor, validates locked scenes and records total elapsed time for both supplied examples without sending emails. It fails if the report draft cannot pass review. Passing mocked tests verifies call counts and invariants, not live model quality or latency; evaluate both examples with the deployment's configured model before claiming a response-time improvement.
+`node scripts/live-check.js` exercises the combined call and report build for both supplied examples without sending emails. Mocked tests verify call counts and invariants, not live model quality or latency.
 
 ### Background report confirmation
 

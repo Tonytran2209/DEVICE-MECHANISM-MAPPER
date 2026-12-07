@@ -7,7 +7,7 @@ const store=env.DATABASE_URL?new Store(env.DATABASE_URL):null;
 if(store)await store.init();
 else console.warn('DATABASE_URL is not configured; analysis endpoints will remain unavailable.');
 const server=createServer({store,ai,env});
-const worker=store?startWorker(store,ai,env):null;
+const worker=store?startWorker(store,env):null;
 server.requestTimeout=90000;
 server.listen(Number(env.PORT||3000),'0.0.0.0',()=>console.log(`Device Mapper: http://localhost:${server.address().port}`));
 async function stop(){server.close();await worker?.stop();await store?.close();process.exit(0);}

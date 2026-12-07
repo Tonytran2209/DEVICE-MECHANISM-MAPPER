@@ -2,9 +2,9 @@ import {publicMap,customerReport} from './customer-report.js';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-import {normalizeAnswers,decide} from './rules.js';
+import {normalizeAnswers} from './rules.js';
+import {ruleMap} from './ai.js';
 import {validWorkEmail} from '../public/mapper.js';
-import {decorateMap} from './reports.js';
 import {AppError} from './errors.js';
 import {emailReady,verifyWebhook} from './integrations.js';
 import {hash} from './store.js';
@@ -22,6 +22,20 @@ function token(req){const t=req.headers.authorization?.replace(/^Bearer /,'');if
 async function rawBody(req){const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>24000)throw new AppError('BODY_TOO_LARGE','Request is too large.',413);chunks.push(chunk);}return Buffer.concat(chunks).toString('utf8');}
 async function jsonBody(req){if(!req.headers['content-type']?.startsWith('application/json'))throw new AppError('INVALID_CONTENT_TYPE','Use JSON.',415);try{return JSON.parse(await rawBody(req));}catch(e){if(e instanceof AppError)throw e;throw new AppError('INVALID_JSON','Request could not be read.');}}
 export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
+ const inflight=new Map();
+ async function analyzeMap(answers,requestId){
+  const cached=await store.mapByAnswers(answers);
+  if(cached){console.log(JSON.stringify({event:'map_cache_hit',requestId}));return {extraction:cached.extraction,result:cached.result};}
+  let useAi=ai.ready();
+  // Over the hourly model budget, users still get the rule-based map instead of an error.
+  if(useAi)try{await store.rate('map-global',100,3600);}catch(error){if(error.code!=='RATE_LIMITED')throw error;useAi=false;}
+  if(useAi){
+   const started=Date.now();
+   try{const out=await ai.analyze(answers,AbortSignal.timeout(45000));console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-started}));return out;}
+   catch(error){if(error.code==='AI_REFUSAL')throw error;console.warn(JSON.stringify({event:'map_rule_fallback',requestId,code:error.code||error.name,durationMs:Date.now()-started}));}
+  }else console.warn(JSON.stringify({event:'map_rule_fallback',requestId,code:ai.ready()?'AI_BUDGET':'AI_NOT_CONFIGURED'}));
+  return ruleMap(answers);
+ }
  return http.createServer(async(req,res)=>{
   const requestId=randomUUID();
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');res.setHeader('X-Request-ID',requestId);
@@ -30,7 +44,7 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
   try{
    const url=new URL(req.url,'http://localhost'),path=url.pathname;
    if(path==='/health')return send(200,{status:'ok'});
-   if(path==='/api/config'&&req.method==='GET')return send(200,{analysisAvailable:Boolean(store&&ai.ready()),emailAvailable:Boolean(store&&emailReady(env))});
+   if(path==='/api/config'&&req.method==='GET')return send(200,{analysisAvailable:Boolean(store),aiAvailable:Boolean(store&&ai.ready()),emailAvailable:Boolean(store&&emailReady(env))});
    if(path.startsWith('/api/')){
     if(!store)throw new AppError('DATABASE_NOT_CONFIGURED','The service is being configured. Please try again later.',503);
     if(req.method==='POST'&&path!=='/api/webhooks/resend'){
@@ -45,21 +59,12 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
       if(saved){if(JSON.stringify(saved.answers)!==JSON.stringify(answers))throw new AppError('REQUEST_CONFLICT','Answers changed. Please create a new map.',409);return send(200,{id:saved.id,result:publicMap(saved.result),emailAvailable:emailReady(env)});}
       const forwarded=env.TRUST_PROXY==='1'?req.headers['x-forwarded-for']?.split(',').at(-1)?.trim():null;
       const ip=forwarded||req.socket.remoteAddress||'unknown';
-      await store.rate(`map-ip:${hash(ip)}`,8,600);await store.rate('map-global',100,3600);
-      const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();});
-      const aiStarted=Date.now();console.log(JSON.stringify({event:'map_ai_started',requestId}));
-      let extraction,result;
-      if(ai.analyze){
-        ({extraction,result}=await ai.analyze(answers,AbortSignal.any([controller.signal,AbortSignal.timeout(45000)])));
-      }else{
-        extraction=await ai.extract(answers,controller.signal);
-        result=decorateMap(decide(answers,extraction));
-        if(ai.summary){
-          try{result=await ai.summary(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(25000)]));}
-          catch(error){console.warn(JSON.stringify({event:'summary_editorial_fallback',requestId,code:error.code||'SUMMARY_UNAVAILABLE'}));}
-        }
-      }
-      console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-aiStarted}));
+      await store.rate(`map-ip:${hash(ip)}`,20,600);
+      // Identical answers in flight share one analysis, so double submits and retries cost one model call.
+      const key=JSON.stringify(answers);
+      let analysis=inflight.get(key);
+      if(!analysis){analysis=analyzeMap(answers,requestId).finally(()=>inflight.delete(key));inflight.set(key,analysis);}
+      const {extraction,result}=await analysis;
       const row=await store.saveMap(body.requestKey,access,answers,extraction,result);
       return send(201,{id:row.id,result:publicMap(row.result),emailAvailable:emailReady(env)});
     }

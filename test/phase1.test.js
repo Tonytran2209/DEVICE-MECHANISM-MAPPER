@@ -6,27 +6,21 @@ import {decorateMap,buildReport,reportText,reportHtml,escapeHtml} from '../src/r
 import {customerReport,publicMap} from '../src/customer-report.js';
 import {evidencePlan} from '../src/report-plan.js';
 import {gapQuestions} from '../src/narrative.js';
-import {applyEditorial} from '../src/editorial.js';
 import {patch,pen,patchPlan} from './fixtures.js';
 
-for(const mode of ['accepted','rejected','number','unknown','invalid-review'])test('narrative repair: '+mode,async()=>{
- const target=mode==='unknown'?'layer-3':'story-2';
- const ai=new OpenAI();
- let repairReviewed=false;
+for(const mode of ['accepted','number','unknown'])test('summary keeps only fields that pass local checks, with one model call: '+mode,async()=>{
+ const ai=new OpenAI();const names=[];
  ai.structured=async(name,schema,instructions,input)=>{
-  if(name==='device_outline')assert.fail('Full outline ran before email.');
-  if(name==='device_editorial_narrative'){
-   const item=s=>({text:s.text,proposal:'Proposed visual: Show the confirmed connection.',confirmation:s.confirmation||'',question:s.question||''});
-   return {layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(item)};
-  }
-  if(name==='device_editorial_narrative_review')return {accepted:input.fields.filter(f=>f.id!==target).map(f=>f.id),rejected:[{id:target,reason:'Rewrite this field.'}]};
-  if(name==='device_editorial_narrative_repair')return {fields:[{id:target,value:{text:mode==='number'?'Data arrives after 30 days.':mode==='unknown'?'A doctor diagnoses a patient.':'A diagram links the data to the cardiologist.',proposal:'Show the data connection.',confirmation:'',question:''}}]};
-  assert.equal(name,'device_editorial_narrative_repair_review');
-  repairReviewed=true;
-  return mode==='invalid-review'?{approved:true}:{accepted:mode==='rejected'?[]:[target],rejected:mode==='rejected'?[{id:target,reason:'Still unsupported.'}]:[]};
+  names.push(name);
+  const item=s=>({text:s.text,proposal:'Proposed visual: Show the confirmed connection.',confirmation:s.confirmation||'',question:s.question||''});
+  const out={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(item)};
+  if(mode==='accepted')out.story[2].text='A diagram links the data to the cardiologist.';
+  if(mode==='number')out.story[2].text='Data arrives after 30 days.';
+  if(mode==='unknown')out.layers[3].text='A doctor diagnoses a patient.';
+  return out;
  };
  const map=await ai.summary(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
- assert.equal(repairReviewed,true);
+ assert.deepEqual(names,['device_editorial_narrative']);
  assert.equal(map.sceneData[0].guidance,'Add the moment doctors reach for your device. This is usually what convinces them.');
  if(mode==='accepted'){
   assert.equal(map.sceneData[2].text,'A diagram links the data to the cardiologist.');
@@ -55,17 +49,6 @@ test('unknown scenes retain linked questions even when generated confirmation fi
  assert.deepEqual(questions[1].scenes,[4,5]);
  assert.ok(questions.some(q=>q.text==='How does the device connect?'));
  assert.equal(questions.filter(q=>q.text==='What should users do?').length,1);
-});
-
-test('editor cannot drop required questions for unknowns, process, misunderstanding or claims',()=>{
- const map=decorateMap(decide(pen.answers,pen.extraction));
- const report=buildReport(pen.answers,map,pen.extraction,evidencePlan(pen.extraction));
- const draft={scenario:report.sections.problem.scenario,advice:'Show the confirmed steps.',scenes:report.sections.outline.map(({number,text,direction})=>({number,text,direction})),questions:Array.from({length:5},(_,i)=>'New question '+i+'?')};
- const edited=applyEditorial(report,draft);
- for(const q of report.sections.questions)assert.ok(edited.sections.questions.includes(q));
- for(const scene of edited.sections.outline.filter(s=>s.text.startsWith('[')))assert.ok(edited.sections.questions.includes(scene.question));
- assert.ok(edited.sections.questions.some(q=>/reported misunderstanding/.test(q)));
- assert.ok(edited.sections.questions.some(q=>/components.*connect/.test(q)));
 });
 
 test('prototype cases reach the map, report, email and TXT without private library content',()=>{

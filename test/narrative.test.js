@@ -28,15 +28,12 @@ test('summary preserves approved prose without generating a full report',async()
    const scene=s=>({text:s.text,proposal:'Proposed connection view; confirm the setting.',confirmation:'The setting',question:'Which setting applies?'});
    output={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(scene)};
    output.story[1].text='A wearable patch comes into view.';
-   output.story[2].text='Unapproved behavior';
-  }else if(body.text.format.name==='device_editorial_narrative_review'){
-   output={accepted:input.fields.filter(f=>f.id!=='story-2').map(f=>f.id),rejected:[{id:'story-2',reason:'Unsupported'}]};
-  }
-  else throw Error('Repair unavailable');
+   output.story[2].text='Data arrives after 30 days.';
+  }else assert.fail('Only one model call is allowed: '+body.text.format.name);
   return {ok:true,json:async()=>({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(output)}]}]})};
  });
  const map=await ai.summary(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
- assert.equal(calls,3);assert.equal(map.sceneData[1].text,'A wearable patch comes into view.');
+ assert.equal(calls,1);assert.equal(map.sceneData[1].text,'A wearable patch comes into view.');
  assert.equal(map.sceneData[2].text,'sends the data to the cardiologist');
  assert.equal(map.summary.quality.status,'partial');
  const report=buildReport(patch.answers,map,patch.extraction,patchPlan);
@@ -57,8 +54,7 @@ test('report worker reuses the stored narrative and does not regenerate differen
  const map=applyNarrative(original,base);
  const row=await store.saveMap('shared','token',patch.answers,patch.extraction,map);
  const req=await store.requestReport(row.id,'test@example.com','Test');
- const ai={outline:async()=>assert.fail('Canonical outline was regenerated'),edit:async()=>assert.fail('Canonical prose was regenerated')};
- const worker=startWorker(store,ai,{});
+ const worker=startWorker(store,{});
  try{await worker.tick('report','test');}finally{await worker.stop();}
  assert.deepEqual(store.reports.get(req.id).report.sections.outline,base.outline.map(s=>({...s,layer:({'What it is':'System','How it connects':'Structure','What happens':'Process','Why it matters':'Application'})[s.part]})));
 });

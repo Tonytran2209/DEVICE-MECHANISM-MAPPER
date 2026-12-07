@@ -4,6 +4,7 @@ export class TestStore{
  maps=new Map();reports=new Map();jobs=[];limits=new Map();scheduled=new Set();
  enqueue(reportId,kind){const key=reportId+kind;if(this.scheduled.has(key))return;this.scheduled.add(key);this.jobs.push({id:this.scheduled.size,report_id:reportId,kind,attempts:1});}
  async rate(key,limit){const n=(this.limits.get(key)||0)+1;this.limits.set(key,n);if(n>limit){const {AppError}=await import('../src/errors.js');throw new AppError('RATE_LIMITED','Too many requests.',429);}}
+ async mapByAnswers(answers){return [...this.maps.values()].reverse().find(m=>JSON.stringify(m.answers)===JSON.stringify(answers)&&!m.result.fallback);}
  async mapByRequest(key,token){return [...this.maps.values()].find(m=>m.request_key===key&&m.token===token);}
  async saveMap(key,token,answers,extraction,result){const row={id:randomUUID(),request_key:key,token,answers,extraction,result};this.maps.set(row.id,row);return row;}
  async getMap(id,token){const row=this.maps.get(id);if(!row||row.token!==token){const {AppError}=await import('../src/errors.js');throw new AppError('NOT_FOUND','Map not found.',404);}return row;}

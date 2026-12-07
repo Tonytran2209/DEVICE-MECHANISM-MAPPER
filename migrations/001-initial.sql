@@ -30,3 +30,4 @@ ALTER TABLE mapper_webhook_events ADD COLUMN IF NOT EXISTS provider_id text;
 ALTER TABLE mapper_webhook_events ADD COLUMN IF NOT EXISTS event_type text;
 ALTER TABLE mapper_webhook_events ADD COLUMN IF NOT EXISTS occurred_at timestamptz;
 CREATE INDEX IF NOT EXISTS mapper_webhook_provider ON mapper_webhook_events(provider_id,occurred_at DESC);
+CREATE INDEX IF NOT EXISTS mapper_maps_answers ON mapper_maps USING hash (answers);

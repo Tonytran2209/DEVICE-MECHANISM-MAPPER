@@ -5,7 +5,7 @@ import { createHash,randomUUID } from 'node:crypto';
 import { AppError } from './errors.js';
 export const hash = text => createHash('sha256').update(text).digest('hex');
 export class Store {
-  constructor(url) { this.pool = new pg.Pool({connectionString:url,max:5,connectionTimeoutMillis:10000}); }
+  constructor(url) { this.pool = new pg.Pool({connectionString:url,max:10,connectionTimeoutMillis:10000}); }
   async init() {
     const client=await this.pool.connect();
     try { await client.query('BEGIN');await client.query("SELECT pg_advisory_xact_lock(7280195)");await client.query(await readFile(new URL('../migrations/001-initial.sql',import.meta.url),'utf8'));await client.query('COMMIT'); }
@@ -17,6 +17,9 @@ export class Store {
     const {rows}=await this.pool.query(`INSERT INTO mapper_limits(key,expires_at) VALUES($1,now()+$2*interval '1 second') ON CONFLICT(key) DO UPDATE SET hits=CASE WHEN mapper_limits.expires_at<now() THEN 1 ELSE mapper_limits.hits+1 END,expires_at=CASE WHEN mapper_limits.expires_at<now() THEN excluded.expires_at ELSE mapper_limits.expires_at END RETURNING hits`,[key,seconds]);
     if(rows[0].hits>limit)throw new AppError('RATE_LIMITED','Too many requests. Please try again later.',429);
   }
+  async pruneLimits(){await this.pool.query('DELETE FROM mapper_limits WHERE expires_at<now()');}
+  // Same answers give the same analysis, so a model result is reused instead of paid for again. Rule-only fallbacks are not reused.
+  async mapByAnswers(answers){const {rows}=await this.pool.query("SELECT extraction,result FROM mapper_maps WHERE answers=$1::jsonb AND result->>'fallback' IS NULL ORDER BY created_at DESC LIMIT 1",[JSON.stringify(answers)]);return rows[0];}
   async mapByRequest(key,token){const {rows}=await this.pool.query('SELECT * FROM mapper_maps WHERE request_key=$1 AND token_hash=$2',[key,hash(token)]);return rows[0];}
   async saveMap(key,token,answers,extraction,result){
     const {rows}=await this.pool.query('INSERT INTO mapper_maps(id,request_key,token_hash,answers,extraction,result) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(request_key) DO NOTHING RETURNING *',[randomUUID(),key,hash(token),answers,extraction,result]);
