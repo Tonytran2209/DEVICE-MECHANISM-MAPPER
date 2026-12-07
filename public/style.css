@@ -70,3 +70,6 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 @keyframes report-spin{to{transform:rotate(360deg)}}
 @keyframes report-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
 @media(prefers-reduced-motion:reduce){.report-steps li.active .report-step-mark{animation:none;border-top-color:var(--orange)}.report-steps li.active span:last-child:after{animation:none;content:'…'}}
+/* The report dialog still scrolls, but without a visible scrollbar. */
+#report-dialog{scrollbar-width:none}
+#report-dialog::-webkit-scrollbar{display:none}
