@@ -81,17 +81,32 @@ function renderResult(){
  document.querySelector('#edit').onclick=()=>{step=0;mapRequest=null;mapId=null;persist();renderQuiz();scrollToQuiz();};
  document.querySelector('#new-map').onclick=reset;document.querySelector('#preview-report').onclick=showReport;
 }
-let reportPollTimer=null,reportRequest=null;
+let reportPollTimer=null,reportRequest=null,readyReport=null;
+// Live steps shown under the confirmation; they follow the server state, not a timer.
+const REPORT_STEPS=['Request saved','Writing your full report','Emailing it to you'];
 function setReportStatus(stage,title,message){
  const status=document.querySelector('#report-status');if(!status)return;
- const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><p class="report-progress-message">${esc(message)}</p>${stage==='queued'?`<div class="report-confirmation-actions"><button class="button" id="report-done" type="button">Back to my device map</button><button class="text-button" id="check-report" type="button">Check report status (optional)</button></div>`:''}</div>`;
+ const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><p class="report-progress-message">${esc(message)}</p>${stage==='queued'?`<div id="report-live" class="report-live" aria-live="polite"></div><div class="report-confirmation-actions"><button class="button" id="report-done" type="button">Back to my device map</button><span id="report-cta"></span></div>`:''}</div>`;
  if(status.innerHTML!==html)status.innerHTML=html;
  if(stage==='queued')document.querySelector('#report-done')?.focus();
  document.querySelector('#report-done')?.addEventListener('click',()=>document.querySelector('#report-dialog').close());
- document.querySelector('#check-report')?.addEventListener('click',()=>{setReportStatus('creating','Checking your report','You can leave this page. Your report will be emailed automatically when it’s ready.');pollReport(reportRequest.id);});
+}
+// step: index of the step in progress (REPORT_STEPS.length when all are done); note: one line under the steps.
+function setReportLive(step,note,{error=false}={}){
+ const live=document.querySelector('#report-live');if(!live)return;
+ const html=`<ol class="report-steps">${REPORT_STEPS.map((label,i)=>`<li class="${i<step?'done':i===step&&!error?'active':error&&i===step?'failed':''}"><span class="report-step-mark" aria-hidden="true">${i<step?icon('check'):''}</span><span>${esc(label)}</span></li>`).join('')}</ol><p class="report-live-note">${esc(note)}</p>`;
+ if(live.innerHTML!==html)live.innerHTML=html;
+ const cta=document.querySelector('#report-cta');
+ if(cta&&readyReport&&!cta.innerHTML){
+  cta.innerHTML=`<button class="button secondary" id="open-report" type="button">Check full report ${icon('arrow')}</button>`;
+  document.querySelector('#open-report')?.addEventListener('click',()=>{
+   if(!document.querySelector('#download'))renderReport(readyReport);
+   document.querySelector('.report-chapter')?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+ }
 }
 function showReport(){
- clearTimeout(reportPollTimer);if(reportRequest?.mapId!==mapId)reportRequest=null;
+ clearTimeout(reportPollTimer);if(reportRequest?.mapId!==mapId){reportRequest=null;readyReport=null;}
  document.querySelector('#report-content').innerHTML=`<div class="report-body"><h2 id="report-title">Your full device report</h2><p>We’ll prepare your report and email it when it’s ready. You won’t need to keep this page open.</p><form id="email-report-form"><label for="report-name">First name</label><input id="report-name" name="firstName" maxlength="80" autocomplete="given-name"><label for="report-email">Work email</label><input id="report-email" name="email" type="email" maxlength="254" autocomplete="email" required><label class="report-consent"><input id="report-consent" type="checkbox" required><span>Send my report to this email and share my answers with the F.Learning team for this request.</span></label><p class="error" id="report-error" role="alert" hidden></p><button class="button" type="submit">Send my full report</button></form><div id="report-status" role="status"></div></div>`;
  document.querySelector('#email-report-form').addEventListener('submit',async event=>{
   event.preventDefault();const form=event.currentTarget,button=form.querySelector('button'),error=document.querySelector('#report-error');
@@ -99,30 +114,29 @@ function showReport(){
   button.disabled=true;button.textContent='Submitting…';error.hidden=true;
   try{
    const data=await api('/api/reports',{method:'POST',body:{mapId,firstName:form.firstName.value,email:form.email.value,consent:document.querySelector('#report-consent').checked}});
-   reportRequest={id:data.id,mapId,email:form.email.value.trim()};form.hidden=true;setReportStatus('queued','You’re all set',`Your request is saved. We’ll prepare your full report and email it to ${reportRequest.email} when it’s ready. You can close this window or leave the page — there’s nothing else you need to do.`);
+   reportRequest={id:data.id,mapId,email:form.email.value.trim()};form.hidden=true;setReportStatus('queued','You’re all set',`Your request is saved. We’ll prepare your full report and email it to ${reportRequest.email} when it’s ready. You can close this window or leave the page — there’s nothing else you need to do.`);pollReport(data.id);
   }catch(e){document.querySelector('#report-status').replaceChildren();error.textContent=e.message;error.hidden=false;button.disabled=false;button.textContent='Send my full report';}
  });
  document.querySelector('#report-dialog').showModal();
- if(reportRequest?.mapId===mapId){document.querySelector('#email-report-form').hidden=true;setReportStatus('queued','Your report request is saved',`We’ll email your full report to ${reportRequest.email} when it’s ready. You can leave this page. Checking the report here is optional.`);}
+ if(reportRequest?.mapId===mapId){document.querySelector('#email-report-form').hidden=true;setReportStatus('queued','Your report request is saved',`We’ll email your full report to ${reportRequest.email} when it’s ready. You can leave this page. You can watch its progress here.`);pollReport(reportRequest.id);}
 }
 async function pollReport(id,deliveryChecks=0){
  try{
   clearTimeout(reportPollTimer);const data=await api(`/api/reports/${id}`);if(reportRequest?.id!==id)return;
-  if(data.report&&!document.querySelector('#download'))renderReport(data.report);
+  if(data.report)readyReport=data.report;
+  const open=document.querySelector('#report-dialog').open;
+  if(['generation_failed','email_failed'].includes(data.state)){setReportLive(data.report?2:1,'We couldn’t finish this step. Your request is saved; please contact us for help.',{error:true});return;}
   if(data.state==='sent'){
    const delivery=data.deliveryState;
-   if(delivery==='email.delivered'){setReportStatus('delivered','Email delivered',`Your mail server accepted the report sent to ${reportRequest.email}. Check your inbox or Spam folder. The full report is also available below.`);return;}
-   if(['email.bounced','email.failed','email.complained','email.suppressed'].includes(delivery)){setReportStatus('error','Email delivery needs attention','Please contact us to check your address. Your full report is ready to download below.');return;}
-   if(delivery==='email.delivery_delayed'||data.timing?.overdue)setReportStatus('delayed','Email sent · delivery delayed','Delivery is taking longer than our 3-minute target. Your full report is ready to download below.');
-   else setReportStatus('sent','Your report has been emailed',`Sent to ${reportRequest.email}. Delivery confirmation is pending. You can read or download your full report below.`);
-   if(document.querySelector('#report-dialog').open&&deliveryChecks<40)reportPollTimer=setTimeout(()=>pollReport(id,deliveryChecks+1),15000);
+   if(delivery==='email.delivered'){setReportLive(3,`Delivered to ${reportRequest.email}. Check your inbox or Spam folder.`);return;}
+   if(['email.bounced','email.failed','email.complained','email.suppressed'].includes(delivery)){setReportLive(2,'The email could not be delivered. Please contact us to check your address.',{error:true});return;}
+   setReportLive(3,delivery==='email.delivery_delayed'||data.timing?.overdue?'Sent. Delivery is taking longer than usual.':`Sent to ${reportRequest.email}. Waiting for delivery confirmation.`);
+   if(open&&deliveryChecks<40)reportPollTimer=setTimeout(()=>pollReport(id,deliveryChecks+1),15000);
    return;
   }
-  if(['generation_failed','email_failed'].includes(data.state)){setReportStatus('error','We couldn’t complete email delivery','Your request is saved. Please contact us for help.');return;}
-  if(data.report)setReportStatus('sending','Your report is ready · sending email',`We’re sending your report to ${reportRequest.email}. You can already read or download it below.`);
-  else setReportStatus('creating','Creating your full report','We’re preparing your outline and recommendations. You can close this window; we’ll continue in the background.');
-  if(document.querySelector('#report-dialog').open)reportPollTimer=setTimeout(()=>pollReport(id),2500);
- }catch{if(reportRequest?.id===id)setReportStatus('unavailable','Your request is saved','Status could not be refreshed. Your report will continue in the background. Reopen this window to check again.');}
+  setReportLive(data.report?2:1,data.report?`Your report is ready. Sending it to ${reportRequest.email}.`:'Writing your outline, recommendations and clinical-team questions. This usually takes under a minute.');
+  if(open)reportPollTimer=setTimeout(()=>pollReport(id),2500);
+ }catch{if(reportRequest?.id===id)setReportLive(1,'Status could not be refreshed. Your report continues in the background; reopen this window to check again.',{error:true});}
 }
 function renderReport(report){
  const sections=reportContent(report),s=report.sections;
