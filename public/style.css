@@ -45,19 +45,11 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 @media(max-width:560px){.format-facts{grid-template-columns:1fr}.format-facts>div+div{border-left:0;border-top:1px dashed var(--line)}.estimate-price{font-size:1.875rem}}
 @media print{.estimate-cta{display:none!important}}
 
-/* Email offer banner, as in the prototype: checklist and actions on the left, a mock of the emailed report on the right. */
-.offer-list{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:14px}
-.offer-list li{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;line-height:1.5}
-.offer-list .ui-icon{width:22px;height:22px;padding:3px;border-radius:50%;background:#16A34A;color:white;stroke-width:3}
-.offer-actions{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
-.result-cta .talk-link{background:transparent;color:white;border-color:#6B7280}
-.result-cta .talk-link:hover{background:rgba(255,255,255,.08)}
-.offer-mock{background:white;color:var(--ink);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
-.mock-head{margin:0;padding:12px 16px;background:#F0FDF4;border-bottom:1px solid #DCFCE7;font-size:.875rem;font-weight:700}
-.mock-body{padding:6px 16px 16px}
-.mock-label{margin:12px 0 6px;font-size:.75rem;font-weight:700;color:var(--muted)}
-.mock-row{display:grid;grid-template-columns:22px auto 1fr;gap:8px;align-items:center;margin:6px 0;font-size:.8125rem}
-.mock-row:not(:has(em)){grid-template-columns:22px 1fr}
-.mock-row span{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#F3F4F6;color:var(--muted);font-size:.6875rem;font-weight:700}
-.mock-row em{font-style:normal;color:#374151;white-space:nowrap}
-.mock-row i{display:block;height:7px;border-radius:4px;background:#E5E7EB}
+/* Email offer banner: original design and animated SVG preview. */
+.outline-offer ul{list-style:none;padding:0;margin:0 0 24px;display:grid;gap:14px}
+.outline-offer li{position:relative;padding-left:26px;line-height:1.55}
+.outline-offer li:before{content:'✓';position:absolute;left:0;color:#92D2A0;font-weight:600}
+.talk-link{display:block;color:white;margin-top:20px;min-height:44px;padding-top:8px}
+.offer-preview{display:block;max-width:480px;width:100%;justify-self:end;background:#FFFDF9;border-radius:12px}
+.offer-preview img{display:block;width:100%;height:auto}
+@media(max-width:700px){.offer-preview{max-width:none}}
