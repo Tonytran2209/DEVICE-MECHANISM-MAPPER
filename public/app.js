@@ -82,26 +82,26 @@ function renderResult(){
 let reportPollTimer=null,reportRequest=null;
 function setReportStatus(stage,title,message){
  const status=document.querySelector('#report-status');if(!status)return;
- const current=['error','unavailable'].includes(stage)?-1:stage==='creating'?0:stage==='sending'?1:2;
- const finished=['sent','delivered','delayed'].includes(stage);
- const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><ol class="report-progress-steps" aria-label="Report progress">${['Creating report','Sending email','Email sent'].map((label,i)=>`<li class="${i<current||finished?'complete':i===current?'current':''}" ${i===current?'aria-current="step"':''}><span aria-hidden="true">${i<current||finished?icon('check'):i+1}</span>${label}</li>`).join('')}</ol><div class="report-motion-track" aria-hidden="true">${[0,1,2].map(i=>`<span class="${i<current||finished?'done':i===current&&['creating','sending'].includes(stage)?'running':''}"></span>`).join('')}</div><p class="report-progress-message">${esc(message)}</p></div>`;
+ const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><p class="report-progress-message">${esc(message)}</p>${stage==='queued'?`<div class="report-confirmation-actions"><button class="button" id="report-done" type="button">Back to my device map</button><button class="text-button" id="check-report" type="button">Check report status (optional)</button></div>`:''}</div>`;
  if(status.innerHTML!==html)status.innerHTML=html;
+ if(stage==='queued')document.querySelector('#report-done')?.focus();
+ document.querySelector('#report-done')?.addEventListener('click',()=>document.querySelector('#report-dialog').close());
+ document.querySelector('#check-report')?.addEventListener('click',()=>{setReportStatus('creating','Checking your report','You can leave this page. Your report will be emailed automatically when it’s ready.');pollReport(reportRequest.id);});
 }
 function showReport(){
  clearTimeout(reportPollTimer);if(reportRequest?.mapId!==mapId)reportRequest=null;
- document.querySelector('#report-content').innerHTML=`<div class="report-body"><h2 id="report-title">Your full device report</h2><p>We’ll email your outline, the reasoning behind it and questions to take to your clinical team.</p><form id="email-report-form"><label for="report-name">First name</label><input id="report-name" name="firstName" maxlength="80" autocomplete="given-name"><label for="report-email">Work email</label><input id="report-email" name="email" type="email" maxlength="254" autocomplete="email" required><label class="report-consent"><input id="report-consent" type="checkbox" required><span>Send my report to this email and share my answers with the F.Learning team for this request.</span></label><p class="error" id="report-error" role="alert" hidden></p><button class="button" type="submit">Send my full report</button></form><div id="report-status" role="status"></div></div>`;
+ document.querySelector('#report-content').innerHTML=`<div class="report-body"><h2 id="report-title">Your full device report</h2><p>We’ll prepare your report and email it when it’s ready. You won’t need to keep this page open.</p><form id="email-report-form"><label for="report-name">First name</label><input id="report-name" name="firstName" maxlength="80" autocomplete="given-name"><label for="report-email">Work email</label><input id="report-email" name="email" type="email" maxlength="254" autocomplete="email" required><label class="report-consent"><input id="report-consent" type="checkbox" required><span>Send my report to this email and share my answers with the F.Learning team for this request.</span></label><p class="error" id="report-error" role="alert" hidden></p><button class="button" type="submit">Send my full report</button></form><div id="report-status" role="status"></div></div>`;
  document.querySelector('#email-report-form').addEventListener('submit',async event=>{
   event.preventDefault();const form=event.currentTarget,button=form.querySelector('button'),error=document.querySelector('#report-error');
   if(!validWorkEmail(form.email.value)){error.textContent='Please use a valid work email address.';error.hidden=false;form.email.focus();return;}
-  button.disabled=true;button.textContent='Submitting…';error.hidden=true;setReportStatus('creating','Preparing your full report','Saving your request. Please keep this window open until it is confirmed.');
+  button.disabled=true;button.textContent='Submitting…';error.hidden=true;
   try{
    const data=await api('/api/reports',{method:'POST',body:{mapId,firstName:form.firstName.value,email:form.email.value,consent:document.querySelector('#report-consent').checked}});
-   reportRequest={id:data.id,mapId,email:form.email.value};form.hidden=true;setReportStatus('creating','Creating your full report','Your request is saved. We’re preparing your outline and recommendations. You can close this window; we’ll continue in the background.');
-   pollReport(data.id);
+   reportRequest={id:data.id,mapId,email:form.email.value.trim()};form.hidden=true;setReportStatus('queued','You’re all set',`Your request is saved. We’ll prepare your full report and email it to ${reportRequest.email} when it’s ready. You can close this window or leave the page — there’s nothing else you need to do.`);
   }catch(e){document.querySelector('#report-status').replaceChildren();error.textContent=e.message;error.hidden=false;button.disabled=false;button.textContent='Send my full report';}
  });
  document.querySelector('#report-dialog').showModal();
- if(reportRequest?.mapId===mapId){document.querySelector('#email-report-form').hidden=true;setReportStatus('creating','Checking your report','Refreshing the status of your saved request.');pollReport(reportRequest.id);}
+ if(reportRequest?.mapId===mapId){document.querySelector('#email-report-form').hidden=true;setReportStatus('queued','Your report request is saved',`We’ll email your full report to ${reportRequest.email} when it’s ready. You can leave this page. Checking the report here is optional.`);}
 }
 async function pollReport(id,deliveryChecks=0){
  try{
