@@ -15,6 +15,7 @@ const ASSETS=new Map([
  ['/assets/device-map-high-five.png',['assets/device-map-high-five.png','image/png']],
  ['/style.css',['style.css','text/css; charset=utf-8']],
  ...['full-outline-preview.svg','processing-high-five.svg','F-logo-h-b.svg','mechanism-map-loop.svg','mechanism-map-still.svg','device-map-outline.svg','device-map-outline-still.svg','four-parts-story.svg'].map(n=>['/assets/'+n,['assets/'+n,'image/svg+xml']]),
+ ...['style-3d.webp','style-2d-character.webp','style-motion-graphics.webp'].map(n=>['/assets/'+n,['assets/'+n,'image/webp']]),
  ...['InterVariable.ttf','RethinkSans-SemiBold.ttf'].map(n=>['/assets/fonts/'+n,['assets/fonts/'+n,'font/ttf']])
 ]);
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;

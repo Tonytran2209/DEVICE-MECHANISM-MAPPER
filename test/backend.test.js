@@ -97,3 +97,10 @@ test('owned SVG assets can animate while scripts and external resources stay blo
  const page=await fetch(url+'/');assert.ok(!page.headers.get('content-security-policy').includes('unsafe-inline'));
  const still=await fetch(url+'/assets/mechanism-map-still.svg');assert.equal(still.status,200);const stillImage=await still.text();assert.ok(!stillImage.includes('@keyframes'));assert.ok(stillImage.includes('class="step st5"'));assert.ok(!/animation:|opacity:0|stroke-dashoffset:270/.test(stillImage));
 });
+test('style example images are served and the Vocareum case links to the case-study index',async t=>{
+ const {url}=await setup(t);
+ for(const n of ['3d','2d-character','motion-graphics']){const r=await fetch(url+`/assets/style-${n}.webp`);assert.equal(r.status,200);assert.equal(r.headers.get('content-type'),'image/webp');}
+ const answers={...patch.answers,q2:'Investors'};
+ const html=(await import('../src/reports.js')).reportHtml(buildReport(answers,decorateMap(decide(answers,patch.extraction)),patch.extraction,patchPlan),'P');
+ assert.match(html,/href="https:\/\/flearningstudio\.com\/case-study\/"[^>]*>See our case studies</);
+});
