@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480" role="img" aria-label="Your device map: what doctors need to see. A first scene outline gồm 8 cảnh, và Questions for your clinical team">
+<style>
+  svg{width:100%;height:auto;font-family:"DM Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .ink{stroke:#1d1d1f;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .h1{font-size:19px;font-weight:700;fill:#2a2a2a;letter-spacing:-.3px}
+  .h2{font-size:15px;font-weight:700;fill:#2a2a2a}
+  .label{font-size:15px;fill:#4a4a4a}
+  .n{font-size:13px;font-weight:700;fill:#1d1d1f;text-anchor:middle;dominant-baseline:central}
+
+  /* loop: 4s */
+  .in{animation:in 4s ease-out infinite}
+  @keyframes in{0%{opacity:0;transform:translateY(6px)}10%,92%{opacity:1;transform:none}100%{opacity:0}}
+
+  .row{opacity:0;animation:row 4s cubic-bezier(.2,.7,.3,1) infinite}
+  @keyframes row{0%,8%{opacity:0;transform:translateX(-8px)}18%,92%{opacity:1;transform:none}100%{opacity:0}}
+
+  /* highlighter jumps through the 8 scenes: column 1 (rows 48px apart), then column 2 (+210px) */
+  .hl{opacity:0;animation:hl 4s step-end infinite}
+  @keyframes hl{
+    0%{opacity:0;transform:translate(0,0)}
+    28%{opacity:1;transform:translate(0,0)}
+    34.75%{opacity:1;transform:translate(0,48px)}
+    41.5%{opacity:1;transform:translate(0,96px)}
+    48.25%{opacity:1;transform:translate(0,144px)}
+    55%{opacity:1;transform:translate(210px,0)}
+    61.75%{opacity:1;transform:translate(210px,48px)}
+    68.5%{opacity:1;transform:translate(210px,96px)}
+    75.25%{opacity:1;transform:translate(210px,144px)}
+    82%,100%{opacity:0;transform:translate(210px,144px)}
+  }
+
+  .bubble{transform-box:fill-box;transform-origin:20% 100%;opacity:0;animation:bubble 4s ease-out infinite}
+  @keyframes bubble{0%,80%{opacity:0;transform:scale(.4) rotate(-10deg)}86%{opacity:1;transform:scale(1.1) rotate(3deg)}90%,94%{opacity:1;transform:none}100%{opacity:0}}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;transform:none!important}.hl{opacity:0!important}}
+</style>
+  <defs>
+    <!-- hand-drawn wobble; seed swaps make the lines "boil" like frame-by-frame animation -->
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1">
+        <animate attributeName="seed" values="1;4;7" dur=".45s" calcMode="discrete" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale="3"/>
+    </filter>
+    <path id="b1" d="M-12-3C-11-11-2-14 6-12C13-10 15-2 13 5C11 12 3 14-4 13C-11 11-13 4-12-3Z"/>
+    <path id="b2" d="M-13 1C-13-8-5-13 3-13C11-12 14-5 13 2C12 10 5 13-2 13C-9 13-13 8-13 1Z"/>
+  </defs>
+
+  <!-- card: ink outline + hard offset shadow, like the site buttons -->
+  <g class="in" filter="url(#wobble)">
+    <path d="M28 30C140 26 320 29 460 27C463 140 461 330 464 462C320 465 140 463 26 465C28 330 25 140 28 30Z" fill="#1d1d1f"/>
+    <path class="ink" d="M24 24C136 20 316 23 456 21C459 134 457 324 460 456C316 459 136 457 22 459C24 324 21 134 24 24Z" fill="#fffdf9"/>
+    <path class="ink" fill="none" d="M42 92C150 89 300 94 438 90" stroke-width="2"/>
+    <path class="ink" fill="none" d="M42 354C160 357 310 352 438 355" stroke-width="2"/>
+  </g>
+
+  <!-- header -->
+  <g class="in">
+    <text class="h1" x="44" y="70">Your device map: what doctors need to see</text>
+    <text class="h2" x="44" y="128">A first scene outline</text>
+  </g>
+
+  <!-- highlighter -->
+  <g class="hl"><path d="M80 156C130 153 190 157 226 154L228 176C190 178 130 175 78 178Z" fill="#fccc2b" opacity=".45" filter="url(#wobble)"/></g>
+
+  <!-- rows in two columns; blob colour = group (why / what / how / what happens ×3 / remember ×2) -->
+  <g class="row" style="animation-delay:0s"><use href="#b1" x="60" y="166" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="60" y="166">1</text><text class="label" x="84" y="171">Why it matters</text></g>
+  <g class="row" style="animation-delay:.05s"><use href="#b2" x="60" y="214" fill="#fccc2b" filter="url(#wobble)"/><text class="n" x="60" y="214">2</text><text class="label" x="84" y="219">What it is</text></g>
+  <g class="row" style="animation-delay:.10s"><use href="#b1" x="60" y="262" fill="#fccc2b" filter="url(#wobble)"/><text class="n" x="60" y="262">3</text><text class="label" x="84" y="267">How it connects</text></g>
+  <g class="row" style="animation-delay:.15s"><use href="#b2" x="60" y="310" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="60" y="310">4</text><text class="label" x="84" y="315">What happens</text></g>
+  <g class="row" style="animation-delay:.20s"><use href="#b1" x="270" y="166" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="270" y="166">5</text><text class="label" x="294" y="171">What happens</text></g>
+  <g class="row" style="animation-delay:.25s"><use href="#b2" x="270" y="214" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="270" y="214">6</text><text class="label" x="294" y="219">What happens</text></g>
+  <g class="row" style="animation-delay:.30s"><use href="#b1" x="270" y="262" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="270" y="262">7</text><text class="label" x="294" y="267">What to remember</text></g>
+  <g class="row" style="animation-delay:.35s"><use href="#b2" x="270" y="310" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="270" y="310">8</text><text class="label" x="294" y="315">What to remember</text></g>
+
+  <!-- questions -->
+  <g class="in"><text class="h2" x="44" y="404">Questions for your clinical team</text></g>
+  <g class="bubble" filter="url(#wobble)"><g transform="translate(400 398) scale(.8) translate(-341 -456)">
+    <path class="ink" d="M312 452C312 438 330 430 346 431C362 432 372 442 370 454C368 466 354 472 340 471L330 482L330 469C318 466 312 460 312 452Z" fill="#fffdf9"/>
+    <path d="M328 456c2-8 8-8 8 0c0-8 8-8 8 0c0-8 8-8 8 0" fill="none" stroke="#fccc2b" stroke-width="5" stroke-linecap="round"/>
+  </g></g>
+</svg>

@@ -64,6 +64,8 @@ test('owned SVG assets can animate while scripts and external resources stay blo
  const svg=await fetch(url+'/assets/mechanism-map-loop.svg');assert.equal(svg.status,200);
  const policy=svg.headers.get('content-security-policy');assert.ok(policy.includes("style-src 'unsafe-inline'"));assert.ok(policy.includes("script-src 'none'"));assert.ok(policy.includes("default-src 'none'"));
  const animation=await svg.text();assert.ok(animation.includes('@keyframes card'));assert.ok(animation.includes('class="step st5"'));assert.ok(animation.includes('viewBox="0 0 800 380"'));assert.ok(animation.includes('prefers-reduced-motion:reduce'));
+ const outline=await fetch(url+'/assets/device-map-outline.svg');assert.equal(outline.status,200);assert.equal(outline.headers.get('content-type'),'image/svg+xml');assert.ok((await outline.text()).includes('@keyframes hl'));
+ const outlineStill=await fetch(url+'/assets/device-map-outline-still.svg');assert.equal(outlineStill.status,200);assert.ok(!/@keyframes|<animate\b/.test(await outlineStill.text()));
  const page=await fetch(url+'/');assert.ok(!page.headers.get('content-security-policy').includes('unsafe-inline'));
  const still=await fetch(url+'/assets/mechanism-map-still.svg');assert.equal(still.status,200);const stillImage=await still.text();assert.ok(!stillImage.includes('@keyframes'));assert.ok(stillImage.includes('class="step st5"'));assert.ok(!/animation:|opacity:0|stroke-dashoffset:270/.test(stillImage));
 });

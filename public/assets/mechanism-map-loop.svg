@@ -1,9 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="800" height="380" viewBox="0 0 800 380" role="img" aria-label="Ba thẻ ghi chú được sắp xếp thành quy trình 5 bước">
 <style>
-  .s{stroke:#2a2c33;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
-  .t{fill:none;stroke:#2a2c33;stroke-width:4;stroke-linecap:round}
-  .g{fill:none;stroke:#a6a6a6;stroke-width:4;stroke-linecap:round}
-  .num{font:700 26px/1 "Arial Rounded MT Bold",Arial,sans-serif;fill:#2a2c33;text-anchor:middle;dominant-baseline:central}
+  svg{width:100%;height:auto}
+  .ink{stroke:#1d1d1f;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+  .t{fill:none;stroke:#1d1d1f;stroke-width:3;stroke-linecap:round}
+  .g{fill:none;stroke:#cfcac3;stroke-width:3.5;stroke-linecap:round}
+  .num{font:700 24px/1 "DM Sans",Inter,-apple-system,"Segoe UI",sans-serif;fill:#1d1d1f;text-anchor:middle;dominant-baseline:central}
 
   /* loop: 4s; everything is keyed to the same cycle */
   .card{transform-box:fill-box;transform-origin:center;animation:card 4s ease-in-out infinite}
@@ -19,53 +20,63 @@
   @keyframes arrow{0%,25%{opacity:.25;transform:translateX(-8px)}35%{opacity:1;transform:translateX(8px)}50%,88%{opacity:1;transform:none}100%{opacity:.25}}
 
   .win{transform-box:fill-box;transform-origin:center;animation:win 4s ease-out infinite}
-  @keyframes win{0%,30%{opacity:0;transform:scale(.92)}40%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+  @keyframes win{0%,30%{opacity:0;transform:scale(.92)}40%,94%{opacity:1;transform:scale(1)}100%{opacity:0}}
 
   .line{stroke-dasharray:var(--l);stroke-dashoffset:var(--l);animation:draw 4s ease-out infinite}
-  @keyframes draw{0%,40%{stroke-dashoffset:var(--l)}52%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+  @keyframes draw{0%,40%{stroke-dashoffset:var(--l)}52%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
 
-  .conn{stroke-dasharray:270;stroke-dashoffset:270;animation:conn 4s linear infinite}
-  @keyframes conn{0%,45%{stroke-dashoffset:270}75%,90%{stroke-dashoffset:0}100%{opacity:0}}
+  .conn{stroke-dasharray:1;stroke-dashoffset:1;animation:conn 4s linear infinite}
+  @keyframes conn{0%,50%{stroke-dashoffset:1;opacity:1}65%,68%{stroke-dashoffset:0;opacity:1}72%,100%{stroke-dashoffset:0;opacity:0}}
 
   .step{transform-box:fill-box;transform-origin:center;opacity:0;animation:pop 4s ease-out infinite}
-  @keyframes pop{0%,44%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}54%,70%{opacity:1;transform:scale(1)}76%,100%{opacity:0;transform:scale(.8)}}
-  .st1{animation-delay:0s}.st2{animation-delay:.23s}.st3{animation-delay:.47s}.st4{animation-delay:.7s}.st5{animation-delay:.93s}
+  @keyframes pop{0%,44%{opacity:0;transform:scale(.4) rotate(-8deg)}50%{opacity:1;transform:scale(1.15) rotate(3deg)}54%,74%{opacity:1;transform:none}80%,100%{opacity:0;transform:scale(.8)}}
+  .st1{animation-delay:0s}.st2{animation-delay:.15s}.st3{animation-delay:.3s}.st4{animation-delay:.45s}.st5{animation-delay:.6s}
 
   @media (prefers-reduced-motion:reduce){*{animation:none!important;opacity:1!important;stroke-dashoffset:0!important}}
-
 </style>
+  <defs>
+    <!-- hand-drawn wobble; user-space region so straight lines aren't clipped; seed swaps make lines "boil" -->
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="800" height="380">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1">
+        <animate attributeName="seed" values="1;4;7" dur=".45s" calcMode="discrete" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale="3"/>
+    </filter>
+    <path id="box" d="M-20-27C-8-29 9-28 21-26C23-10 22 12 21 27C8 29-10 28-21 26C-23 10-22-12-20-27Z"/>
+  </defs>
 
   <!-- cards -->
-  <g class="card c1" style="--r:5deg">
-    <rect class="s" x="105" y="95" width="98" height="56" fill="#fff"/>
+  <g class="card c1" style="--r:5deg" filter="url(#wobble)">
+    <path class="ink" d="M106 96C130 94 175 95 203 97C204 112 203 136 202 151C175 153 130 152 105 150C104 134 105 112 106 96Z" fill="#fffdf9"/>
     <path class="t" d="M128 115h48M136 131h32"/>
   </g>
-  <g class="card c2" style="--r:3deg">
-    <rect class="s" x="92" y="178" width="104" height="56" fill="#f9d354"/>
+  <g class="card c2" style="--r:3deg" filter="url(#wobble)">
+    <path class="ink" d="M93 179C120 177 170 178 196 180C197 196 196 218 195 234C170 236 120 235 92 233C91 216 92 196 93 179Z" fill="#fccc2b"/>
     <path class="t" d="M116 198h48M124 214h32"/>
   </g>
-  <g class="card c3" style="--r:-4deg">
-    <rect class="s" x="118" y="258" width="94" height="52" fill="#fff"/>
+  <g class="card c3" style="--r:-4deg" filter="url(#wobble)">
+    <path class="ink" d="M119 259C142 257 186 258 212 260C213 274 212 296 211 310C186 312 142 311 118 309C117 294 118 274 119 259Z" fill="#fffdf9"/>
     <path class="t" d="M140 276h46M148 292h30"/>
   </g>
 
   <!-- arrow -->
-  <g class="arrow"><path class="g" d="M250 196h62M294 178l18 18-18 18" stroke-width="4.5"/></g>
+  <g class="arrow" filter="url(#wobble)"><path class="t" d="M248 204C268 192 292 192 314 198M296 182l18 16-20 12"/></g>
 
-  <!-- window -->
-  <g class="win">
-    <rect class="s" x="358" y="88" width="380" height="222" rx="22" fill="#fff"/>
-    <path class="t line" style="--l:100" d="M388 123h96"/>
-    <path class="g line" style="--l:175" d="M388 145h172"/>
-    <path class="g line" style="--l:165" d="M392 268h160"/>
-    <path class="g line" style="--l:110" d="M392 284h104"/>
-    <path class="conn" d="M412 208h272" stroke="#f3ab70" stroke-width="5" fill="none"/>
+  <!-- window: ink outline + hard offset shadow -->
+  <g class="win" filter="url(#wobble)">
+    <path d="M378 96C476 92 646 95 730 94C744 95 746 106 746 116C748 176 747 256 746 296C746 310 736 316 724 316C626 318 466 317 384 318C370 318 364 308 364 296C363 236 362 166 364 114C364 102 368 96 378 96Z" fill="#1d1d1f"/>
+    <path class="ink" d="M372 90C470 86 640 89 724 88C738 89 740 100 740 110C742 170 741 250 740 290C740 304 730 310 718 310C620 312 460 311 378 312C364 312 358 302 358 290C357 230 356 160 358 108C358 96 362 90 372 90Z" fill="#fffdf9"/>
+    <path class="t line" style="--l:100" d="M388 123C420 121 450 124 484 122"/>
+    <path class="g line" style="--l:175" d="M388 145C440 143 500 146 560 144"/>
+    <path class="g line" style="--l:165" d="M392 268C440 270 500 267 552 269"/>
+    <path class="g line" style="--l:110" d="M392 284C430 285 470 283 496 284"/>
+    <path class="conn" pathLength="1" d="M412 209C480 205 560 212 620 207C650 205 670 210 684 208" stroke="#f7923a" stroke-width="5" fill="none" stroke-linecap="round"/>
   </g>
 
   <!-- steps -->
-  <g class="step st1"><rect class="s" x="390" y="180" width="44" height="56" rx="9" fill="#f29d50"/><text class="num" x="412" y="209">1</text></g>
-  <g class="step st2"><rect class="s" x="458" y="180" width="44" height="56" rx="9" fill="#fdeedf"/><text class="num" x="480" y="209">2</text></g>
-  <g class="step st3"><rect class="s" x="526" y="180" width="44" height="56" rx="9" fill="#f9d354"/><text class="num" x="548" y="209">3</text></g>
-  <g class="step st4"><rect class="s" x="594" y="180" width="44" height="56" rx="9" fill="#fdeedf"/><text class="num" x="616" y="209">4</text></g>
-  <g class="step st5"><rect class="s" x="662" y="180" width="44" height="56" rx="9" fill="#f29d50"/><text class="num" x="684" y="209">5</text></g>
+  <g class="step st1"><g filter="url(#wobble)"><use href="#box" x="412" y="208" class="ink" fill="#f7923a"/></g><text class="num" x="412" y="209">1</text></g>
+  <g class="step st2"><g filter="url(#wobble)"><use href="#box" x="480" y="208" class="ink" fill="#fffdf9"/></g><text class="num" x="480" y="209">2</text></g>
+  <g class="step st3"><g filter="url(#wobble)"><use href="#box" x="548" y="208" class="ink" fill="#fccc2b"/></g><text class="num" x="548" y="209">3</text></g>
+  <g class="step st4"><g filter="url(#wobble)"><use href="#box" x="616" y="208" class="ink" fill="#fffdf9"/></g><text class="num" x="616" y="209">4</text></g>
+  <g class="step st5"><g filter="url(#wobble)"><use href="#box" x="684" y="208" class="ink" fill="#f7923a"/></g><text class="num" x="684" y="209">5</text></g>
 </svg>
