@@ -51,7 +51,9 @@ test('prototype report keeps nine parts, customer scene labels, coverage and exp
  assert.match(text,/At a glance/);
  assert.match(text,/The full outline/);
  const answers={...patch.answers,q7:'A lighter, reusable housing.'};
- const stated=buildReport(answers,map,patch.extraction,evidencePlan(patch.extraction));
- assert.equal(stated.sections.outline.at(-2).text,answers.q7);
+ const extraction={facts:[...patch.extraction.facts,{id:'difference',question:'q7',quote:answers.q7,part:'What it is',role:'difference'}]};
+ const stated=buildReport(answers,map,extraction,evidencePlan(extraction));
+ assert.equal(stated.sections.outline.at(-2).text,answers.q7.replace(/\.$/,''));
+ assert.equal(stated.sections.outline.at(-2).part,'What it is');
  assert.ok(stated.sections.outline.length>=6&&stated.sections.outline.length<=8);
 });

@@ -7,11 +7,12 @@ import {customerReport,publicMap} from '../src/customer-report.js';
 import {storyboard} from '../src/storyboard.js';
 import {gapQuestions} from '../src/narrative.js';
 import {patch,patchPlan} from './fixtures.js';
-test('planner roles and evidence grouping survive storyboard construction',()=>{
+test('server fixes scene roles while preserving selected evidence',()=>{
  const plan={scenes:patchPlan.scenes.map((s,i)=>({...s,title:'Role '+i,goal:'Visual '+i,unknown:'Confirm this role'}))};
  const scenes=storyboard(patch.answers,decide(patch.answers,patch.extraction),patch.extraction,plan);
- assert.deepEqual(scenes.map(s=>s.title),plan.scenes.map(s=>s.title));
- assert.deepEqual(scenes.map(s=>s.factIds),plan.scenes.map(s=>s.factIds));
+ assert.deepEqual(scenes.map(s=>s.title),['Why it matters','What it is','How it connects','What happens','What happens','What happens','What to remember','What to remember']);
+ assert.deepEqual(scenes.slice(0,5).map(s=>s.factIds),patchPlan.scenes.slice(0,5).map(s=>s.factIds));
+ assert.ok(!JSON.stringify(scenes).includes('Visual '));
 });
 test('shared gap questions retain explicit scene links and claims',()=>{
  const q=gapQuestions([{number:1,title:'Why it matters',confirmation:'setting',question:'Which setting applies?'},{number:4,title:'What happens',confirmation:'setting',question:'Which setting applies?'}],['Which claims are approved?']);
@@ -28,13 +29,14 @@ test('a rejected field preserves other approved prose and one stored narrative s
    output={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(scene),outline:input.base.outline.map(scene),scenario:'Imagine doctors explaining this device.',advice:'Show the recording period on a timeline.'};
    output.story[1].text='A wearable patch comes into view.';
    output.story[2].text='Unapproved behavior';
-  }else{
+  }else if(body.text.format.name==='device_editorial_narrative_review'){
    output={accepted:input.fields.filter(f=>f.id!=='story-2').map(f=>f.id),rejected:[{id:'story-2',reason:'Unsupported'}]};
   }
+  else throw Error('Repair unavailable');
   return {ok:true,json:async()=>({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(output)}]}]})};
  });
  const map=await ai.story(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
- assert.equal(calls,5);assert.equal(map.sceneData[1].text,'A wearable patch comes into view.');
+ assert.equal(calls,4);assert.equal(map.sceneData[1].text,'A wearable patch comes into view.');
  assert.equal(map.sceneData[2].text,'sends the data to the cardiologist');
  assert.equal(map.narrative.quality.status,'partial');
  const report=buildReport(patch.answers,map,patch.extraction,{scenes:[]});

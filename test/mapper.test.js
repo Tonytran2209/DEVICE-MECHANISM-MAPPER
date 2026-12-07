@@ -18,7 +18,7 @@ test('heart patch reproduces brief diagnosis, missing layer, scenes and format',
 });
 test('pen preserves misconception without inventing correct dose timing or instructions',()=>{
  const m=decide(pen.answers,validateExtraction(pen.extraction,pen.answers));
- assert.equal(m.main,'Transfer Failure');assert.equal(m.style,'3D');assert.equal(m.minutes,3);assert.equal(m.client,'UV Smart');assert.equal(m.sceneData[3].missing,false);assert.match(m.sceneData[3].text,/Misunderstanding to address/);assert.equal(m.sceneData[4].missing,true);assert.equal(m.sceneData[4].tag,null);assert.equal(m.described['Why it matters'],'');
+ assert.equal(m.main,'Transfer Failure');assert.equal(m.style,'3D');assert.equal(m.minutes,3);assert.equal(m.client,"ExEm Women's Health");assert.equal(m.sceneData[3].missing,false);assert.match(m.sceneData[3].text,/Misunderstanding to address/);assert.equal(m.sceneData[4].missing,true);assert.equal(m.sceneData[4].tag,null);assert.equal(m.described['Why it matters'],'');
  assert.equal(m.sceneData[2].text.includes('wait'),false);
 });
 test('first-match priority: training before static verdict, 3D before patient style, secondary order',()=>{
@@ -59,7 +59,7 @@ test('price matches public calculator formula for every supported style/tier/len
  assert.throws(()=>estimate('bogus','Standard',2));assert.throws(()=>estimate('3D','Standard',1.5));
 });
 test('all audience, purpose and material combinations remain consistent',()=>{
- for(const q2 of QUESTIONS[1].options)for(const q3 of QUESTIONS[2].options)for(const q5 of QUESTIONS[4].options){const m=decide({...patch.answers,q2,q3,q5:[q5]},patch.extraction);assert.equal(m.scenes.length,5);assert.ok(m.missing.length<=2);assert.equal(m.client,['Investors','Procurement or hospital management'].includes(q2)?'Vocareum':'UV Smart');assert.equal(m.detail,['Fundraising','A launch or trade show'].includes(q3)?'Premium':'Standard');}
+ for(const q2 of QUESTIONS[1].options)for(const q3 of QUESTIONS[2].options)for(const q5 of QUESTIONS[4].options){const m=decide({...patch.answers,q2,q3,q5:[q5]},patch.extraction);assert.equal(m.scenes.length,5);assert.ok(m.missing.length<=2);assert.equal(m.client,['Investors','Procurement or hospital management'].includes(q2)?'Cargoful':q2==='Patients'?"ExEm Women's Health":'UV Smart');assert.equal(m.detail,['Fundraising','A launch or trade show'].includes(q3)?'Premium':'Standard');}
 });
 test('email escapes both user and model-sourced text',()=>{
  const m=decorateMap(decide(patch.answers,patch.extraction));const r=buildReport({...patch.answers,q1:'<img src=x onerror=alert(1)>'},m,patch.extraction,patchPlan);r.sections.layers[0].text=r.answers.q1;const html=reportHtml(r,'<script>bad</script>','https://example.com');assert.ok(html.includes('&lt;img'));assert.equal(html.includes('<script>'),false);

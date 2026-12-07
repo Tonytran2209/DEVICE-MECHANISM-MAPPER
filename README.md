@@ -6,8 +6,8 @@ F.Learning's seven-question quiz, server-side decision engine, evidence-based AI
 
 - Node.js 22+ serves the static UI and same-origin JSON API.
 - PostgreSQL is required for analysis and durable reports/jobs; there is no in-memory production fallback.
-- The web process also polls the durable job queue. Jobs use `FOR UPDATE SKIP LOCKED`, a five-minute lease and a per-claim fence. Email and Sheet are separate jobs so one failure does not resend the other. Keep one replica initially.
-- OpenAI Responses API with Structured Outputs classifies exact quotes from Q1/Q6/Q7. A second call chooses evidence IDs for a 6–8-scene outline. The model cannot choose prices, verdict rules, references or case quotations.
+- The web process also polls the durable job queue. Jobs use `FOR UPDATE SKIP LOCKED`, a 90-second lease and a per-claim fence. Email and Sheet are separate jobs so one failure does not resend the other. Keep one replica initially.
+- OpenAI Responses API with Structured Outputs classifies exact quotes from Q1/Q6/Q7. An evidence-ID planner feeds the server-owned report frame; a narrative editor and separate review produce the shared web/report copy. Rejected fields may receive one repair/review pass. The model cannot choose prices, verdict rules, references or case quotations.
 - Report prose uses tailored scenarios and customer-facing summaries informed by the approved library concepts. Raw library excerpts and file citations are private. Device facts are rendered from verbatim evidence rather than unconstrained model paraphrases. Missing material remains bracketed.
 - Resend sends HTML and plain text. Google Sheets receives one lead row per report ID.
 
@@ -96,7 +96,7 @@ The processing popup waits for the real map API; cancellation aborts the browser
 ## Source fidelity and decisions
 
 - `knowledge/` is server-only and never exposed by static routes. Two full Markdown libraries and the original extracted brief are retained with source/version hashes.
-- `npm run knowledge:build` produces four concept records and the two audience-rule cases: UV Smart / Vocareum. Both names and quotations were explicitly approved by the user in the project chat on 2026-12-03. Broader library case approvals are not inferred.
+- `npm run knowledge:build` produces four concept records and the two private library case records: UV Smart / Vocareum. Public case copy is separately curated in `src/client-cases.js` from the supplied prototype; this does not approve other library excerpts.
 - Research topics are selected only from the supplied Concept Ownership Library and restated for the customer; no raw library prose, file names, page references, hashes or internal evidence IDs appear in customer output. The Transfer Failure section uses that library's Perkins & Salomon / situated-cognition material; it does not introduce Barnett & Ceci from the prototype sample because it is absent from the supplied library.
 - The actual Concept Library maps **System → components** and **Structure → relationships**. This takes priority over reversed labels in prototype samples. UI labels remain What it is / How it connects / What happens / Why it matters.
 - The eight-step brief controls results. When materials include Animation, it supersedes intrinsic static/video limitations; if necessary, fallback checks what Q1 does not describe. This resolves the brief's ambiguous mixed-media condition explicitly.
@@ -136,7 +136,7 @@ Inbox avatars are controlled by the receiving mail client, not the HTML template
 
 The latest user instruction makes both knowledge libraries private inputs. `customerReport()` is the only outward report projection, used by the report API and both email formats, including when an older saved report is rendered. Provenance stays in the server-side saved report for audit. Customer research summaries retain only the bibliographic names already present in the library. Client names approved in chat may appear with authored summaries, never raw library entries or quotations. `publicMap()` removes raw client-library records from the map API.
 
-The seven-answer popup opens and immediately POSTs `/api/maps`; the provider request starts after validation/rate checks. There is no animation timer gating the response. A second AI call, after the email form submission, selects the full-outline evidence. Its drafting budget is 45 seconds. A validated evidence-only outline is used when the planner is unavailable or the request has already queued for 45 seconds; missing device details remain placeholders.
+The seven-answer popup opens and immediately POSTs `/api/maps`; the provider request starts after validation/rate checks. There is no animation timer gating the response. The current map request also plans and edits the shared narrative before returning the result. After email submission, the worker reuses that saved narrative. For maps without one, the worker plans the outline with a 45-second drafting budget; a validated evidence-only outline is used if planning fails or the request has already queued for 45 seconds. Missing device details remain placeholders.
 
 Delivery target: under 180 seconds from report request to recipient mail-server acceptance. This is an operational target, not an inbox delivery guarantee. Report lanes (2), email lanes (2) and a Sheet lane run independently every 500ms. Email API retries wait 5/15/30 seconds, reuse the same provider idempotency key and never create a second send to chase SMTP delays. Generated reports are available in the authenticated browser immediately, independent of email delivery. Google Sheets failures cannot delay email. Stale worker leases recover after 90 seconds.
 
@@ -149,3 +149,18 @@ Full reports now run: verified extraction → evidence-ID planner → grounded s
 The editor rewrites scene prose, device-specific visual proposals and clinical questions. It cannot change recommendations, prices, client cases, scene order, or turn missing facts into confirmed behavior. Unknown scene text stays bracketed; new numerical claims and private source names are rejected. The approved-claims question is always retained.
 
 The report worker caps the editorial phase at 60 seconds within a 75-second report-generation budget. If generation, validation or claim review fails, delivery continues with the grounded storyboard; structured logs record `report_editorial_approved` or `report_editorial_fallback`. This does not guarantee inbox delivery time. Choose the model in Railway → DEVICE-MECHANISM-MAPPER → Variables → `OPENAI_MODEL`, then deploy the variable change. Every AI stage reads this environment variable through `process.env`; changing the model requires no source edit. There is no default model when the variable is absent. The chosen model must support Responses structured output and editorial `reasoning.effort=low`.
+
+### Phase 1 prototype alignment
+
+The supplied brief controls the eight decision steps; `Medical Device Map.html` controls scene presentation and public case selection. Its worked examples are editorial references, not additional device evidence.
+
+- The five web-card roles remain fixed. The report frame is fixed at eight scenes for non-training and seven for training, beginning with Application, System and Structure. Process actions follow source order. Sales closes with the supplied difference in its actual evidence layer and an unconfirmed takeaway; training closes with the approved exception response and an unconfirmed takeaway.
+- The AI planner selects evidence. Its proposed titles, visual goals and unknown descriptions cannot replace the server-owned frame. The editor writes concise scene prose and separate proposed visuals; unknown text stays bracketed. Missing web cards retain their original short input prompts.
+- Reviewed repairs use the reviewer's `accepted` IDs, not an absent `approved` property. Invalid repair/review structures, private source names, unsupported numbers and filled placeholders fall back independently. One rejected field does not discard other accepted prose.
+- Clinical questions share wording across scenes with the same gap. Every unresolved scene, missing layer, sales/training focus and approved-claims check remains covered after narrative and report editing. Additional unknowns can require more than five questions.
+- Patients select ExEm Women's Health; procurement/management and investors select Cargoful; other audiences select UV Smart. Public copy/testimonials come only from the supplied prototype. ExEm has no invented testimonial. Saved Vocareum reports remain readable. Private library records are still excluded from customer surfaces.
+- Research remains limited to the Concept Ownership Library. Training uses Perkins & Salomon / situated cognition, not the prototype's Barnett & Ceci citation. Animation continues to supersede inherent medium limitations in a mixed selection.
+
+Acceptance fixtures keep the heart patch at False Certainty / Process priority / 3D Standard / two minutes / USD 9,540–14,800, with missing context and difference. The insulin pen stays Transfer Failure / Process priority / 3D Standard / three minutes / USD 13,310–21,200; Q6 remains a reported misunderstanding, while completion instructions and exception behavior remain unconfirmed.
+
+This phase does not move full-report generation after email submission, change queue/delivery behavior or redesign the UI. Those remain later phases. Mocked regression tests verify the contract; live provider prose still requires evaluation with configured credentials.

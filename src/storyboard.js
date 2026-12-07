@@ -1,27 +1,36 @@
 import {evidenceText} from './evidence.js';
 // Visual directions are proposals, never extra device facts or clinical instructions.
 export function storyboard(answers,map,extraction,plan){
- const facts=new Map(extraction.facts.map(f=>[f.id,f]));
- const make=(entry,i)=>{
- const title=entry.title||entry.part;
- const factIds=entry.factIds.filter(id=>facts.get(id)?.role!=='error_response'||title==='If something goes wrong');
- const text=factIds.length?evidenceText(factIds.map(id=>facts.get(id))):'['+(entry.unknown||'Confirm the details for '+title)+']';
- return {title,part:entry.part,factIds,text,direction:entry.goal||'Show '+title.toLowerCase()+' using confirmed details.'};
- };
- let entries=plan.scenes.map(entry=>({...entry,factIds:[...new Set(entry.factIds)]}));
- // Legacy ID-only plans retain their grouping; add only the closing roles they lack.
- const rich=entries.every(entry=>entry.title&&entry.goal);
- if(!rich){
- const process=[...new Set(entries.filter(e=>e.part==='What happens').flatMap(e=>e.factIds))].sort((a,b)=>extraction.facts.indexOf(facts.get(a))-extraction.facts.indexOf(facts.get(b)));
- let step=0;
- entries=entries.filter((entry,i)=>i===0||entry.part!=='Why it matters').map(entry=>entry.part==='What happens'?{...entry,factIds:step++===0?process.slice(0,1):process.slice(1)}:entry);
- while(entries.length<(map.training?5:6))entries.push({part:'What happens',factIds:[],unknown:'The result and what happens next'});
- if(map.training)entries.push({part:'What happens',title:'If something goes wrong',factIds:extraction.facts.filter(f=>f.role==='error_response').map(f=>f.id),unknown:'The approved response when something goes wrong'});
- else entries.push({part:'Why it matters',title:'What to remember',factIds:[],unknown:'Your key difference from the alternatives, supported by approved evidence'});
- entries.push({part:'Why it matters',title:'What to remember',factIds:[],unknown:'The one approved takeaway for '+map.audience.toLowerCase()});
- }
- const scene=entries.map(make);
- if(!rich&&!map.training&&answers.q7)scene[scene.length-2].text=answers.q7;
+ const selected=new Set(plan.scenes.flatMap(scene=>scene.factIds));
+ const facts=extraction.facts.filter(f=>selected.has(f.id)&&['description','difference'].includes(f.role))
+  .sort((a,b)=>a.question===b.question?(answers[a.question]?.indexOf(a.quote)||0)-(answers[b.question]?.indexOf(b.quote)||0):['q1','q7'].indexOf(a.question)-['q1','q7'].indexOf(b.question));
+ const differences=extraction.facts.filter(f=>f.role==='difference');
+ const closing=map.training?[]:differences.filter(f=>f.part===differences[0]?.part);
+ const ids=part=>facts.filter(f=>f.part===part&&!closing.some(c=>c.id===f.id)).map(f=>f.id);
+ const process=ids('What happens');
+ // The planner selects evidence; code owns scene roles, order and unresolved details.
+ const entries=[
+  {title:'Why it matters',part:'Why it matters',factIds:ids('Why it matters'),unknown:'The real situation in which '+map.audience.toLowerCase()+' need this device'},
+  {title:'What it is',part:'What it is',factIds:ids('What it is'),unknown:'The confirmed device components'},
+  {title:'How it connects',part:'How it connects',factIds:ids('How it connects'),unknown:'How the components, people and outputs connect'},
+  {title:'What happens',part:'What happens',factIds:process.slice(0,1),unknown:'The first approved process step'},
+  {title:'What happens',part:'What happens',factIds:map.training?process.slice(1):process.slice(1,2),unknown:'The next approved process step'}
+ ];
+ if(map.training)entries.push({title:'If something goes wrong',part:'What happens',factIds:extraction.facts.filter(f=>f.role==='error_response'&&f.part==='What happens').map(f=>f.id),unknown:'The approved response when something goes wrong'});
+ else entries.push(
+  {title:'What happens',part:'What happens',factIds:process.slice(2),unknown:'The result and what happens next'},
+  {title:'What to remember',part:closing[0]?.part||'Why it matters',factIds:closing.map(f=>f.id),unknown:'Your key difference from the alternatives, supported by approved evidence'}
+ );
+ entries.push({title:'What to remember',part:'Why it matters',factIds:[],unknown:'The one approved takeaway for '+map.audience.toLowerCase()});
+ const byId=new Map(extraction.facts.map(f=>[f.id,f]));
+ const questions=questionSet(answers,map);
+ const scene=entries.map(entry=>{
+  const text=entry.factIds.length?evidenceText(entry.factIds.map(id=>byId.get(id))):'['+entry.unknown+']';
+  const period=text.match(/\bfor (\d+(?:\.\d+)? (?:days?|hours?|weeks?|minutes?))\b/i)?.[1];
+  const direction=!entry.factIds.length?'Confirm the missing details before depicting this scene.':entry.part==='How it connects'?'Show the confirmed connections in one simple overview.':entry.part==='What happens'?(period?'Show the stated '+period+' period on a timeline, preserving the supplied conditions.':'Reveal this confirmed action as a distinct step.'):entry.part==='What it is'?'Introduce the confirmed components in one view.':'Show the confirmed context or message.';
+  const topic=entry.title==='If something goes wrong'?'exception':entry.title==='What to remember'?(entry.unknown?.startsWith('Your key difference')||entry.factIds.length?'difference':'claims'):({'Why it matters':'context','What it is':'components','How it connects':'connections','What happens':'process'})[entry.part];
+  return {...entry,text,direction:'Proposed visual: '+direction,confirmation:entry.factIds.length?'':entry.unknown,question:entry.factIds.length?'':questions[topic]};
+ });
  if(map.training&&answers.q6){
  const target=scene.findLast(s=>s.part==='What happens'&&s.title!=='If something goes wrong');
  if(target)target.direction+=' Address this stated misunderstanding: “'+answers.q6+'”. Confirm the correct explanation.';
@@ -29,27 +38,26 @@ export function storyboard(answers,map,extraction,plan){
 
  return scene.map((s,i)=>({...s,number:i+1}));
 }
-export function clinicalQuestions(answers,map,outline){
- const text=answers.q1+' '+answers.q7,questions=[];
+function questionSet(answers,map){
+ const text=answers.q1+' '+answers.q7;
  const device=/\bpatch\b/i.test(text)?'patch':/\bpen\b/i.test(text)?'pen':'device';
- questions.push(map.training?'Where and when do people use the '+device+', and which setting should the opening scene show?':'When would '+map.audience.toLowerCase()+' choose this '+device+', and what decision, if any, follows the result?');
- if(map.training){
- questions.push(/confirmation/i.test(text)?'How does the confirmation mechanism signal completion, and which timing instructions, if any, are approved?':'What are the approved steps, and how can the user tell each one is finished?');
- if(answers.q6)questions.push('You described this misunderstanding: “'+answers.q6+'”. What is the approved explanation to show instead?');
- questions.push('What should users do if the expected result or confirmation does not appear? Please provide the approved steps.');
- }else{
- questions.push('What makes the '+device+' different from the alternatives, and what evidence supports that difference?');
- questions.push(/14 days/i.test(text)?'Which parts of the 14-day recording should be shown, and which can be simplified without changing their meaning?':'Which process steps must be shown, and which can be simplified without changing their meaning?');
- questions.push(/data|cardiologist/i.test(text)?'How and when does the data reach its recipient, and what do they see?':'How do the components, people and outputs connect, and which links and outputs need confirmation?');
+ return {
+  context:map.training?'Where and when do people use the '+device+', and which setting should the opening scene show?':'When would '+map.audience.toLowerCase()+' choose this '+device+', and what decision, if any, follows the result?',
+  components:'Which components of the '+device+' are confirmed, and what should the component view show?',
+  connections:/data|cardiologist/i.test(text)?'How and when does the data reach its recipient, and what do they see?':'How do the components, people and outputs connect, and which links and outputs need confirmation?',
+  process:map.training?'What are the approved steps'+(answers.q6?' and the correct explanation of the reported misunderstanding':'')+', and how '+(/confirmation/i.test(text)?'does the confirmation mechanism signal completion':'can users tell each step is finished')+'? Please confirm any timing instructions.':/14 days/i.test(text)?'Which parts of the 14-day recording and its outputs should be shown, and which can be simplified without changing their meaning?':'What are the confirmed process steps and outputs, and which can be simplified without changing their meaning?',
+  difference:'What makes the '+device+' different from the alternatives, and what evidence supports that difference?',
+  exception:'What should users do if the expected result or confirmation does not appear? Please provide the approved steps.',
+  claims:'Which message should '+map.audience.toLowerCase()+' take away, and which claims are approved for the '+device+' in '+(map.training?'patient/user training':answers.q3==='Patient information'?'patient information':'sales/presentation')+' material?'
+ };
+}
+export function clinicalQuestions(answers,map,outline){
+ const q=questionSet(answers,map);
+ const questions=map.training?[q.context,q.process,q.exception]:[q.context,q.difference,q.process,q.connections];
+ if(!map.described['What it is'])questions.push(q.components);
+ if(map.training&&!map.described['How it connects'])questions.push(q.connections);
+ for(const scene of outline){
+  if(scene.text.startsWith('[')||scene.confirmation)questions.push(scene.question?.trim()||'Which details should the team confirm for “'+scene.title+'”: '+(scene.confirmation||scene.text.slice(1,-1))+'?');
  }
- for(const part of ['What it is','How it connects','What happens','Why it matters']){
- if(!map.described[part]&&part!=='Why it matters')questions.push('For “'+part+'”, which details are confirmed and which are still unknown?');
- }
- // Each unresolved scene remains explicitly covered, without repeating the same general question.
- if(outline.some(scene=>scene.title==='What to remember'&&scene.text.startsWith('['))){
- questions.push('Which message should '+map.audience.toLowerCase()+' take away, and which claims are approved for the '+device+' in '+(map.training?'training':answers.q3==='Patient information'?'patient information':'sales/presentation')+' material?');
- }else{
- questions.push('Which claims are approved for this '+device+' and audience?');
- }
- return questions;
+ return [...new Set([...questions,q.claims])];
 }
