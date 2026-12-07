@@ -36,7 +36,7 @@ test('browser preview and download use the same customer-safe report as backend 
  vm.runInNewContext(source.slice(a,b),context);
  context.renderReport(safe);doc.button.onclick();
  assert.equal(await blob.text(),reportText(report));
- for(const scene of safe.sections.outline){assert.ok(preview.includes(scene.title));assert.ok(preview.includes(scene.direction));assert.ok(reportHtml(report).includes(scene.title));}
+ for(const scene of safe.sections.outline){assert.ok(preview.includes(scene.title));assert.ok(preview.includes(scene.layer));assert.ok(reportHtml(report).includes(scene.title));}
  assert.ok(!/factIds|sourceHashes|\.md/.test(await blob.text()));
 });
 test('process clauses split without dropping conditions, uncertainty or negation',()=>{

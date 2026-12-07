@@ -25,8 +25,7 @@ test('summary preserves approved prose without generating a full report',async()
   let output;
   if(body.text.format.name==='device_outline')assert.fail('Full outline ran before email.');
   else if(body.text.format.name==='device_editorial_narrative'){
-   const scene=s=>({text:s.text,proposal:'Proposed connection view; confirm the setting.',confirmation:'The setting',question:'Which setting applies?'});
-   output={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(scene)};
+   output={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(s=>({text:s.text})),works:'Doctors remember what they have seen work. Show the patch, then the 14-day recording on a timeline.'};
    output.story[1].text='A wearable patch comes into view.';
    output.story[2].text='Data arrives after 30 days.';
   }else assert.fail('Only one model call is allowed: '+body.text.format.name);
@@ -39,8 +38,7 @@ test('summary preserves approved prose without generating a full report',async()
  const report=buildReport(patch.answers,map,patch.extraction,patchPlan);
  assert.equal(map.narrative,undefined);
  assert.equal(report.sections.layers[0].text,map.summary.layers[0].text);
- assert.ok(reportText(report).includes('Which setting applies?'));
- assert.ok(reportHtml(report).includes('Which setting applies?'));
+ for(const out of [reportText(report),reportHtml(report)])assert.ok(out.includes('Doctors remember what they have seen work. Show the patch, then the 14-day recording on a timeline. For your video, that means:'));
  assert.ok(!JSON.stringify(publicMap(map)).includes('rejected'));
  assert.deepEqual(customerReport(customerReport(report)),customerReport(report));
 });

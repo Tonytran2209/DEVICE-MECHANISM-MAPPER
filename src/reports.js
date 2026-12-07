@@ -1,5 +1,5 @@
 import {reportContent,formatReportText} from '../public/report-content.js';
-import {storyboard,clinicalQuestions} from './storyboard.js';
+import {storyboard,clinicalQuestions,deviceNoun} from './storyboard.js';
 import {customerReport} from './customer-report.js';
 import {clientCopy} from './client-cases.js';
 import {gapQuestions} from './narrative.js';
@@ -29,23 +29,48 @@ export function buildReport(answers, map, extraction, plan) {
   const materialGaps=map.materialGaps ?? decide(answers,extraction).materialGaps;
   const questions=clinicalQuestions(answers,map,outline);
   const details=gapQuestions(outline,[...questions,...(map.summary?.questions||[]),...(map.summary?.story||[]).filter(s=>s.confirmation&&s.question).map(s=>s.question)]);
-  const context = {
-    'Sales meetings and reps': `Imagine ${map.audience.toLowerCase()} following a sales pitch, then being asked to explain the device to a colleague. Which parts could they explain back?`,
-    'Training people to use it': `Imagine ${map.audience.toLowerCase()} using the device without a trainer nearby. Which actions and decisions need to be clear in that setting?`,
-    'A launch or trade show': `Imagine ${map.audience.toLowerCase()} returning from a trade show. What should they be able to explain about your device after the demo?`,
-    Fundraising: 'Imagine an investor explaining the mechanism to a partner after the pitch. Which connections and steps need to remain clear?',
-    'Patient information': 'Imagine a patient explaining the device to a family member after a consultation. What should they be able to repeat in their own words?'
-  }[answers.q3];
+  const noun=deviceNoun(answers);
   const concept=catalog.concepts[map.main], secondary=map.secondary?catalog.concepts[map.secondary]:null;
   return {version:1,questionDetails:map.narrative?.questions||details,subject:`Your device map: what ${map.audience.toLowerCase()} need to see`,answers,map,
     sections:{
-      device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5},
+      device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5,summary:deviceSummary(answers)},
       layers:PARTS.map(part=>({part,layer:LAYER[part],text:(map.summary?.layers||map.narrative?.layers)?.find(l=>l.part===part)?.text||map.described[part]||'[Not described yet]',needed:map.needed.includes(part),descriptionStatus:map.described[part]?'From your description':'Tell us more',priority:map.missing.includes(part),materialStatus:materialGaps.includes(part)?'Likely missing from your material':'No gap inferred from format'})),
-      problem:{scenario:map.narrative?.scenario||context,verdict:map.verdict,diagnosis:map.main,definition:concept.definition,research:concept.research,sourceId:concept.id,source:concept.source,sourceSection:concept.sourceSection},
-      works:{principle:concept.solution,...(map.narrative?{editorialAdvice:map.narrative.advice}:{}),requirements:map.requirements,secondary:secondary?{name:secondary.name,definition:secondary.definition,firstFix:secondary.solution,sourceId:secondary.id}:null},
+      problem:{scenario:map.narrative?.scenario||scenario(answers,map.audience,noun),verdict:map.verdict,diagnosis:map.main,definition:concept.definition,research:concept.research,sourceId:concept.id,source:concept.source,sourceSection:concept.sourceSection},
+      works:{principle:concept.solution,editorialAdvice:leadIn(map.narrative?.advice||map.summary?.works||worksAdvice(map,noun)),requirements:map.requirements,secondary:secondary?{name:secondary.name,definition:secondary.definition,firstFix:secondary.solution,sourceId:secondary.id}:null},
       outline,questions:[...new Set([...(map.narrative?.questions.map(q=>q.text)||[]),...details.map(q=>q.text)])],format:{style:map.style,reason:map.reason,detail:map.detail,minutes:map.minutes,addons:map.addons,price:map.price},client:client?.approved?client:null,
       next:{text:'Take the questions in part 6 to your clinical team. When you have the answers, book a free 20-minute clarity review and we’ll turn this outline into a plan with you.',url:'https://flearningstudio.com/contact/'}
     },disclaimer:DISCLAIMER,knowledgeVersion:catalog.version,sourceHashes:catalog.hashes};
+}
+// Report copy below follows the Tool 2 brief word for word where it gives a template.
+const ONE={'Doctors or surgeons':'a doctor','Nurses, technicians or other people who operate it':'a user','Procurement or hospital management':'a buyer',Patients:'a patient',Investors:'an investor'};
+const AUDIENCE_WORDS={'Doctors or surgeons':'doctors','Nurses, technicians or other people who operate it':'the people who operate it','Procurement or hospital management':'procurement and hospital management',Patients:'patients',Investors:'investors'};
+const PURPOSE_WORDS={'Sales meetings and reps':'sales','Training people to use it':'training people to use it','A launch or trade show':'a launch or trade show',Fundraising:'fundraising','Patient information':'patient information'};
+const HIDDEN_WORDS={'How it works inside the device':'how it works inside the device','What it does inside the body':'what happens inside the body','How it fits the clinical workflow':'how it fits the clinical workflow','The results or data it produces':'the results or data it produces'};
+const MATERIAL_WORDS={Brochure:'a brochure','Slide deck':'a slide deck','Filmed video':'a filmed video',Animation:'an animation'};
+const list=items=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' and '+items.at(-1);
+const sentence=text=>text.trim().replace(/[.!?]*$/,'.');
+export function deviceSummary(a){
+ const described=/^(a|an|the)\s/i.test(a.q1)?`You described ${a.q1.charAt(0).toLowerCase()}${sentence(a.q1).slice(1)}`:`You described your device like this: “${a.q1.trim()}”`;
+ const audience=`Your audience is ${AUDIENCE_WORDS[a.q2]}, the content is for ${PURPOSE_WORDS[a.q3]}, and the parts they can't see for themselves are ${list(a.q4.map(h=>HIDDEN_WORDS[h]))}.`;
+ const materials=a.q5.filter(m=>m!=='Nothing yet');
+ return [described,audience,materials.length?`Today you explain it with ${list(materials.map(m=>MATERIAL_WORDS[m]))}.`:'You have no material to explain it yet.'];
+}
+function scenario(a,audience,noun){
+ const one=ONE[a.q2],many=audience.toLowerCase().replace(/^your /,'');
+ return {
+  'Sales meetings and reps':`Think of the last time ${one} sat through your pitch. They followed every slide and nodded at the right moments. A week later, a colleague asks them what makes your ${noun} different, and the answer comes out vague. Nothing was wrong with the slides. The explanation simply felt easier to follow than it was to remember.`,
+  'A launch or trade show':`Picture your stand on day one. ${many.charAt(0).toUpperCase()+many.slice(1)} stop, watch the demo and nod. Back at their desk, someone asks what was new about your ${noun}, and they can only say it looked impressive.`,
+  Fundraising:`Picture the partner meeting after your pitch. Everyone liked the market slide. Then someone asks how your ${noun} actually works, and nobody in the room can say it in two sentences.`,
+  'Patient information':`Picture a patient after the consultation. They nodded at every step and signed the form. That evening, a family member asks what the ${noun} will do, and the answer comes out unsure.`,
+  'Training people to use it':`Picture ${one} a week after training. They passed the session and could describe every step. Then, in real use, with no trainer nearby, the one step that matters is the one that goes wrong.`
+ }[a.q3];
+}
+// Rule-based fallback when the model's "what works" paragraph is missing or failed its checks.
+const leadIn=text=>/that means:$/.test(text)?text:sentence(text)+' For your video, that means:';
+function worksAdvice(map,noun){
+ return map.training
+  ?`${map.audience} act on what they have seen happen in a moment like theirs. Show the ${noun} in use, in their own setting, and slow down at the step people get wrong. For your video, that means:`
+  :`${map.audience} remember what they have seen work. Show the mechanism one layer at a time: what the ${noun} is made of, how it connects, and, above all, what happens, step by step. For your video, that means:`;
 }
 export const escapeHtml = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 export function reportSections(report){return reportContent(customerReport(report));}

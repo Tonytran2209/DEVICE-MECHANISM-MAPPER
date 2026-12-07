@@ -15,11 +15,10 @@ import {evidencePlan} from '../src/report-plan.js';
 
 function core(fixture){
  const map=decide(fixture.answers,fixture.extraction);
- const scene=s=>({text:s.text,proposal:'Proposed visual: Show the supplied details.',confirmation:'',question:''});
- const summary={layers:Object.entries(map.described).map(([part,text])=>({text:text||'[Not described yet]'})),story:map.sceneData.map(scene)};
+ const summary={layers:Object.entries(map.described).map(([part,text])=>({text:text||'[Not described yet]'})),story:map.sceneData.map(s=>({text:s.text})),works:'Show the device first, then each supplied step in order.'};
  summary.story[1].text=fixture===patch?'A wearable patch records heart rhythm.':'A reusable insulin pen has a large dose display and a dose confirmation mechanism.';
- summary.story[1].proposal=fixture===patch?'Proposed visual: Introduce the patch, then show the recording period on a timeline.':'Proposed visual: Highlight the large dose display and label the confirmation mechanism.';
- return {facts:structuredClone(fixture.extraction.facts),summary};
+ const see={record:'A timeline fills over 14 days as the patch records heart rhythm'};
+ return {facts:structuredClone(fixture.extraction.facts).map(f=>({...f,see:see[f.id]||''})),summary};
 }
 function model(fixture,changeCore=()=>{}){
  const calls=[];
@@ -52,7 +51,7 @@ for(const fixture of [patch,pen])test('one provider request builds the '+(fixtur
  assert.deepEqual(calls.map(c=>c.name),['device_map'],'no model call after the email is submitted');
  assert.deepEqual(result,snapshot);
  assert.equal(saved.sections.outline[1].text,result.sceneData[1].text);
- assert.equal(saved.sections.outline[1].direction,result.sceneData[1].proposal);
+ if(fixture===patch)assert.equal(saved.sections.outline[3].text,'A timeline fills over 14 days as the patch records heart rhythm','report scenes use the checked visual line');
  assert.equal(saved.sections.outline[1].locked,true);
  assert.deepEqual(saved.sections.format.price,result.price);
  assert.equal(saved.sections.problem.verdict,result.verdict);

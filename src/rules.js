@@ -45,7 +45,7 @@ export function decide(a, extraction) {
   let style, reason;
   if (a.q4.includes(DEV) && training) [style, reason] = ['3D', '3D lets people see the hands and the internals in the same shot.'];
   else if (a.q4.includes(DEV)) [style, reason] = ['3D', 'The mechanism sits inside the device, so it needs to be seen in space.'];
-  else if (a.q4.includes(BODY)) [style, reason] = ['3D', 'You selected what happens inside the body. A 3D view can make that part visible.'];
+  else if (a.q4.includes(BODY)) [style, reason] = ['3D', 'The mechanism sits inside the body, so it needs to be seen in space.'];
   else if (training) [style, reason] = ['2D character', 'People need to see the knowledge used in situations like theirs.'];
   else if (a.q3 === 'Patient information') [style, reason] = ['2D character', 'Patients take in information more easily from people like them.'];
   else [style, reason] = ['Motion graphics', 'Layered diagrams can reveal how the system works, one step at a time.'];
@@ -72,5 +72,5 @@ export function decide(a, extraction) {
   });
   const secondary = a.q2 === OPERATORS && !training ? 'Transfer Failure' : a.q4.includes(FLOW) ? 'Concept Fragmentation' : a.q4.length >= 3 ? 'Cognitive Overload' : null;
   const requirements = training ? ['Show the device in use, in the real setting, by people like the viewer.', 'Slow down at the steps where users most often go wrong.', "Show what to do when something doesn't go as expected."] : [`Show ${inside ? `what happens inside the ${where}` : a.q4.includes(FLOW)||a.q4.includes(QUESTIONS[3].options[3]) ? 'how it fits the workflow and what the data means' : 'how the device works'}, step by step.`, 'Show the one difference from the alternatives at the moment it matters.', `End on the one sentence ${a.q2==='Doctors or surgeons'?'a doctor':a.q2==='Patients'?'a patient':a.q2==='Investors'?'an investor':a.q2==='Procurement or hospital management'?'a buyer':'a user'} should be able to repeat.`];
-  return { ruleVersion: RULE_VERSION, audience, training, main, verdict, sub, described, missing, materialGaps: [...leaves], needed: need, sceneData, scenes: sceneData.map(s => [s.title, s.text, s.part]), style, reason, detail: ['A launch or trade show', 'Fundraising'].includes(a.q3) ? 'Premium' : 'Standard', minutes: a.q3 === 'A launch or trade show' ? 1 : training ? 3 : 2, addons: ['Scriptwriting', 'Human voice-over'], secondary, requirements, client: ['Procurement or hospital management', 'Investors'].includes(a.q2) ? 'Cargoful' : a.q2 === 'Patients' ? "ExEm Women's Health" : 'UV Smart' };
+  return { ruleVersion: RULE_VERSION, audience, training, main, verdict, sub, described, missing, materialGaps: [...leaves], needed: need, sceneData, scenes: sceneData.map(s => [s.title, s.text, s.part]), style, reason, detail: ['A launch or trade show', 'Fundraising'].includes(a.q3) ? 'Premium' : 'Standard', minutes: a.q3 === 'A launch or trade show' ? 1 : training ? 3 : 2, addons: ['Scriptwriting', 'Human voice-over'], secondary, requirements, client: ['Procurement or hospital management', 'Investors'].includes(a.q2) ? 'Vocareum' : 'UV Smart' };
 }

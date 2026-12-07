@@ -48,8 +48,9 @@ test('prototype report keeps nine parts, customer scene labels, coverage and exp
  assert.match(html,/Audience needs it/);
  assert.match(html,/inferred from your selected formats/);
  assert.match(html,/What to remember/);
- assert.match(text,/At a glance/);
- assert.match(text,/The full outline/);
+ assert.match(text,/1\. Your device and your audience\nYou described a wearable patch/);
+ assert.match(text,/A first scene outline/);
+ assert.match(text,/Think of the last time a doctor sat through your pitch/);
  const answers={...patch.answers,q7:'A lighter, reusable housing.'};
  const extraction={facts:[...patch.extraction.facts,{id:'difference',question:'q7',quote:answers.q7,part:'What it is',role:'difference'}]};
  const stated=buildReport(answers,map,extraction,evidencePlan(extraction));

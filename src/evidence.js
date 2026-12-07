@@ -11,7 +11,9 @@ export function classifyEvidence(data){
  return {...data,facts:filtered.flatMap((f,index)=>{
   if(f.part!=='What happens'||f.role!=='description'||/\b(not|never|without|cannot|can't|doesn't|isn't|if|when|until|before|after|unless|may|might|could|should|must)\b/i.test(f.quote))return [f];
   const clauses=f.quote.split(/\s+and\s+(?=(?:send|record|administer|inject|select|transmit|review|deliver|measure|monitor|receive|display|confirm)\w*\b)/i);
-  return clauses.map((quote,i)=>{if(!i)return {...f,quote};let id='step_'+index+'_'+i;while(occupied.has(id))id='s'+id;occupied.add(id);return {...f,id,quote};});
+  // A split clause no longer matches the model's one-line visual for the whole quote.
+  const unsplit=clauses.length>1?{see:undefined}:{};
+  return clauses.map((quote,i)=>{if(!i)return {...f,quote,...unsplit};let id='step_'+index+'_'+i;while(occupied.has(id))id='s'+id;occupied.add(id);return {...f,id,quote,...unsplit};});
  })};
 }
 export function evidenceText(facts){

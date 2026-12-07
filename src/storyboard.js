@@ -25,8 +25,11 @@ export function storyboard(answers,map,extraction,plan){
  const byId=new Map(extraction.facts.map(f=>[f.id,f]));
  const questions=questionSet(answers,map);
  const scene=entries.map(entry=>{
-  const text=entry.factIds.length?evidenceText(entry.factIds.map(id=>byId.get(id))):'['+entry.unknown+']';
-  const period=text.match(/\bfor (\d+(?:\.\d+)? (?:days?|hours?|weeks?|minutes?))\b/i)?.[1];
+  const chosen=entry.factIds.map(id=>byId.get(id)),quotes=evidenceText(chosen);
+  // Prefer the model's checked one-line visual for each fact; fall back to the verbatim quote.
+  const visual=chosen.length&&chosen.every(f=>f.see)?[...new Set(chosen.map(f=>f.see.trim().replace(/[.;]+$/,'')))].join('; '):'';
+  const text=chosen.length?visual||quotes:'['+entry.unknown+']';
+  const period=quotes.match(/\bfor (\d+(?:\.\d+)? (?:days?|hours?|weeks?|minutes?))\b/i)?.[1];
   const direction=!entry.factIds.length?'Confirm the missing details before depicting this scene.':entry.part==='How it connects'?'Show the confirmed connections in one simple overview.':entry.part==='What happens'?(period?'Show the stated '+period+' period on a timeline, preserving the supplied conditions.':'Reveal this confirmed action as a distinct step.'):entry.part==='What it is'?'Introduce the confirmed components in one view.':'Show the confirmed context or message.';
   const topic=entry.title==='If something goes wrong'?'exception':entry.title==='What to remember'?(entry.unknown?.startsWith('Your key difference')||entry.factIds.length?'difference':'claims'):({'Why it matters':'context','What it is':'components','How it connects':'connections','What happens':'process'})[entry.part];
   return {...entry,text,direction:'Proposed visual: '+direction,confirmation:entry.factIds.length?'':entry.unknown,question:entry.factIds.length?'':questions[topic]};
@@ -40,7 +43,7 @@ export function storyboard(answers,map,extraction,plan){
 }
 function questionSet(answers,map){
  const text=answers.q1+' '+answers.q7;
- const device=/\bpatch\b/i.test(text)?'patch':/\bpen\b/i.test(text)?'pen':'device';
+ const device=deviceNoun(answers);
  return {
   context:map.training?'Where and when do people use the '+device+', and which setting should the opening scene show?':'When would '+map.audience.toLowerCase()+' choose this '+device+', and what decision, if any, follows the result?',
   components:'Which components of the '+device+' are confirmed, and what should the component view show?',
@@ -61,3 +64,5 @@ export function clinicalQuestions(answers,map,outline){
  }
  return [...new Set([...questions,q.claims])];
 }
+
+export function deviceNoun(answers){const text=answers.q1+' '+answers.q7;return /\bpatch\b/i.test(text)?'patch':/\bpen\b/i.test(text)?'pen':'device';}

@@ -12,8 +12,7 @@ for(const mode of ['accepted','number','unknown'])test('summary keeps only field
  const ai=new OpenAI();const names=[];
  ai.structured=async(name,schema,instructions,input)=>{
   names.push(name);
-  const item=s=>({text:s.text,proposal:'Proposed visual: Show the confirmed connection.',confirmation:s.confirmation||'',question:s.question||''});
-  const out={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(item)};
+  const out={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(s=>({text:s.text})),works:'Doctors remember what they have seen work. Show the patch, then the data link to the cardiologist.'};
   if(mode==='accepted')out.story[2].text='A diagram links the data to the cardiologist.';
   if(mode==='number')out.story[2].text='Data arrives after 30 days.';
   if(mode==='unknown')out.layers[3].text='A doctor diagnoses a patient.';
@@ -24,7 +23,6 @@ for(const mode of ['accepted','number','unknown'])test('summary keeps only field
  assert.equal(map.sceneData[0].guidance,'Add the moment doctors reach for your device. This is usually what convinces them.');
  if(mode==='accepted'){
   assert.equal(map.sceneData[2].text,'A diagram links the data to the cardiologist.');
-  assert.match(map.sceneData[2].proposal,/^Proposed/);
   assert.equal(map.summary.quality.status,'reviewed');
  }else{
   assert.equal(map.summary.quality.status,'partial');
@@ -52,7 +50,7 @@ test('unknown scenes retain linked questions even when generated confirmation fi
 });
 
 test('prototype cases reach the map, report, email and TXT without private library content',()=>{
- for(const [audience,name] of [['Doctors or surgeons','UV Smart'],['Patients',"ExEm Women's Health"],['Investors','Cargoful'],['Procurement or hospital management','Cargoful']]){
+ for(const [audience,name] of [['Doctors or surgeons','UV Smart'],['Patients','UV Smart'],['Investors','Vocareum'],['Procurement or hospital management','Vocareum']]){
   const answers={...patch.answers,q2:audience};
   const map=decorateMap(decide(answers,patch.extraction));
   const report=buildReport(answers,map,patch.extraction,evidencePlan(patch.extraction));
@@ -60,13 +58,12 @@ test('prototype cases reach the map, report, email and TXT without private libra
   assert.equal(map.client,name);
   assert.equal(publicMap(map).caseSummary.name,name);
   assert.equal(safe.sections.client.name,name);
-  assert.ok(safe.sections.client.made);
-  assert.ok(safe.sections.client.url);
+  assert.ok(safe.sections.client.summary.startsWith(name));
+  if(name==='UV Smart')assert.ok(safe.sections.client.url);
   assert.ok(reportText(report).includes(name));
   assert.ok(reportHtml(report).includes(escapeHtml(name)));
   assert.deepEqual(customerReport(safe),safe);
   assert.ok(!/Medical Device Map\.html|sourceHashes|\.md|factIds/.test(JSON.stringify(safe)));
-  if(name==="ExEm Women's Health")assert.equal(safe.sections.client.quote,undefined);
  }
  const report=buildReport(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction,patchPlan);
  report.sections.client={name:'Vocareum',approved:true};
