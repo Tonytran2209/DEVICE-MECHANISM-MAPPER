@@ -124,7 +124,7 @@ Email retries use a stable Resend idempotency key and a persistent job state. Au
 
 ## Design credits
 
-Uses the supplied F.Learning logo and locally hosted Rethink Sans/Inter with their OFL licenses. Design refinement used unslop by Damir Sokolovsky (https://heydamir.design/unslop, CC BY 4.0) and Ponytail (https://github.com/DietrichGebert/ponytail, MIT). The processing SVG is traced from the user-supplied artwork.
+Uses the supplied F.Learning logo and locally hosted Rethink Sans/Inter with their OFL licenses. Design refinement used unslop by Damir Sokolovsky (https://heydamir.design/unslop, CC BY 4.0) and Ponytail (https://github.com/DietrichGebert/ponytail, MIT). The processing SVG uses the supplied cards-to-steps.html animation, with a matching static SVG for reduced-motion preferences.
 
 ### Report email branding
 
