@@ -54,22 +54,20 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 .offer-preview img{display:block;width:100%;height:auto}
 @media(max-width:700px){.offer-preview{max-width:none}}
 
-/* Live report progress inside the confirmation card. */
-.report-live{margin-top:20px}
-.report-steps{list-style:none;padding:0;margin:0;display:grid;gap:10px}
-.report-steps li{display:flex;align-items:center;gap:10px;font-size:.9375rem;color:var(--muted)}
-.report-steps li.active,.report-steps li.done{color:var(--ink)}
-.report-steps li.active{font-weight:600}
-.report-step-mark{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
-.report-step-mark .ui-icon{width:14px;height:14px;stroke-width:3}
-.report-steps li.done .report-step-mark{background:var(--green);border-color:var(--green);color:white}
-.report-steps li.active .report-step-mark{border-color:var(--orange);border-top-color:transparent;animation:report-spin .8s linear infinite}
-.report-steps li.failed .report-step-mark{border-color:#B42318;background:#FFF1ED}
+/* Report button: live step while the report is made, then an unlocked Check full report. */
+.report-cta{gap:10px}
+.report-cta:disabled{cursor:progress;opacity:1;color:var(--ink);background:var(--white)}
+.report-cta-mark{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;border:2px solid var(--orange);border-top-color:transparent;flex:none;animation:report-spin .8s linear infinite}
+.report-cta-mark.done{animation:none;border-color:var(--green);background:var(--green);color:white}
+.report-cta-mark.done .ui-icon{width:13px;height:13px;stroke-width:3}
+.report-cta-mark.failed{animation:none;border-color:#B42318;background:#FFF1ED}
+.report-cta:disabled span:last-child:after{content:'';display:inline-block;width:1.2em;text-align:left;animation:report-dots 1.2s steps(4,end) infinite}
 .report-live-note{font-size:.875rem;color:var(--muted);margin:12px 0 0;line-height:1.55}
-.report-steps li.active span:last-child:after{content:'';display:inline-block;width:1.2em;text-align:left;animation:report-dots 1.2s steps(4,end) infinite}
+.report-live-note:empty{display:none}
 @keyframes report-spin{to{transform:rotate(360deg)}}
 @keyframes report-dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-@media(prefers-reduced-motion:reduce){.report-steps li.active .report-step-mark{animation:none;border-top-color:var(--orange)}.report-steps li.active span:last-child:after{animation:none;content:'…'}}
+@media(prefers-reduced-motion:reduce){.report-cta-mark{animation:none;border-top-color:var(--orange)}.report-cta:disabled span:last-child:after{animation:none;content:'…'}}
 /* The report dialog still scrolls, but without a visible scrollbar. */
 #report-dialog{scrollbar-width:none}
 #report-dialog::-webkit-scrollbar{display:none}
+.report-cta-mark.failed+span:after{content:none!important;animation:none!important}

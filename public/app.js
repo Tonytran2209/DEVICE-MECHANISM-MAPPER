@@ -82,28 +82,30 @@ function renderResult(){
  document.querySelector('#new-map').onclick=reset;document.querySelector('#preview-report').onclick=showReport;
 }
 let reportPollTimer=null,reportRequest=null,readyReport=null;
-// Live steps shown under the confirmation; they follow the server state, not a timer.
+// The report button shows the live step (from the server state) and unlocks once the report is done.
 const REPORT_STEPS=['Request saved','Writing your full report','Emailing it to you'];
 function setReportStatus(stage,title,message){
  const status=document.querySelector('#report-status');if(!status)return;
- const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><p class="report-progress-message">${esc(message)}</p>${stage==='queued'?`<div id="report-live" class="report-live" aria-live="polite"></div><div class="report-confirmation-actions"><button class="button" id="report-done" type="button">Back to my device map</button><span id="report-cta"></span></div>`:''}</div>`;
+ const html=`<div class="report-progress report-progress-${stage}"><p class="report-progress-title">${esc(title)}</p><p class="report-progress-message">${esc(message)}</p>${stage==='queued'?`<div class="report-confirmation-actions"><button class="button" id="report-done" type="button">Back to my device map</button><button class="button secondary report-cta" id="open-report" type="button" aria-live="polite" disabled><span class="report-cta-mark" aria-hidden="true"></span><span>${REPORT_STEPS[0]}</span></button></div><p id="report-live" class="report-live-note"></p>`:''}</div>`;
  if(status.innerHTML!==html)status.innerHTML=html;
  if(stage==='queued')document.querySelector('#report-done')?.focus();
  document.querySelector('#report-done')?.addEventListener('click',()=>document.querySelector('#report-dialog').close());
+ document.querySelector('#open-report')?.addEventListener('click',()=>{
+  if(!readyReport||document.querySelector('#open-report').disabled)return;
+  if(!document.querySelector('#download'))renderReport(readyReport);
+  document.querySelector('.report-chapter')?.scrollIntoView({behavior:'smooth',block:'start'});
+ });
 }
-// step: index of the step in progress (REPORT_STEPS.length when all are done); note: one line under the steps.
+// step: index of the step in progress (REPORT_STEPS.length when all are done); note: one line under the button.
 function setReportLive(step,note,{error=false}={}){
- const live=document.querySelector('#report-live');if(!live)return;
- const html=`<ol class="report-steps">${REPORT_STEPS.map((label,i)=>`<li class="${i<step?'done':i===step&&!error?'active':error&&i===step?'failed':''}"><span class="report-step-mark" aria-hidden="true">${i<step?icon('check'):''}</span><span>${esc(label)}</span></li>`).join('')}</ol><p class="report-live-note">${esc(note)}</p>`;
- if(live.innerHTML!==html)live.innerHTML=html;
- const cta=document.querySelector('#report-cta');
- if(cta&&readyReport&&!cta.innerHTML){
-  cta.innerHTML=`<button class="button secondary" id="open-report" type="button">Check full report ${icon('arrow')}</button>`;
-  document.querySelector('#open-report')?.addEventListener('click',()=>{
-   if(!document.querySelector('#download'))renderReport(readyReport);
-   document.querySelector('.report-chapter')?.scrollIntoView({behavior:'smooth',block:'start'});
-  });
- }
+ const button=document.querySelector('#open-report'),live=document.querySelector('#report-live');if(!button)return;
+ // An email problem still unlocks a report that was already written.
+ const done=Boolean(readyReport)&&(step>=REPORT_STEPS.length||error);
+ const html=done?`<span class="report-cta-mark done" aria-hidden="true">${icon('check')}</span><span>Check full report</span>${icon('arrow')}`
+  :`<span class="report-cta-mark${error?' failed':''}" aria-hidden="true"></span><span>${esc(REPORT_STEPS[Math.min(step,REPORT_STEPS.length-1)])}</span>`;
+ if(button.innerHTML!==html)button.innerHTML=html;
+ button.disabled=!done;button.classList.toggle('ready',done);
+ if(live&&live.textContent!==note)live.textContent=note;
 }
 function showReport(){
  clearTimeout(reportPollTimer);if(reportRequest?.mapId!==mapId){reportRequest=null;readyReport=null;}

@@ -7,8 +7,8 @@ import {validWorkEmail} from '../public/mapper.js';
 // Runs the report dialog code from app.js against a tiny fake DOM.
 function reportDialog(api){
  const elements=new Map(),calls=[],timers=[],rendered=[];
- const element=()=>({innerHTML:'',hidden:false,open:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},replaceChildren(){this.innerHTML='';},focus(){},scrollIntoView(){}});
- const nested=['report-done','report-live','report-cta','open-report'];
+ const element=()=>({innerHTML:'',hidden:false,open:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},replaceChildren(){this.innerHTML='';},focus(){},scrollIntoView(){},classList:{toggle(){}}});
+ const nested=['report-done','report-live','open-report'];
  for(const id of ['report-content','email-report-form','report-status','report-error','report-dialog','report-consent',...nested])elements.set('#'+id,element());
  const form=elements.get('#email-report-form'),button={disabled:false,textContent:'Send my full report'};
  Object.assign(form,{firstName:{value:'Test'},email:{value:'lead@example.com',focus(){}},querySelector:()=>button});
@@ -38,21 +38,24 @@ test('after the request is saved, progress updates live while the report is writ
  assert.ok(confirmation.includes('You’re all set')&&confirmation.includes('lead@example.com'));
  assert.ok(!confirmation.includes('Check report status'),'the optional check link is replaced by live progress');
  assert.deepEqual(ui.calls.map(c=>c[0]),['/api/reports','/api/reports/report']);
- const live=ui.elements.get('#report-live').innerHTML;
- assert.match(live,/class="done"[^]*Request saved/);assert.match(live,/class="active"[^]*Writing your full report/);
+ const button=ui.elements.get('#open-report');
+ assert.match(button.innerHTML,/Writing your full report/);assert.equal(button.disabled,true,'locked while the report is written');
+ assert.match(ui.elements.get('#report-live').textContent,/Writing your outline/);
  assert.deepEqual(ui.timers,[2500],'keeps polling while the dialog is open');
- assert.equal(ui.elements.get('#report-cta').innerHTML,'','no report button before the report exists');
  ui.elements.get('#report-done').handlers.click();
  assert.equal(ui.elements.get('#report-dialog').open,false);
 });
 
-test('when the report is ready the Check full report button opens it',async()=>{
- const report={sections:{}};
- const ui=reportDialog((path,opts={})=>opts.method==='POST'?{id:'report',state:'queued'}:{id:'report',state:'generated',report});
+test('the button shows the email step, then unlocks Check full report once done',async()=>{
+ const report={sections:{}};let state='generated';
+ const ui=reportDialog((path,opts={})=>opts.method==='POST'?{id:'report',state:'queued'}:{id:'report',state,report});
  await ui.submit();await flush();
- assert.match(ui.elements.get('#report-live').innerHTML,/class="active"[^]*Emailing it to you/);
- assert.match(ui.elements.get('#report-cta').innerHTML,/Check full report/);
- ui.elements.get('#open-report').handlers.click();
+ const button=ui.elements.get('#open-report');
+ assert.match(button.innerHTML,/Emailing it to you/);assert.equal(button.disabled,true);
+ button.handlers.click();assert.deepEqual(ui.rendered,[],'a locked button opens nothing');
+ state='sent';ui.context.pollReport('report');await flush();
+ assert.match(button.innerHTML,/Check full report/);assert.equal(button.disabled,false);
+ button.handlers.click();
  assert.deepEqual(ui.rendered,[report]);
 });
 
@@ -62,7 +65,7 @@ test('reopening the dialog resumes progress without resubmitting',async()=>{
  ui.context.showReport();await flush();
  assert.equal(ui.calls.filter(c=>c[1]?.method==='POST').length,1);
  assert.ok(ui.elements.get('#report-status').innerHTML.includes('Your report request is saved'));
- assert.match(ui.elements.get('#report-live').innerHTML,/Delivered to lead@example\.com/);
+ assert.match(ui.elements.get('#report-live').textContent,/Delivered to lead@example\.com/);assert.equal(ui.elements.get('#open-report').disabled,false);
 });
 
 test('a failed submission keeps the email form retryable without a saved-request confirmation',async()=>{
