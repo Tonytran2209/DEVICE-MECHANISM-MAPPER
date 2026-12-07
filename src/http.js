@@ -3,6 +3,7 @@ import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {normalizeAnswers,decide} from './rules.js';
+import {validWorkEmail} from '../public/mapper.js';
 import {decorateMap} from './reports.js';
 import {AppError} from './errors.js';
 import {emailReady,verifyWebhook} from './integrations.js';
@@ -49,9 +50,9 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
       const aiStarted=Date.now();console.log(JSON.stringify({event:'map_ai_started',requestId}));
       const extraction=await ai.extract(answers,controller.signal);
       let result=decorateMap(decide(answers,extraction));
-      if(ai.story){
-        try{result=await ai.story(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(100000)]));}
-        catch(error){console.warn(JSON.stringify({event:'story_editorial_fallback',requestId,code:error.code||'STORY_UNAVAILABLE'}));}
+      if(ai.summary){
+        try{result=await ai.summary(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(25000)]));}
+        catch(error){console.warn(JSON.stringify({event:'summary_editorial_fallback',requestId,code:error.code||'SUMMARY_UNAVAILABLE'}));}
       }
       console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-aiStarted}));
       const row=await store.saveMap(body.requestKey,access,answers,extraction,result);
@@ -62,10 +63,10 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
       if(!UUID.test(body.mapId||''))throw new AppError('INVALID_MAP','Please create a map first.');
       await store.getMap(body.mapId,access);
       if(body.consent!==true)throw new AppError('CONSENT_REQUIRED','Confirm that you want this report sent to your email.');
-      if(typeof body.email!=='string'||body.email.length>254||! /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(body.email))throw new AppError('INVALID_EMAIL','Enter a valid email address.');
+      if(!validWorkEmail(body.email))throw new AppError('INVALID_EMAIL','Please use a valid work email address.');
       if(typeof body.firstName!=='string'||body.firstName.length>80||/[\r\n]/.test(body.firstName))throw new AppError('INVALID_NAME','Use a first name under 80 characters.');
       if(!emailReady(env))throw new AppError('EMAIL_NOT_CONFIGURED','Email delivery is being configured. Your map is still available.',503);
-      await store.rate(`report-map:${body.mapId}`,5,3600);await store.rate(`report-email:${hash(body.email.toLowerCase())}`,3,3600);
+      await store.rate(`report-map:${body.mapId}`,5,3600);await store.rate(`report-email:${hash(body.email.trim().toLowerCase())}`,3,3600);
       const row=await store.requestReport(body.mapId,body.email.trim().toLowerCase(),body.firstName.trim());
       return send(202,{id:row.id,state:row.state});
     }

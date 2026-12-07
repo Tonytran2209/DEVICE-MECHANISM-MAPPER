@@ -34,3 +34,8 @@ export function applyNarrative(map,narrative){
  const sceneData=narrative.story.map((scene,i)=>({...map.sceneData[i],...scene}));
  return {...map,narrative,sceneData,scenes:sceneData.map(s=>[s.title,s.text,s.part])};
 }
+
+export function applySummary(map,summary){
+ const sceneData=summary.story.map((scene,i)=>({...map.sceneData[i],...scene}));
+ return {...map,summary,sceneData,scenes:sceneData.map(s=>[s.title,s.text,s.part])};
+}

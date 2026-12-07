@@ -11,3 +11,5 @@ export const QUESTIONS = [
 export const blankAnswers = () => ({q1:'',q2:'',q3:'',q4:[],q5:[],q6:'',q7:''});
 export const EXAMPLE = {q1:'A wearable patch that records heart rhythm for 14 days and sends the data to the cardiologist.',q2:'Doctors or surgeons',q3:'Sales meetings and reps',q4:['What it does inside the body','The results or data it produces'],q5:['Brochure','Slide deck'],q6:'',q7:''};
 export function validAnswers(a){return QUESTIONS.every(q=>{const v=a?.[q.key];return q.type==='text'?typeof v==='string'&&v.length<=1500&&(q.optional||v.trim().length>0):q.type==='one'?q.options.includes(v):Array.isArray(v)&&v.length>0&&v.every(x=>q.options.includes(x))&&new Set(v).size===v.length&&(q.key!=='q5'||!v.includes('Nothing yet')||v.length===1)})}
+
+export function validWorkEmail(value){return typeof value==='string'&&value.length<=254&&/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(value.trim())&&!/@(gmail|yahoo|hotmail|outlook|icloud)\./i.test(value.trim());}

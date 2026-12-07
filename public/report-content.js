@@ -6,7 +6,7 @@ export function reportContent(report){
     ["Your device’s story, in four parts",s.layers.map(l=>`${l.part} (${l.layer}): ${l.text} — ${l.descriptionStatus}; ${l.materialStatus}; Show first: ${l.priority?'Yes':'No'}. Audience priority: ${l.needed?'Yes':'No'}.`)],
     [`Why this happens: ${s.problem.diagnosis}`,[s.problem.scenario,s.problem.definition,s.problem.research]],
     ['What your video must do',[s.works.principle,...s.works.requirements,...(s.works.secondary?[`Once that's fixed, watch for ${s.works.secondary.name}: ${s.works.secondary.definition}`,`First fix: ${s.works.secondary.firstFix}`]:[])]],
-    ['The full outline',s.outline.map(o=>`${o.number}. ${o.title} (${o.layer}) — ${o.text} Proposed visual: ${o.direction||'Confirm with your team.'}${o.confirmation?' To confirm: '+o.confirmation:''}`)],
+    ['The full outline',s.outline.map(o=>`${o.number}. ${o.title} (${o.layer}) — ${o.text} ${o.direction?(/^Proposed\b/i.test(o.direction)?o.direction:'Proposed visual: '+o.direction):'Confirm with your team.'}${o.confirmation?' To confirm: '+o.confirmation:''}`)],
     ['Questions for your clinical team',s.questions],
     ['The format we’d recommend',[`${fmt.style} / ${fmt.detail} / About ${fmt.minutes} minutes`,fmt.reason,fmt.addons.join(' and '),`Estimated USD ${p.low.toLocaleString('en-US')} to ${p.high.toLocaleString('en-US')} (ballpark, not a quote).`, `Rates: ${p.version}.`]],
     ['A team that faced the same problem',s.client?[s.client.name,s.client.problem,...(s.client.made?[`What we made: ${s.client.made}`]:[]),...(s.client.quote?[`“${s.client.quote}” — ${s.client.attribution}`]:[]),...(s.client.url?[s.client.url]:[]),`For your brief: ${s.client.values}`]:['Client case is awaiting publication approval.']],

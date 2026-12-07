@@ -7,7 +7,7 @@ const guidance={
  'Transfer Failure':{definition:'Understanding a demonstration does not automatically mean someone can apply it in their own setting.',research:'Transfer-of-learning research (Perkins & Salomon) and situated cognition (Brown, Collins & Duguid) connect learning with the situations in which it must be applied.',principle:'Show realistic situations, the decisions users face and the approved actions they need to take.'}
 };
 export function publicMap(map){
- const {clientCase,knowledgeVersion,narrative,...result}=map;
+ const {clientCase,knowledgeVersion,narrative,summary,...result}=map;
  const copy=clientCopy(map.client);
  return {...result,caseSummary:copy?{name:copy.name,line:copy.line,url:copy.url||null}:null};
 }

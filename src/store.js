@@ -28,7 +28,7 @@ export class Store {
     try{
       await client.query('BEGIN');
       const {rows}=await client.query(`INSERT INTO mapper_reports(id,map_id,email,first_name,consent_at) VALUES($1,$2,$3,$4,now()) ON CONFLICT(map_id,email) DO UPDATE SET email=excluded.email RETURNING *`,[randomUUID(),mapId,email,firstName]);
-      await client.query("INSERT INTO mapper_jobs(report_id,kind) VALUES($1,'report') ON CONFLICT DO NOTHING",[rows[0].id]);
+      await client.query("INSERT INTO mapper_jobs(report_id,kind) VALUES($1,'report'),($1,'sheet') ON CONFLICT DO NOTHING",[rows[0].id]);
       await client.query('COMMIT');return rows[0];
     }catch(e){await client.query('ROLLBACK');throw e;}finally{client.release();}
   }
@@ -45,6 +45,7 @@ export class Store {
       if(!locked.rowCount){await c.query('ROLLBACK');return;}
       if(job.kind==='report'){
         await c.query("UPDATE mapper_reports SET report=$2,state='generated',generated_at=now() WHERE id=$1",[job.report_id,report]);
+        // Older queued requests may predate early Sheet scheduling.
         await c.query("INSERT INTO mapper_jobs(report_id,kind) VALUES($1,'email'),($1,'sheet') ON CONFLICT DO NOTHING",[job.report_id]);
       }
       if(job.kind==='email'){await c.query("UPDATE mapper_reports SET state='sent',provider_id=$2,sent_at=now() WHERE id=$1",[job.report_id,providerId]);await this.reconcileDelivery(c);}

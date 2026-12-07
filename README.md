@@ -1,13 +1,13 @@
 # Device Mechanism Mapper
 
-F.Learning's seven-question quiz, server-side decision engine, evidence-based AI analysis, nine-section report, email delivery and Marketing Sheet sync. The interface uses the supplied brand assets and fonts. It opens directly into the quiz without a global header, hero or footer.
+F.Learning's seven-question quiz, server-side decision engine, evidence-based AI analysis, nine-section report, email delivery and Marketing Sheet sync. The interface uses the supplied brand assets and fonts. It opens on a short introduction, then leads into the quiz. Results use five scene cards and the report preserves all nine sections.
 
 ## Architecture
 
 - Node.js 22+ serves the static UI and same-origin JSON API.
 - PostgreSQL is required for analysis and durable reports/jobs; there is no in-memory production fallback.
 - The web process also polls the durable job queue. Jobs use `FOR UPDATE SKIP LOCKED`, a 90-second lease and a per-claim fence. Email and Sheet are separate jobs so one failure does not resend the other. Keep one replica initially.
-- OpenAI Responses API with Structured Outputs classifies exact quotes from Q1/Q6/Q7. An evidence-ID planner feeds the server-owned report frame; a narrative editor and separate review produce the shared web/report copy. Rejected fields may receive one repair/review pass. The model cannot choose prices, verdict rules, references or case quotations.
+- OpenAI Responses API with Structured Outputs classifies exact quotes from Q1/Q6/Q7. Before email submission, a summary editor and separate review produce only the four layers and five web cards. After submission, an evidence-ID planner and reviewed report editor expand the saved story into the server-owned report frame. Rejected fields may receive one repair/review pass. The model cannot choose prices, verdict rules, references or case quotations.
 - Report prose uses tailored scenarios and customer-facing summaries informed by the approved library concepts. Raw library excerpts and file citations are private. Device facts are rendered from verbatim evidence rather than unconstrained model paraphrases. Missing material remains bracketed.
 - Resend sends HTML and plain text. Google Sheets receives one lead row per report ID.
 
@@ -136,7 +136,7 @@ Inbox avatars are controlled by the receiving mail client, not the HTML template
 
 The latest user instruction makes both knowledge libraries private inputs. `customerReport()` is the only outward report projection, used by the report API and both email formats, including when an older saved report is rendered. Provenance stays in the server-side saved report for audit. Customer research summaries retain only the bibliographic names already present in the library. Client names approved in chat may appear with authored summaries, never raw library entries or quotations. `publicMap()` removes raw client-library records from the map API.
 
-The seven-answer popup opens and immediately POSTs `/api/maps`; the provider request starts after validation/rate checks. There is no animation timer gating the response. The current map request also plans and edits the shared narrative before returning the result. After email submission, the worker reuses that saved narrative. For maps without one, the worker plans the outline with a 45-second drafting budget; a validated evidence-only outline is used if planning fails or the request has already queued for 45 seconds. Missing device details remain placeholders.
+The seven-answer popup opens and immediately POSTs `/api/maps`; the provider request starts after validation/rate checks. There is no animation timer gating the response. The map request extracts evidence and edits only its short summary, with a 25-second shared budget for summary drafting/review/repair; if that optional phase fails, the grounded summary is retained. Full outline planning and report editing start only after the email request is saved. The worker expands the stored summary with a 45-second planning budget; a validated evidence-only outline is used if planning fails or the request has already queued for 45 seconds. Previously saved maps with a full narrative still reuse it. Missing device details remain placeholders.
 
 Delivery target: under 180 seconds from report request to recipient mail-server acceptance. This is an operational target, not an inbox delivery guarantee. Report lanes (2), email lanes (2) and a Sheet lane run independently every 500ms. Email API retries wait 5/15/30 seconds, reuse the same provider idempotency key and never create a second send to chase SMTP delays. Generated reports are available in the authenticated browser immediately, independent of email delivery. Google Sheets failures cannot delay email. Stale worker leases recover after 90 seconds.
 
@@ -163,4 +163,14 @@ The supplied brief controls the eight decision steps; `Medical Device Map.html` 
 
 Acceptance fixtures keep the heart patch at False Certainty / Process priority / 3D Standard / two minutes / USD 9,540–14,800, with missing context and difference. The insulin pen stays Transfer Failure / Process priority / 3D Standard / three minutes / USD 13,310–21,200; Q6 remains a reported misunderstanding, while completion instructions and exception behavior remain unconfirmed.
 
-This phase does not move full-report generation after email submission, change queue/delivery behavior or redesign the UI. Those remain later phases. Mocked regression tests verify the contract; live provider prose still requires evaluation with configured credentials.
+Phase 1 established the content contract; phases 2–3 below now implement the request flow and presentation. Mocked regression tests verify the contract; live provider prose still requires evaluation with configured credentials.
+
+### Phases 2–3: report flow and prototype presentation
+
+- Creating a map never invokes full-outline planning or full-report editing. The map stores its reviewed short summary; the public response hides internal review/provenance fields. Report planning and claim review receive the saved web story, and the report preserves its layer summaries and outstanding confirmation questions.
+- `requestReport()` atomically inserts the consented request plus independent report and Sheet jobs. Sheet syncing can finish before report generation. Report completion still ensures an email job and a Sheet job exist for compatibility with older queued requests; the unique job constraint prevents duplicate scheduling. Existing retry/lease/provider idempotency behavior is retained.
+- Work-email validation is shared by browser and server. As in the prototype, Gmail, Yahoo, Hotmail, Outlook and iCloud domains are rejected for new requests. This is a domain filter, not proof of company ownership; old saved reports remain accessible with their original token.
+- The introduction, five desktop cards, stacked mobile cards, three-state legend, compact format/price panel and outline teaser follow the prototype while retaining F.Learning branding. Preview and TXT share the report content; the HTML email retains all nine sections, the coverage caveat and bracketed unknowns. Email tables use fixed layout so the coverage table fits mobile widths.
+- Brand PNGs are included in the Docker build context, including the CID email logo. No service credentials or provider configuration are embedded in the UI.
+
+For local browser verification, use fixture-backed integrations that send no real email or Sheet data. Automated tests cover map-to-summary separation, deferred report generation, consent/work-email checks, atomic queue scheduling/rollback, independent lead syncing, legacy narratives, unchanged price rules and nine-section customer-safe output. Real provider access, PostgreSQL concurrency, mailbox rendering and receiving-server delivery must be checked in the configured deployment.

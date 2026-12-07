@@ -18,15 +18,15 @@ test('shared gap questions retain explicit scene links and claims',()=>{
  const q=gapQuestions([{number:1,title:'Why it matters',confirmation:'setting',question:'Which setting applies?'},{number:4,title:'What happens',confirmation:'setting',question:'Which setting applies?'}],['Which claims are approved?']);
  assert.deepEqual(q[0].scenes,[1,4]);assert.equal(q.length,2);assert.equal(q[1].topic,'Claims');
 });
-test('a rejected field preserves other approved prose and one stored narrative supplies all reports',async()=>{
+test('summary preserves approved prose without generating a full report',async()=>{
  let calls=0;
  const ai=new OpenAI({OPENAI_API_KEY:'test',OPENAI_MODEL:'test'},async(_,options)=>{
   calls++;const body=JSON.parse(options.body),input=JSON.parse(body.input[0].content);
   let output;
-  if(body.text.format.name==='device_outline')output=patchPlan;
+  if(body.text.format.name==='device_outline')assert.fail('Full outline ran before email.');
   else if(body.text.format.name==='device_editorial_narrative'){
    const scene=s=>({text:s.text,proposal:'Proposed connection view; confirm the setting.',confirmation:'The setting',question:'Which setting applies?'});
-   output={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(scene),outline:input.base.outline.map(scene),scenario:'Imagine doctors explaining this device.',advice:'Show the recording period on a timeline.'};
+   output={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(scene)};
    output.story[1].text='A wearable patch comes into view.';
    output.story[2].text='Unapproved behavior';
   }else if(body.text.format.name==='device_editorial_narrative_review'){
@@ -35,13 +35,13 @@ test('a rejected field preserves other approved prose and one stored narrative s
   else throw Error('Repair unavailable');
   return {ok:true,json:async()=>({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(output)}]}]})};
  });
- const map=await ai.story(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
- assert.equal(calls,4);assert.equal(map.sceneData[1].text,'A wearable patch comes into view.');
+ const map=await ai.summary(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
+ assert.equal(calls,3);assert.equal(map.sceneData[1].text,'A wearable patch comes into view.');
  assert.equal(map.sceneData[2].text,'sends the data to the cardiologist');
- assert.equal(map.narrative.quality.status,'partial');
- const report=buildReport(patch.answers,map,patch.extraction,{scenes:[]});
- assert.deepEqual(report.sections.outline.map(s=>s.text),map.narrative.outline.map(s=>s.text));
- assert.equal(report.sections.layers[0].text,map.narrative.layers[0].text);
+ assert.equal(map.summary.quality.status,'partial');
+ const report=buildReport(patch.answers,map,patch.extraction,patchPlan);
+ assert.equal(map.narrative,undefined);
+ assert.equal(report.sections.layers[0].text,map.summary.layers[0].text);
  assert.ok(reportText(report).includes('Which setting applies?'));
  assert.ok(reportHtml(report).includes('Which setting applies?'));
  assert.ok(!JSON.stringify(publicMap(map)).includes('rejected'));

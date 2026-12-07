@@ -10,14 +10,14 @@ import {applyEditorial} from '../src/editorial.js';
 import {patch,pen,patchPlan} from './fixtures.js';
 
 for(const mode of ['accepted','rejected','number','unknown','invalid-review'])test('narrative repair: '+mode,async()=>{
- const target=mode==='unknown'?'outline-0':'story-2';
+ const target=mode==='unknown'?'layer-3':'story-2';
  const ai=new OpenAI();
  let repairReviewed=false;
  ai.structured=async(name,schema,instructions,input)=>{
-  if(name==='device_outline')return patchPlan;
+  if(name==='device_outline')assert.fail('Full outline ran before email.');
   if(name==='device_editorial_narrative'){
    const item=s=>({text:s.text,proposal:'Proposed visual: Show the confirmed connection.',confirmation:s.confirmation||'',question:s.question||''});
-   return {layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(item),outline:input.base.outline.map(item),scenario:input.base.scenario,advice:input.base.advice};
+   return {layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(item)};
   }
   if(name==='device_editorial_narrative_review')return {accepted:input.fields.filter(f=>f.id!==target).map(f=>f.id),rejected:[{id:target,reason:'Rewrite this field.'}]};
   if(name==='device_editorial_narrative_repair')return {fields:[{id:target,value:{text:mode==='number'?'Data arrives after 30 days.':mode==='unknown'?'A doctor diagnoses a patient.':'A diagram links the data to the cardiologist.',proposal:'Show the data connection.',confirmation:'',question:''}}]};
@@ -25,20 +25,22 @@ for(const mode of ['accepted','rejected','number','unknown','invalid-review'])te
   repairReviewed=true;
   return mode==='invalid-review'?{approved:true}:{accepted:mode==='rejected'?[]:[target],rejected:mode==='rejected'?[{id:target,reason:'Still unsupported.'}]:[]};
  };
- const map=await ai.story(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
+ const map=await ai.summary(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
  assert.equal(repairReviewed,true);
  assert.equal(map.sceneData[0].guidance,'Add the moment doctors reach for your device. This is usually what convinces them.');
  if(mode==='accepted'){
   assert.equal(map.sceneData[2].text,'A diagram links the data to the cardiologist.');
   assert.match(map.sceneData[2].proposal,/^Proposed/);
-  assert.equal(map.narrative.quality.status,'reviewed');
+  assert.equal(map.summary.quality.status,'reviewed');
  }else{
-  assert.equal(map.narrative.quality.status,'partial');
+  assert.equal(map.summary.quality.status,'partial');
   assert.equal(map.sceneData[2].text,'sends the data to the cardiologist');
  }
- assert.ok(map.narrative.outline[0].text.startsWith('['));
+ assert.ok(map.summary.layers[3].text.startsWith('['));
+ assert.equal(map.summary.outline,undefined);
+ assert.equal(map.narrative,undefined);
  assert.ok(!JSON.stringify(map).includes('30 days'));
- const report=buildReport(patch.answers,map,patch.extraction,{scenes:[]});
+ const report=buildReport(patch.answers,map,patch.extraction,evidencePlan(patch.extraction));
  assert.equal(report.sections.outline.length,8);
  assert.ok(report.sections.questions.some(q=>/claims.*approved/i.test(q)));
 });

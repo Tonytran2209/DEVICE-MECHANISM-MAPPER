@@ -52,5 +52,5 @@ test('worker retains safe report and queues delivery if editorial review is unav
  const saved=store.reports.get(request.id);
  assert.equal(saved.state,'generated');
  assert.ok(saved.report.sections.outline[0].text.startsWith('['));
- assert.deepEqual(store.jobs.map(j=>j.kind),['email','sheet']);
+ assert.deepEqual(store.jobs.map(j=>j.kind),['sheet','email']);
 });
