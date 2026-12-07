@@ -33,7 +33,7 @@ export function decide(a, extraction) {
   if (!missing.length) { const fallback = PARTS.find(p => need.includes(p) && !q1Described(p)); if (fallback) missing = [fallback]; }
   const where = a.q4.includes(DEV) && a.q4.includes(BODY) ? 'device and the body' : a.q4.includes(DEV) ? 'device' : 'body';
   let verdict;
-  if (training) verdict = `Knowing how it works isn't the same as using it right. ${audience} need to see it ${a.q2==='Patients'?'at home':'in a real ward or clinic'}.`;
+  if (training) verdict = `Knowing how it works isn't the same as using it right. ${audience} need to see it in a real ward or clinic.`;
   else if (missing[0] === PARTS[2] && staticOnly) verdict = `Your ${mat} ${mat === 'brochure and deck' ? 'list' : 'lists'} the steps. ${audience} need to see them happen.`;
   else if (video && inside && !animation) verdict = `Your video shows the outside. ${audience} need to see what happens inside the ${where}.`;
   else if (nothing) verdict = `You're starting fresh. Here's the story ${audience.toLowerCase()} need to see.`;

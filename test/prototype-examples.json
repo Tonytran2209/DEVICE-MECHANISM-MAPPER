@@ -45,7 +45,7 @@
       "q7": "A large dose display and a dose confirmation mechanism."
     },
     "main": "Transfer Failure",
-    "verdict": "Knowing how it works isn't the same as using it right. Patients need to see it at home.",
+    "verdict": "Knowing how it works isn't the same as using it right. Patients need to see it in a real ward or clinic.",
     "missing": [
       "What happens"
     ],

@@ -1,8 +1,9 @@
 import {buildReport} from './reports.js';
 import {sendReport,syncSheet} from './integrations.js';
 import {evidencePlan} from './report-plan.js';
-// The report reuses the map saved at quiz time; no model call happens after the email is submitted.
-export function startWorker(store,env=process.env,integrations={sendReport,syncSheet}){
+// The report reuses the map saved at quiz time. One optional model call then rewrites the scenario, outline lines and
+// clinical questions; if it fails or runs out of time, the rule-based report is sent unchanged.
+export function startWorker(store,env=process.env,integrations={sendReport,syncSheet},ai=null){
  let stopped=false;const active=new Set(),timers=[];
  async function tick(kind=null,lane=kind||'manual'){
   if(stopped||active.has(lane))return;active.add(lane);let job;const start=Date.now();
@@ -11,7 +12,14 @@ export function startWorker(store,env=process.env,integrations={sendReport,syncS
    const row=await store.jobData(job);
    if(job.kind==='report'){
     const plan=row.result.narrative?{scenes:[]}:row.result.summary?.plan||evidencePlan(row.extraction);
-    await store.complete(job,buildReport(row.answers,row.result,row.extraction,plan));
+    let report=buildReport(row.answers,row.result,row.extraction,plan);
+    if(ai?.ready()&&!row.result.narrative){
+     const started=Date.now();
+     // Stays well inside the 90-second job lease.
+     try{report=await ai.report(report,row.extraction,AbortSignal.timeout(50000));console.log(JSON.stringify({event:'report_ai_completed',reportId:row.id,durationMs:Date.now()-started}));}
+     catch(error){console.warn(JSON.stringify({event:'report_rule_fallback',reportId:row.id,code:error.code||error.name,durationMs:Date.now()-started}));}
+    }
+    await store.complete(job,report);
    }else if(job.kind==='email')await store.complete(job,null,await integrations.sendReport(row,env));
    else{await integrations.syncSheet(row,env);await store.complete(job);}
    console.log(JSON.stringify({event:'job_completed',kind:job.kind,reportId:row.id,durationMs:Date.now()-start,requestAgeMs:Date.now()-new Date(row.created_at).getTime()}));

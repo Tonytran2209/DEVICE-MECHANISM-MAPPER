@@ -20,3 +20,15 @@ for(const [name,fixture] of Object.entries({patch,pen}))test(`${name}: email fol
  assert.ok(!html.includes('Recommended style'),'format uses the same prose as the popup');
  for(const scene of safe.sections.outline){assert.ok(html.includes(`${scene.number}. ${scene.title}`));assert.ok(html.includes(scene.layer));}
 });
+
+test('email carries the brief details: estimate button, gap reason, contact link and the Vocareum quote',()=>{
+ const html=reportHtml(buildReport(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction,evidencePlan(patch.extraction)),'P','https://mapper.example');
+ assert.match(html,/href="https:\/\/mapper\.example\/calculator\?style=3D[^"]*"[^>]*>See your estimate</);
+ assert.ok(html.includes(escapeHtml("Static pages can list the steps, but can't show them happening.")));
+ assert.match(html,/href="https:\/\/flearningstudio\.com\/contact\/"[^>]*>Tell us more</);
+ assert.ok(html.includes('Thanks for mapping your device with us.'));
+ assert.ok(html.includes('Standard detail: custom and polished, right for client-facing content.'));
+ const answers={...patch.answers,q2:'Investors'};
+ const investor=reportHtml(buildReport(answers,decorateMap(decide(answers,patch.extraction)),patch.extraction,evidencePlan(patch.extraction)),'P');
+ assert.match(investor,/<blockquote[^>]*>“Vocareum needs the video to show that AI education is no longer optional/);
+});

@@ -99,3 +99,41 @@ test('prose gate accepts concrete device descriptions and rejects boilerplate an
  assert.equal(isEditorialProse('This cutting-edge solution plays a pivotal role in a seamless experience.',45),false);
  assert.equal(isEditorialProse(Array(46).fill('word').join(' '),45),false);
 });
+
+test('background report pass rewrites scenario, open scenes and questions; failing fields keep rule-based text',async()=>{
+ const store=new TestStore(),map=await store.saveMap('key','token',patch.answers,patch.extraction,decorateMap(decide(patch.answers,patch.extraction)));
+ const request=await store.requestReport(map.id,'lead@example.com','Test');
+ const ai=new OpenAI({OPENAI_API_KEY:'test',OPENAI_MODEL:'test'});const names=[];
+ ai.structured=async(name,schema,instructions,input)=>{names.push(name);return {
+  scenario:'Think of a cardiologist after your pitch. They nodded through the brochure, but a week later they cannot say what the patch does over its 14 days.',
+  scenes:[
+   {number:1,text:'A cardiologist meets a patient whose symptoms come and go'},
+   {number:4,text:'A timeline grows from day 1 to day 14 as the patch records heart rhythm'},
+   {number:5,text:'The data travels from the patch to the cardiologist after 30 days'},
+   {number:6,text:'[What happens after the recording, once confirmed] shown as the final step'}
+  ],
+  questions:[...input.gaps.filter(q=>!/claims/i.test(q)).map(q=>q.replace('patch','heart-rhythm patch')),'What should the video say happens after the 14-day recording?']
+ };};
+ const worker=startWorker(store,{},undefined,ai);
+ try{await worker.tick('report');}finally{await worker.stop();}
+ const {report,state}=store.reports.get(request.id);
+ assert.equal(state,'generated');assert.deepEqual(names,['device_report']);
+ assert.match(report.sections.problem.scenario,/^Think of a cardiologist/);
+ assert.ok(report.sections.outline[0].text.startsWith('['),'an unknown cannot be filled in');
+ assert.equal(report.sections.outline[3].text,'A timeline grows from day 1 to day 14 as the patch records heart rhythm');
+ assert.equal(report.sections.outline[4].text,'sends the data to the cardiologist','an unsupported number keeps the rule-based line');
+ assert.match(report.sections.outline[5].text,/^\[What happens after the recording/);
+ assert.ok(report.sections.questions.some(q=>/heart-rhythm patch/.test(q)));
+ assert.ok(report.sections.questions.some(q=>/claims.*approved/i.test(q)),'the approved-claims question always stays');
+});
+
+test('a failed background report pass still sends the rule-based report',async()=>{
+ const store=new TestStore(),map=await store.saveMap('key','token',patch.answers,patch.extraction,decorateMap(decide(patch.answers,patch.extraction)));
+ const request=await store.requestReport(map.id,'lead@example.com','Test');
+ const ai=new OpenAI({OPENAI_API_KEY:'test',OPENAI_MODEL:'test'});ai.structured=async()=>{throw Object.assign(new Error('down'),{code:'AI_UNAVAILABLE'});};
+ const worker=startWorker(store,{},undefined,ai);
+ try{await worker.tick('report');}finally{await worker.stop();}
+ const row=store.reports.get(request.id);
+ assert.equal(row.state,'generated');assert.match(row.report.sections.problem.scenario,/^Think of the last time a doctor/);
+ assert.ok(store.jobs.some(j=>j.kind==='email'));
+});

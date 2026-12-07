@@ -34,7 +34,7 @@ export function buildReport(answers, map, extraction, plan) {
   return {version:1,questionDetails:map.narrative?.questions||details,subject:`Your device map: what ${map.audience.toLowerCase()} need to see`,answers,map,
     sections:{
       device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5,summary:deviceSummary(answers)},
-      layers:PARTS.map(part=>({part,layer:LAYER[part],text:(map.summary?.layers||map.narrative?.layers)?.find(l=>l.part===part)?.text||map.described[part]||'[Not described yet]',needed:map.needed.includes(part),descriptionStatus:map.described[part]?'From your description':'Tell us more',priority:map.missing.includes(part),materialStatus:materialGaps.includes(part)?'Likely missing from your material':'No gap inferred from format'})),
+      layers:PARTS.map(part=>({part,layer:LAYER[part],text:(map.summary?.layers||map.narrative?.layers)?.find(l=>l.part===part)?.text||map.described[part]||'[Not described yet]',needed:map.needed.includes(part),descriptionStatus:map.described[part]?'From your description':'Tell us more',priority:map.missing.includes(part),materialStatus:materialGaps.includes(part)?'Likely missing from your material. '+gapReason(answers,part):'No gap inferred from format'})),
       problem:{scenario:map.narrative?.scenario||scenario(answers,map.audience,noun),verdict:map.verdict,diagnosis:map.main,definition:concept.definition,research:concept.research,sourceId:concept.id,source:concept.source,sourceSection:concept.sourceSection},
       works:{principle:concept.solution,editorialAdvice:leadIn(map.narrative?.advice||map.summary?.works||worksAdvice(map,noun)),requirements:map.requirements,secondary:secondary?{name:secondary.name,definition:secondary.definition,firstFix:secondary.solution,sourceId:secondary.id}:null},
       outline,questions:[...new Set([...(map.narrative?.questions.map(q=>q.text)||[]),...details.map(q=>q.text)])],format:{style:map.style,reason:map.reason,detail:map.detail,minutes:map.minutes,addons:map.addons,price:map.price},client:client?.approved?client:null,
@@ -66,6 +66,12 @@ function scenario(a,audience,noun){
  }[a.q3];
 }
 // Rule-based fallback when the model's "what works" paragraph is missing or failed its checks.
+// Step 2's "Why" column from the brief.
+function gapReason(a,part){
+ if(a.q5.includes('Nothing yet'))return 'Nothing exists yet.';
+ const staticOnly=a.q5.every(m=>m==='Brochure'||m==='Slide deck');
+ return part==='What happens'&&staticOnly?"Static pages can list the steps, but can't show them happening.":"A camera can't see inside.";
+}
 const leadIn=text=>/that means:$/.test(text)?text:sentence(text)+' For your video, that means:';
 function worksAdvice(map,noun){
  return map.training
