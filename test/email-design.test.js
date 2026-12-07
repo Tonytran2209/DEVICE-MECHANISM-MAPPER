@@ -1,0 +1,22 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {patch,pen} from './fixtures.js';
+import {decide} from '../src/rules.js';
+import {decorateMap,buildReport,reportHtml} from '../src/reports.js';
+import {evidencePlan} from '../src/report-plan.js';
+import {customerReport} from '../src/customer-report.js';
+import {reportContent} from '../public/report-content.js';
+
+for(const [name,fixture] of Object.entries({patch,pen}))test(`${name}: email follows the popup chapters, scene cards and case-study treatment`,()=>{
+ const report=buildReport(fixture.answers,decorateMap(decide(fixture.answers,fixture.extraction)),fixture.extraction,evidencePlan(fixture.extraction));
+ const safe=customerReport(report),html=reportHtml(report,'Preview');
+ for(const [i,[title]] of reportContent(safe).entries())assert.ok(html.includes(`${i+1}. ${title}</h2>`));
+ assert.equal(html.split(safe.sections.problem.verdict.replaceAll("'",'&#39;')).length-1,1,'show the verdict only at a glance');
+ assert.equal((html.match(/class="scene-column"/g)||[]).length,Math.ceil(safe.sections.outline.length/2)*2);
+ assert.match(html,/\.scene-column\{display:block!important;width:100%!important/);
+ assert.ok(html.includes('Each question closes a gap in the outline.'));
+ assert.ok(html.includes('background:#F5F6F7'));
+ if(safe.sections.client?.quote)assert.match(html,/<blockquote[^>]+border-left:3px solid #FF9333/);
+ assert.ok(!html.includes('Recommended style'),'format uses the same prose as the popup');
+ for(const scene of safe.sections.outline){assert.ok(html.includes(`${scene.number}. ${scene.title}`));assert.ok(html.includes(scene.direction));}
+});
