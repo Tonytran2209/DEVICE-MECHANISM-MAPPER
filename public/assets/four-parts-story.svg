@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="520" viewBox="0 0 520 520" role="img" aria-label="The four parts of every device story: What it is, How it connects, What happens, Why it matters">
+  <style>
+  svg{width:100%;height:auto;font-family:"DM Sans",Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+  .ink{stroke:#1d1d1f;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .h1{font-size:21px;font-weight:700;fill:#1d1d1f;letter-spacing:-.3px}
+  .label{font-size:15px;font-weight:700;fill:#1d1d1f}
+  .desc{font-size:13px;fill:#5a5753;text-anchor:end}
+  .n{font-size:13px;font-weight:700;fill:#1d1d1f;text-anchor:middle;dominant-baseline:central}
+
+  /* intro plays once; only the yellow fill keeps cycling through parts 1→4 (1s each) */
+  .in{animation:in .5s ease-out both}
+  @keyframes in{from{opacity:0;transform:translateY(6px)}}
+
+  .row{animation:row .6s cubic-bezier(.2,.7,.3,1) both}
+  @keyframes row{from{opacity:0;transform:translateY(10px)}}
+
+  .pill{animation:pf 4s ease-in-out infinite}
+  @keyframes pf{0%{fill:#fff}5%,22%{fill:#fde49b}27%,100%{fill:#fff}}
+
+  @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+  <defs>
+    <!-- hand-drawn wobble over the whole canvas; seed swaps make the lines "boil" -->
+    <filter id="wobble" filterUnits="userSpaceOnUse" x="0" y="0" width="520" height="520">
+      <feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="1">
+        <animate attributeName="seed" values="1;4;7" dur=".45s" calcMode="discrete" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap in="SourceGraphic" scale="3"/>
+    </filter>
+    <path id="pill" d="M62 2C180-1 340 1 458 0C472 1 477 10 477 22V52C477 66 470 74 456 74C340 76 180 74 62 75C50 74 43 66 44 52C43 40 44 30 44 22C44 10 50 3 62 2Z"/>
+    <path id="b1" d="M-12-3C-11-11-2-14 6-12C13-10 15-2 13 5C11 12 3 14-4 13C-11 11-13 4-12-3Z"/>
+    <path id="b2" d="M-13 1C-13-8-5-13 3-13C11-12 14-5 13 2C12 10 5 13-2 13C-9 13-13 8-13 1Z"/>
+  </defs>
+
+  <!-- card: ink outline + hard offset shadow -->
+  <g class="in" filter="url(#wobble)">
+    <path d="M28 30C150 26 350 29 500 27C503 160 501 370 504 502C350 505 150 503 26 505C28 370 25 160 28 30Z" fill="#1d1d1f"/>
+    <path class="ink" d="M24 24C146 20 346 23 496 21C499 154 497 364 500 496C346 499 146 497 22 499C24 364 21 154 24 24Z" fill="#fffdf9"/>
+    <path class="ink" fill="none" d="M44 94C160 91 330 96 476 92" stroke-width="2"/>
+  </g>
+  <g class="in"><text class="h1" x="46" y="70">The four parts of every device story</text></g>
+
+  <!-- 4 parts; blob colour per part -->
+  <g class="row" style="animation-delay:0.2s">
+    <g filter="url(#wobble)"><use href="#pill" y="116" class="ink pill" fill="#fff" style="animation-delay:1s"/><use href="#b1" x="74" y="153" class="ink" fill="#fccc2b"/></g>
+    <text class="n" x="74" y="153">1</text><text class="label" x="98" y="159">What it is</text><text class="desc" x="456" y="158">The device and its components</text>
+  </g>
+  <g class="row" style="animation-delay:0.3s">
+    <g filter="url(#wobble)"><use href="#pill" y="208" class="ink pill" fill="#fff" style="animation-delay:2s"/><use href="#b2" x="74" y="245" class="ink" fill="#f7923a"/></g>
+    <text class="n" x="74" y="245">2</text><text class="label" x="98" y="251">How it connects</text><text class="desc" x="456" y="250">The parts, people and connections</text>
+  </g>
+  <g class="row" style="animation-delay:0.4s">
+    <g filter="url(#wobble)"><use href="#pill" y="300" class="ink pill" fill="#fff" style="animation-delay:3s"/><use href="#b1" x="74" y="337" class="ink" fill="#fffdf9"/></g>
+    <text class="n" x="74" y="337">3</text><text class="label" x="98" y="343">What happens</text><text class="desc" x="456" y="342">The steps, in order</text>
+  </g>
+  <g class="row" style="animation-delay:0.5s">
+    <g filter="url(#wobble)"><use href="#pill" y="392" class="ink pill" fill="#fff" style="animation-delay:4s"/><use href="#b2" x="74" y="429" class="ink" fill="#fccc2b"/></g>
+    <text class="n" x="74" y="429">4</text><text class="label" x="98" y="435">Why it matters</text><text class="desc" x="456" y="434">How it is used in real life</text>
+  </g>
+
+</svg>
