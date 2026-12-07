@@ -19,10 +19,16 @@ export function decorateMap(map) {
 export function buildReport(answers, map, extraction, plan) {
   const copy=clientCopy(map.client);
   const client=map.clientCase||catalog.cases[map.client]||(copy?{...copy,approved:true,source:'Medical Device Map.html'}:null);
-  const outline=(map.narrative?.outline||storyboard(answers,map,extraction,plan)).map(s=>({...s,layer:LAYER[s.part]}));
+  const outline=(map.narrative?.outline||storyboard(answers,map,extraction,plan)).map(s=>{
+    const scene={...s,layer:LAYER[s.part]};
+    if(map.summary?.version!==2||s.text.startsWith('[')||s.title==='What happens')return scene;
+    const title=s.number===1&&map.training?'The real setting':s.title;
+    const card=map.summary.story.find(c=>c.title===title&&!c.missing);
+    return card?{...scene,text:card.text,direction:card.proposal||scene.direction,confirmation:card.confirmation||scene.confirmation,question:card.question||scene.question,locked:true}:scene;
+  });
   const materialGaps=map.materialGaps ?? decide(answers,extraction).materialGaps;
   const questions=clinicalQuestions(answers,map,outline);
-  const details=gapQuestions(outline,[...questions,...(map.summary?.story||[]).filter(s=>s.confirmation&&s.question).map(s=>s.question)]);
+  const details=gapQuestions(outline,[...questions,...(map.summary?.questions||[]),...(map.summary?.story||[]).filter(s=>s.confirmation&&s.question).map(s=>s.question)]);
   const context = {
     'Sales meetings and reps': `Imagine ${map.audience.toLowerCase()} following a sales pitch, then being asked to explain the device to a colleague. Which parts could they explain back?`,
     'Training people to use it': `Imagine ${map.audience.toLowerCase()} using the device without a trainer nearby. Which actions and decisions need to be clear in that setting?`,

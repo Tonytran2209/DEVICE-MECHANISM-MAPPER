@@ -12,7 +12,7 @@ export function startWorker(store,ai,env=process.env,integrations={sendReport,sy
    if(job.kind==='report'){
     let plan;const controller=new AbortController();let timer;
     try{
-     plan=row.result.narrative?{scenes:[]}:Date.now()-new Date(row.created_at).getTime()>45000?evidencePlan(row.extraction):await Promise.race([ai.outline(row.answers,row.result,row.extraction,controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Planner deadline'));},45000);})]);
+     plan=row.result.narrative?{scenes:[]}:row.result.summary?.plan?row.result.summary.plan:Date.now()-new Date(row.created_at).getTime()>45000?evidencePlan(row.extraction):await Promise.race([ai.outline(row.answers,row.result,row.extraction,controller.signal),new Promise((_,reject)=>{timer=setTimeout(()=>{controller.abort();reject(Error('Planner deadline'));},45000);})]);
     }catch(error){
      plan=evidencePlan(row.extraction);
      console.warn(JSON.stringify({event:'outline_evidence_fallback',reportId:row.id,code:error.code||'PLANNER_DEADLINE_OR_UNAVAILABLE'}));

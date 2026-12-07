@@ -48,11 +48,16 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
       await store.rate(`map-ip:${hash(ip)}`,8,600);await store.rate('map-global',100,3600);
       const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();});
       const aiStarted=Date.now();console.log(JSON.stringify({event:'map_ai_started',requestId}));
-      const extraction=await ai.extract(answers,controller.signal);
-      let result=decorateMap(decide(answers,extraction));
-      if(ai.summary){
-        try{result=await ai.summary(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(25000)]));}
-        catch(error){console.warn(JSON.stringify({event:'summary_editorial_fallback',requestId,code:error.code||'SUMMARY_UNAVAILABLE'}));}
+      let extraction,result;
+      if(ai.analyze){
+        ({extraction,result}=await ai.analyze(answers,AbortSignal.any([controller.signal,AbortSignal.timeout(45000)])));
+      }else{
+        extraction=await ai.extract(answers,controller.signal);
+        result=decorateMap(decide(answers,extraction));
+        if(ai.summary){
+          try{result=await ai.summary(answers,result,extraction,AbortSignal.any([controller.signal,AbortSignal.timeout(25000)]));}
+          catch(error){console.warn(JSON.stringify({event:'summary_editorial_fallback',requestId,code:error.code||'SUMMARY_UNAVAILABLE'}));}
+        }
       }
       console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-aiStarted}));
       const row=await store.saveMap(body.requestKey,access,answers,extraction,result);

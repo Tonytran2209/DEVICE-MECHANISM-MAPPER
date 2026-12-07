@@ -28,7 +28,7 @@ test('editor refuses prose when the independent evidence reviewer rejects it',as
  const output=calls%2===1?draft(r):{approved:false,reason:'Unsupported device behavior'};
  return {ok:true,json:async()=>({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify(output)}]}]})};
  });
- await assert.rejects(()=>ai.edit(r,patch.extraction));assert.equal(calls,4);
+ await assert.rejects(()=>ai.edit(r,patch.extraction));assert.equal(calls,2);
 });
 test('editor applies approved prose without replacing recommendations or evidence metadata',async()=>{
  const r=report();let calls=0;const d=draft(r);d.scenes[3].direction='Use a 14-day timeline to show the recording period.';
