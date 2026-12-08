@@ -61,17 +61,17 @@
   </g>
 
   <!-- highlighter -->
-  <g class="hl"><path d="M80 156C130 153 190 157 226 154L228 176C190 178 130 175 78 178Z" fill="#fccc2b" opacity=".45" filter="url(#wobble)"/></g>
+  <g class="hl"><path d="M80 156C104 153 130 157 150 154L152 176C130 178 104 175 78 178Z" fill="#fccc2b" opacity=".45" filter="url(#wobble)"/></g>
 
   <!-- rows in two columns; blob colour = group (why / what / how / what happens ×3 / remember ×2) -->
-  <g class="row" style="animation-delay:0s"><use href="#b1" x="60" y="166" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="60" y="166">1</text><text class="label" x="84" y="171">Why it matters</text></g>
-  <g class="row" style="animation-delay:.05s"><use href="#b2" x="60" y="214" fill="#fccc2b" filter="url(#wobble)"/><text class="n" x="60" y="214">2</text><text class="label" x="84" y="219">What it is</text></g>
-  <g class="row" style="animation-delay:.10s"><use href="#b1" x="60" y="262" fill="#fccc2b" filter="url(#wobble)"/><text class="n" x="60" y="262">3</text><text class="label" x="84" y="267">How it connects</text></g>
-  <g class="row" style="animation-delay:.15s"><use href="#b2" x="60" y="310" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="60" y="310">4</text><text class="label" x="84" y="315">What happens</text></g>
-  <g class="row" style="animation-delay:.20s"><use href="#b1" x="270" y="166" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="270" y="166">5</text><text class="label" x="294" y="171">What happens</text></g>
-  <g class="row" style="animation-delay:.25s"><use href="#b2" x="270" y="214" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="270" y="214">6</text><text class="label" x="294" y="219">What happens</text></g>
-  <g class="row" style="animation-delay:.30s"><use href="#b1" x="270" y="262" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="270" y="262">7</text><text class="label" x="294" y="267">What to remember</text></g>
-  <g class="row" style="animation-delay:.35s"><use href="#b2" x="270" y="310" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="270" y="310">8</text><text class="label" x="294" y="315">What to remember</text></g>
+  <g class="row" style="animation-delay:0s"><use href="#b1" x="60" y="166" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="60" y="166">1</text><text class="label" x="84" y="171">Scene 1</text></g>
+  <g class="row" style="animation-delay:.05s"><use href="#b2" x="60" y="214" fill="#fccc2b" filter="url(#wobble)"/><text class="n" x="60" y="214">2</text><text class="label" x="84" y="219">Scene 2</text></g>
+  <g class="row" style="animation-delay:.10s"><use href="#b1" x="60" y="262" fill="#fccc2b" filter="url(#wobble)"/><text class="n" x="60" y="262">3</text><text class="label" x="84" y="267">Scene 3</text></g>
+  <g class="row" style="animation-delay:.15s"><use href="#b2" x="60" y="310" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="60" y="310">4</text><text class="label" x="84" y="315">Scene 4</text></g>
+  <g class="row" style="animation-delay:.20s"><use href="#b1" x="270" y="166" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="270" y="166">5</text><text class="label" x="294" y="171">Scene 5</text></g>
+  <g class="row" style="animation-delay:.25s"><use href="#b2" x="270" y="214" class="ink" fill="#fffdf9" filter="url(#wobble)"/><text class="n" x="270" y="214">6</text><text class="label" x="294" y="219">Scene 6</text></g>
+  <g class="row" style="animation-delay:.30s"><use href="#b1" x="270" y="262" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="270" y="262">7</text><text class="label" x="294" y="267">Scene 7</text></g>
+  <g class="row" style="animation-delay:.35s"><use href="#b2" x="270" y="310" fill="#f7923a" filter="url(#wobble)"/><text class="n" x="270" y="310">8</text><text class="label" x="294" y="315">Scene 8</text></g>
 
   <!-- questions -->
   <g class="in"><text class="h2" x="44" y="404">Questions for your clinical team</text></g>
