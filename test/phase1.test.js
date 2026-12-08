@@ -8,7 +8,7 @@ import {evidencePlan} from '../src/report-plan.js';
 import {gapQuestions} from '../src/narrative.js';
 import {patch,pen,patchPlan} from './fixtures.js';
 
-for(const mode of ['accepted','number','unknown'])test('summary keeps only fields that pass local checks, with one model call: '+mode,async()=>{
+for(const mode of ['accepted','number','unknown','layer'])test('summary keeps only fields that pass local checks, with one model call: '+mode,async()=>{
  const ai=new OpenAI();const names=[];
  ai.structured=async(name,schema,instructions,input)=>{
   names.push(name);
@@ -16,6 +16,7 @@ for(const mode of ['accepted','number','unknown'])test('summary keeps only field
   if(mode==='accepted')out.story[2].text='A diagram links the data to the cardiologist.';
   if(mode==='number')out.story[2].text='Data arrives after 30 days.';
   if(mode==='unknown')out.layers[3].text='A doctor diagnoses a patient.';
+  if(mode==='layer'){out.layers[0].text='[Not described yet]';out.story[1].text='The patch, the heart rhythm and the cardiologist shown as one system.';}
   return out;
  };
  const map=await ai.summary(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction);
@@ -24,6 +25,8 @@ for(const mode of ['accepted','number','unknown'])test('summary keeps only field
  if(mode==='accepted'){
   assert.equal(map.sceneData[2].text,'A diagram links the data to the cardiologist.');
   assert.equal(map.summary.quality.status,'reviewed');
+ }else if(mode==='layer'){
+  assert.equal(map.summary.layers[0].text,'The patch, the heart rhythm and the cardiologist shown as one system.','a rejected layer borrows the accepted card line');
  }else{
   assert.equal(map.summary.quality.status,'partial');
   assert.equal(map.sceneData[2].text,'sends the data to the cardiologist');

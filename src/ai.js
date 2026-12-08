@@ -182,12 +182,19 @@ export class OpenAI {
       const bracketed=t=>t.startsWith('[')&&t.endsWith(']');
       // An unknown stays unknown, and a described part is never blanked out.
       const valid=checkedLine(value.text,45,numbers)&&bracketed(original?.text||'')===bracketed(value.text);
-      if(!valid){base.quality.status='partial';base.quality.rejected.push({id,reason:'Output failed evidence or placeholder validation.'});}
+      if(!valid){base.quality.status='partial';base.quality.rejected.push({id,reason:'Output failed evidence or placeholder validation.'});console.warn(JSON.stringify({event:'summary_field_rejected',id,reason:checkedLine(value.text,45,numbers)?'placeholder':'check'}));}
       return valid;
     };
     if(draft.works&&checkedLine(draft.works,70,numbers))base.works=draft.works;
-    base.layers=base.layers.map((layer,i)=>safe('layer-'+i,draft.layers[i],layer)?{...layer,text:draft.layers[i].text}:layer);
-    base.story=base.story.map((scene,i)=>safe('story-'+i,draft.story[i],scene)?{
+    const layerOk=base.layers.map((layer,i)=>safe('layer-'+i,draft.layers[i],layer));
+    const storyOk=base.story.map((scene,i)=>safe('story-'+i,draft.story[i],scene));
+    // A rejected layer borrows its part's accepted card line before falling back to the joined quotes.
+    base.layers=base.layers.map((layer,i)=>{
+      if(layerOk[i])return {...layer,text:draft.layers[i].text};
+      const j=base.story.findIndex((scene,k)=>storyOk[k]&&!scene.missing&&scene.part===layer.part);
+      return j>=0?{...layer,text:draft.story[j].text}:layer;
+    });
+    base.story=base.story.map((scene,i)=>storyOk[i]?{
       ...scene,text:scene.missing?scene.text:draft.story[i].text
     }:{...scene,text:!scene.missing&&scene.part?(base.layers.find(l=>l.part===scene.part)?.text||scene.text):scene.text});
     return applySummary(map,base);
