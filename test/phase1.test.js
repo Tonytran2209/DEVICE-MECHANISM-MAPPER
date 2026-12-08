@@ -8,7 +8,7 @@ import {evidencePlan} from '../src/report-plan.js';
 import {gapQuestions} from '../src/narrative.js';
 import {patch,pen,patchPlan} from './fixtures.js';
 
-for(const mode of ['accepted','number','unknown','layer'])test('summary keeps only fields that pass local checks, with one model call: '+mode,async()=>{
+for(const mode of ['accepted','number','unknown','layer','shifted'])test('summary keeps only fields that pass local checks, with one model call: '+mode,async()=>{
  const ai=new OpenAI();const names=[];
  ai.structured=async(name,schema,instructions,input)=>{
   names.push(name);
@@ -16,6 +16,7 @@ for(const mode of ['accepted','number','unknown','layer'])test('summary keeps on
   if(mode==='accepted')out.story[2].text='A diagram links the data to the cardiologist.';
   if(mode==='number')out.story[2].text='Data arrives after 30 days.';
   if(mode==='unknown')out.layers[3].text='A doctor diagnoses a patient.';
+  if(mode==='shifted'){out.layers[0].text='[Not described yet]';out.story[1].text='Why it matters: [Not described yet]';}
   if(mode==='layer'){out.layers[0].text='[Not described yet]';out.story[1].text='The patch, the heart rhythm and the cardiologist shown as one system.';}
   return out;
  };
@@ -25,6 +26,9 @@ for(const mode of ['accepted','number','unknown','layer'])test('summary keeps on
  if(mode==='accepted'){
   assert.equal(map.sceneData[2].text,'A diagram links the data to the cardiologist.');
   assert.equal(map.summary.quality.status,'reviewed');
+ }else if(mode==='shifted'){
+  assert.equal(map.summary.layers[0].text,map.described['What it is'],'a labelled or mixed line is never borrowed');
+  assert.ok(!map.sceneData[1].text.includes('Why it matters:'));
  }else if(mode==='layer'){
   assert.equal(map.summary.layers[0].text,'The patch, the heart rhythm and the cardiologist shown as one system.','a rejected layer borrows the accepted card line');
  }else{
