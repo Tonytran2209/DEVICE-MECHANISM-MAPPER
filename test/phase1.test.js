@@ -50,7 +50,7 @@ test('unknown scenes retain linked questions even when generated confirmation fi
 });
 
 test('prototype cases reach the map, report, email and TXT without private library content',()=>{
- for(const [audience,name] of [['Doctors or surgeons','UV Smart'],['Patients','UV Smart'],['Investors','Vocareum'],['Procurement or hospital management','Vocareum']]){
+ for(const [audience,name] of [['Doctors or surgeons','UV Smart'],['Patients',"ExEm Women's Health"],['Investors','Cargoful'],['Procurement or hospital management','Cargoful']]){
   const answers={...patch.answers,q2:audience};
   const map=decorateMap(decide(answers,patch.extraction));
   const report=buildReport(answers,map,patch.extraction,evidencePlan(patch.extraction));
@@ -59,7 +59,7 @@ test('prototype cases reach the map, report, email and TXT without private libra
   assert.equal(publicMap(map).caseSummary.name,name);
   assert.equal(safe.sections.client.name,name);
   assert.ok(safe.sections.client.summary.startsWith(name));
-  if(name==='UV Smart')assert.ok(safe.sections.client.url);
+  assert.match(safe.sections.client.url,/^https:\/\/flearningstudio\.com\/case-study\/.+/);
   assert.ok(reportText(report).includes(name));
   assert.ok(reportHtml(report).includes(escapeHtml(name)));
   assert.deepEqual(customerReport(safe),safe);

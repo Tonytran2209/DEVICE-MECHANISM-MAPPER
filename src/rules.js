@@ -1,7 +1,7 @@
 import {evidenceText} from './evidence.js';
 import { PARTS, QUESTIONS, validAnswers } from '../public/mapper.js';
 import { AppError } from './errors.js';
-export const RULE_VERSION = 'brief-2026-12-04.4';
+export const RULE_VERSION = 'brief-2026-12-08.1';
 export const LAYER = { 'What it is': 'System', 'How it connects': 'Structure', 'What happens': 'Process', 'Why it matters': 'Application' };
 const [DEV, BODY, FLOW] = QUESTIONS[3].options;
 const OPERATORS = QUESTIONS[1].options[1];
@@ -72,5 +72,5 @@ export function decide(a, extraction) {
   });
   const secondary = a.q2 === OPERATORS && !training ? 'Transfer Failure' : a.q4.includes(FLOW) ? 'Concept Fragmentation' : a.q4.length >= 3 ? 'Cognitive Overload' : null;
   const requirements = training ? ['Show the device in use, in the real setting, by people like the viewer.', 'Slow down at the steps where users most often go wrong.', "Show what to do when something doesn't go as expected."] : [`Show ${inside ? `what happens inside the ${where}` : a.q4.includes(FLOW)||a.q4.includes(QUESTIONS[3].options[3]) ? 'how it fits the workflow and what the data means' : 'how the device works'}, step by step.`, 'Show the one difference from the alternatives at the moment it matters.', `End on the one sentence ${a.q2==='Doctors or surgeons'?'a doctor':a.q2==='Patients'?'a patient':a.q2==='Investors'?'an investor':a.q2==='Procurement or hospital management'?'a buyer':'a user'} should be able to repeat.`];
-  return { ruleVersion: RULE_VERSION, audience, training, main, verdict, sub, described, missing, materialGaps: [...leaves], needed: need, sceneData, scenes: sceneData.map(s => [s.title, s.text, s.part]), style, reason, detail: ['A launch or trade show', 'Fundraising'].includes(a.q3) ? 'Premium' : 'Standard', minutes: a.q3 === 'A launch or trade show' ? 1 : training ? 3 : 2, addons: ['Scriptwriting', 'Human voice-over'], secondary, requirements, client: ['Procurement or hospital management', 'Investors'].includes(a.q2) ? 'Vocareum' : 'UV Smart' };
+  return { ruleVersion: RULE_VERSION, audience, training, main, verdict, sub, described, missing, materialGaps: [...leaves], needed: need, sceneData, scenes: sceneData.map(s => [s.title, s.text, s.part]), style, reason, detail: ['A launch or trade show', 'Fundraising'].includes(a.q3) ? 'Premium' : 'Standard', minutes: a.q3 === 'A launch or trade show' ? 1 : training ? 3 : 2, addons: ['Scriptwriting', 'Human voice-over'], secondary, requirements, client: ['Procurement or hospital management', 'Investors'].includes(a.q2) ? 'Cargoful' : a.q2 === 'Patients' ? "ExEm Women's Health" : 'UV Smart' };
 }

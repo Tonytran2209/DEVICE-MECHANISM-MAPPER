@@ -3,6 +3,7 @@ import pg from 'pg';
 import { readFile } from 'node:fs/promises';
 import { createHash,randomUUID } from 'node:crypto';
 import { AppError } from './errors.js';
+import { RULE_VERSION } from './rules.js';
 export const hash = text => createHash('sha256').update(text).digest('hex');
 export class Store {
   constructor(url) { this.pool = new pg.Pool({connectionString:url,max:10,connectionTimeoutMillis:10000}); }
@@ -19,7 +20,7 @@ export class Store {
   }
   async pruneLimits(){await this.pool.query('DELETE FROM mapper_limits WHERE expires_at<now()');}
   // Same answers give the same analysis, so a model result is reused instead of paid for again. Rule-only fallbacks are not reused.
-  async mapByAnswers(answers){const {rows}=await this.pool.query("SELECT extraction,result FROM mapper_maps WHERE answers=$1::jsonb AND result->>'fallback' IS NULL ORDER BY created_at DESC LIMIT 1",[JSON.stringify(answers)]);return rows[0];}
+  async mapByAnswers(answers){const {rows}=await this.pool.query("SELECT extraction,result FROM mapper_maps WHERE answers=$1::jsonb AND result->>'fallback' IS NULL AND result->>'ruleVersion'=$2 ORDER BY created_at DESC LIMIT 1",[JSON.stringify(answers),RULE_VERSION]);return rows[0];}
   async mapByRequest(key,token){const {rows}=await this.pool.query('SELECT * FROM mapper_maps WHERE request_key=$1 AND token_hash=$2',[key,hash(token)]);return rows[0];}
   async saveMap(key,token,answers,extraction,result){
     const {rows}=await this.pool.query('INSERT INTO mapper_maps(id,request_key,token_hash,answers,extraction,result) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT(request_key) DO NOTHING RETURNING *',[randomUUID(),key,hash(token),answers,extraction,result]);
