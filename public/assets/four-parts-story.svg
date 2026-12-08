@@ -51,7 +51,7 @@
   </g>
   <g class="row" style="animation-delay:0.4s">
     <g filter="url(#wobble)"><use href="#pill" y="300" class="ink pill" fill="#fff" style="animation-delay:3s"/><use href="#b1" x="74" y="337" class="ink" fill="#fffdf9"/></g>
-    <text class="n" x="74" y="337">3</text><text class="label" x="98" y="343">What happens</text><text class="desc" x="456" y="342">The steps, in order</text>
+    <text class="n" x="74" y="337">3</text><text class="label" x="98" y="343">What happens</text><text class="desc" x="456" y="342">The steps, in order, cause and effect</text>
   </g>
   <g class="row" style="animation-delay:0.5s">
     <g filter="url(#wobble)"><use href="#pill" y="392" class="ink pill" fill="#fff" style="animation-delay:4s"/><use href="#b2" x="74" y="429" class="ink" fill="#fccc2b"/></g>
