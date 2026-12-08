@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import {OpenAI} from '../src/ai.js';
+import {OpenAI,applyReportDraft} from '../src/ai.js';
 import {decide} from '../src/rules.js';
 import {buildReport,decorateMap,reportText} from '../src/reports.js';
 import {isEditorialProse} from '../src/editorial.js';
@@ -136,4 +136,12 @@ test('a failed background report pass still sends the rule-based report',async()
  const row=store.reports.get(request.id);
  assert.equal(row.state,'generated');assert.match(row.report.sections.problem.scenario,/^Think of the last time a doctor/);
  assert.ok(store.jobs.some(j=>j.kind==='email'));
+});
+
+test('merged model questions replace a longer rule list once there are five',()=>{
+ const rule=Array.from({length:8},(_,i)=>`Rule question number ${i}?`);
+ const report={answers:{q1:'A patch'},sections:{outline:[],problem:{scenario:'Rule scenario.'},questions:rule}};
+ const merged=['Which clinician decides a patient needs the patch?','How does the patch record heart rhythm?','How does the data reach the cardiologist?','What makes the patch different from the alternatives?','Which claims are approved for use in the video?'];
+ assert.deepEqual(applyReportDraft(report,{scenario:'',scenes:[],questions:merged}).sections.questions,merged);
+ assert.deepEqual(applyReportDraft(report,{scenario:'',scenes:[],questions:merged.slice(0,4)}).sections.questions,rule,'too few questions keep the rule list');
 });
