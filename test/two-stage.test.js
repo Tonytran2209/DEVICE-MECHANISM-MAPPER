@@ -145,3 +145,11 @@ test('merged model questions replace a longer rule list once there are five',()=
  assert.deepEqual(applyReportDraft(report,{scenario:'',scenes:[],questions:merged}).sections.questions,merged);
  assert.deepEqual(applyReportDraft(report,{scenario:'',scenes:[],questions:merged.slice(0,4)}).sections.questions,rule,'too few questions keep the rule list');
 });
+
+test('OPENAI_MAP_MODEL is used for the quiz map only; the report keeps OPENAI_MODEL',async()=>{
+ const sent=[];
+ const fetcher=async(url,opts)=>{sent.push(JSON.parse(opts.body).model);return {ok:true,status:200,json:async()=>({status:'completed',output:[{type:'message',content:[{type:'output_text',text:'{}'}]}]})};};
+ const ai=new OpenAI({OPENAI_API_KEY:'k',OPENAI_MODEL:'report-model',OPENAI_MAP_MODEL:'map-model'},fetcher);
+ for(const name of ['device_map','device_report'])await ai.structured(name,{type:'object'},'i',{}).catch(()=>{});
+ assert.deepEqual(sent,['map-model','report-model']);
+});

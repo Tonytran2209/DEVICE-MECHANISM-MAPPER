@@ -121,7 +121,9 @@ export class OpenAI {
   async structured(name, schema, instructions, input, signal) {
     if (!this.ready()) throw new AppError('AI_NOT_CONFIGURED', 'Analysis is being configured. Please try again later.', 503);
     const requestSignal = AbortSignal.any([AbortSignal.timeout(60000), ...(signal ? [signal] : [])]);
-    const body = JSON.stringify({ model: this.env.OPENAI_MODEL, store: false, reasoning: { effort: 'low' }, instructions, input: [{ role: 'user', content: JSON.stringify(input) }], max_output_tokens: MAX_OUTPUT[name] || 4000, text: { format: { type: 'json_schema', name, strict: true, schema } } });
+    // The quiz-time map may run on a cheaper model; the background report keeps OPENAI_MODEL.
+    const model = (name !== 'device_report' && this.env.OPENAI_MAP_MODEL) || this.env.OPENAI_MODEL;
+    const body = JSON.stringify({ model, store: false, reasoning: { effort: 'low' }, instructions, input: [{ role: 'user', content: JSON.stringify(input) }], max_output_tokens: MAX_OUTPUT[name] || 4000, text: { format: { type: 'json_schema', name, strict: true, schema } } });
     await takeSlot(requestSignal);
     let response;
     try {

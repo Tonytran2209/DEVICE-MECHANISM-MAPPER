@@ -37,6 +37,7 @@ Select `DEVICE-MECHANISM-MAPPER` → **Variables** → **New Variable** (or Raw 
 | `TRUST_PROXY` | `1` on Railway; `0` for direct local access |
 | `OPENAI_API_KEY` | Project API key created at https://platform.openai.com/api-keys; API billing must be funded |
 | `OPENAI_MODEL` | Exact model ID available to the account with Responses + Structured Outputs; verify in OpenAI model docs/account. No baked-in model name. |
+| `OPENAI_MAP_MODEL` | Optional. Model for the quiz-time map call only; the background full report always uses `OPENAI_MODEL`. Empty means `OPENAI_MODEL` for both. |
 | `RESEND_API_KEY` | API key created at https://resend.com/api-keys, authorized to send from your verified domain |
 | `EMAIL_FROM` | `F.Learning <reports@YOUR-VERIFIED-DOMAIN>` — replace with an actual verified sender |
 | `EMAIL_REPLY_TO` | The real Marketing inbox that should receive replies |

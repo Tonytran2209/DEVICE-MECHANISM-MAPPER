@@ -32,7 +32,7 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
   if(useAi)try{await store.rate('map-global',100,3600);}catch(error){if(error.code!=='RATE_LIMITED')throw error;useAi=false;}
   if(useAi){
    const started=Date.now();
-   try{const out=await ai.analyze(answers,AbortSignal.timeout(45000));console.log(JSON.stringify({event:'map_ai_completed',requestId,durationMs:Date.now()-started}));return out;}
+   try{const out=await ai.analyze(answers,AbortSignal.timeout(45000));console.log(JSON.stringify({event:'map_ai_completed',requestId,model:env.OPENAI_MAP_MODEL||env.OPENAI_MODEL,durationMs:Date.now()-started}));return out;}
    catch(error){if(error.code==='AI_REFUSAL')throw error;console.warn(JSON.stringify({event:'map_rule_fallback',requestId,code:error.code||error.name,durationMs:Date.now()-started}));}
   }else console.warn(JSON.stringify({event:'map_rule_fallback',requestId,code:ai.ready()?'AI_BUDGET':'AI_NOT_CONFIGURED'}));
   return ruleMap(answers);
