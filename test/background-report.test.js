@@ -9,10 +9,9 @@ function reportDialog(api){
  const elements=new Map(),calls=[],timers=[],rendered=[];
  const element=()=>({innerHTML:'',hidden:false,open:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},replaceChildren(){this.innerHTML='';},focus(){},scrollIntoView(){},classList:{toggle(){}}});
  const nested=['report-done','report-live','open-report'];
- for(const id of ['report-content','email-report-form','report-status','report-error','report-dialog','report-consent',...nested])elements.set('#'+id,element());
+ for(const id of ['report-content','email-report-form','report-status','report-error','report-dialog','report-intro',...nested])elements.set('#'+id,element());
  const form=elements.get('#email-report-form'),button={disabled:false,textContent:'Send my full report'};
  Object.assign(form,{firstName:{value:'Test'},email:{value:'lead@example.com',focus(){}},querySelector:()=>button});
- elements.get('#report-consent').checked=true;
  // A nested element exists only once its parent markup has rendered it.
  const present=id=>[...elements.values()].some(el=>el.innerHTML.includes(`id="${id}"`));
  const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
