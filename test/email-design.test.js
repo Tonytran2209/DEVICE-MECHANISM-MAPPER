@@ -42,12 +42,12 @@ test('maps saved with the old relative calculator link open the public calculato
  const {publicMap}=await import('../src/customer-report.js');
  assert.equal(publicMap({style:'Motion graphics',detail:'Premium',minutes:3,calculatorUrl:'/calculator?style=Motion+graphics'}).calculatorUrl,'https://flearningstudio.com/animation-cost-calculator/?style=motion_graphic&detail=premium&minutes=3&script=1&voice=1');
 });
-test('report story parts and outline follow the tool cards: red, missing and filled match',()=>{
+test('report story parts follow the prototype: highlighted when missing, described when the tool card has a line',()=>{
  for(const answers of [patch.answers,{...patch.answers,q5:['Animation']},{...pen.answers}]){
   const map=decorateMap(decide(answers,patch.extraction)),report=buildReport(answers,map,patch.extraction,evidencePlan(patch.extraction));
   for(const layer of report.sections.layers){
    const card=map.sceneData.find(c=>c.part===layer.part);if(!card)continue;
-   assert.equal(layer.priority,Boolean(card.tag),`${layer.part}: red on the tool and in the report`);
+   assert.equal(layer.priority,map.missing.includes(layer.part),`${layer.part}: highlighted when in map.missing`);
    assert.equal(layer.descriptionStatus==='Tell us more',card.missing,`${layer.part}: missing on the tool and in the report`);
   }
  }

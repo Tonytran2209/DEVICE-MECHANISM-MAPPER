@@ -26,18 +26,33 @@ export function reportRows(report,sections,base=''){
  const partCard=(layer,i)=>{
   const missing=layer.descriptionStatus==='Tell us more',flag=layer.priority;
   const head=table(`<tr><td width="34" valign="top">${dot(flag?C.alert:missing?'#9AA0A8':C.green)}${i+1}</span></td><td valign="top"><p style="margin:0;font-size:15px;line-height:1.35;font-weight:bold;color:${C.ink}">${e(layer.part)}</p>${small(e(PART_FOCUS[layer.part]||layer.layer),'margin-top:2px')}</td></tr>`);
-  const body=missing
-   ?`<p style="margin:0;font-size:14px;line-height:1.55;color:#5F6672"><span style="display:inline-block;background:#E2E5E9;color:#4B5260;border-radius:6px;padding:2px 8px;font-size:12px;margin-bottom:6px">Missing</span><br>Not described yet. <a href="https://flearningstudio.com/contact/" style="color:#8A3D00;text-decoration:underline">Tell us more</a></p>`
-   :box(`<p style="margin:0;font-size:14px;line-height:1.55;color:${C.ink}">${text(layer.text)}</p>`,`padding:10px 12px;background:${flag?C.alertBg:C.greenBg};border-radius:8px`)
-    +(flag?gap(8)+box(`<p style="margin:0;font-size:13px;line-height:1.5;color:#FFFFFF;font-weight:bold">&#9888;&nbsp; ${e(layer.materialStatus)}</p>`,`padding:10px 12px;background:${C.alert};border-radius:8px`):'');
+  // Prototype: a part can be both highlighted (show it first) and not described yet.
+  const why=layer.materialStatus.startsWith('Likely')?layer.materialStatus:'Show this part first.';
+  const body=(missing
+   ?`<p style="margin:0;font-size:14px;line-height:1.55;color:#5F6672"><span style="display:inline-block;background:#E2E5E9;color:#4B5260;border-radius:6px;padding:2px 8px;font-size:12px;margin-bottom:6px">Not described yet</span><br>Add it to your map. <a href="https://flearningstudio.com/contact/" style="color:#8A3D00;text-decoration:underline">Tell us more</a></p>`
+   :box(`<p style="margin:0;font-size:14px;line-height:1.55;color:${C.ink}">${text(layer.text)}</p>`,`padding:10px 12px;background:${flag?C.alertBg:C.greenBg};border-radius:8px`))
+    +(flag?gap(8)+box(`<p style="margin:0;font-size:13px;line-height:1.5;color:#FFFFFF;font-weight:bold">&#9888;&nbsp; ${e(why)}</p>`,`padding:10px 12px;background:${C.alert};border-radius:8px`):'');
   // One row per part, as on the tool: title left, content right; .stack makes it one column on phones.
   return box(table(`<tr><td class="stack" width="210" valign="top" style="padding:0 14px 0 0">${head}</td><td class="stack" valign="top">${body}</td></tr>`),flag?`padding:14px;background:#FFFFFF;border:2px solid ${C.alert};border-radius:12px`:missing?`padding:14px;background:${C.grey};border:1px dashed ${C.greyLine};border-radius:12px`:`padding:14px;background:#FFFFFF;border:1px solid ${C.greenLine};border-radius:12px`);
+ };
+ // "Where the gap is" from the prototype: who needs each part, whether the material shows it, whether the description covers it.
+ const gapTable=()=>{
+  const th=l=>`<th align="center" style="padding:8px 4px;font-size:12px;line-height:1.3;border-bottom:1px solid ${C.line};${l.priority?`background:${C.alertBg};color:${C.alert};`:`color:${C.ink};`}">${e(l.part)}</th>`;
+  const td=(l,v)=>`<td align="center" style="padding:8px 4px;font-size:14px;border-bottom:1px solid ${C.line};${l.priority?`background:${C.alertBg};`:''}">${v}</td>`;
+  const row=(label,cell)=>`<tr><td style="padding:8px 8px 8px 0;font-size:13px;line-height:1.4;color:${C.ink};border-bottom:1px solid ${C.line}">${label}</td>${s.layers.map(l=>td(l,cell(l))).join('')}</tr>`;
+  const yes=`<span style="color:${C.green};font-weight:bold">&#10003;</span>`;
+  return gap(6)+p('Where the gap is','font-weight:bold;margin-bottom:6px;')+table(`<tr><th width="34%"></th>${s.layers.map(th).join('')}</tr>`
+   +row('Your audience needs to see it',l=>l.needed?`<span style="color:${C.ink}">&#9679;</span>`:`<span style="color:#9AA0A8">&middot;</span>`)
+   +row('Your material shows it',l=>l.materialStatus.startsWith('Likely')?`<span style="color:${C.alert};font-weight:bold">&#10005;</span>`:yes)
+   +row('Your description covers it',l=>l.descriptionStatus==='Tell us more'?`<span style="color:#8A9099;font-weight:bold">?</span>`:yes),'border-collapse:collapse')
+   +small(`${s.layers.some(l=>l.priority)?'The highlighted column is the part to show first.':'Nothing is missing.'} “?” means your description doesn’t cover that part yet. Material coverage is inferred from your selected formats; we have not reviewed the material itself.`,'margin-top:8px');
  };
  return sections.map(([title,lines],i)=>{
   let body=lines.map(line=>p(line)).join('');
   if(i===1)body=box(p(s.problem.verdict,'font-size:19px;font-weight:bold;line-height:1.35;margin-bottom:6px;')+p(s.problem.sub||s.problem.principle,'margin-bottom:0;'),`padding:18px 20px;background:#FFEADA;border:2px solid ${C.ink};border-radius:14px`)
-   +gap(16)+small(`<span style="color:${C.green}">&#9679;</span> From your description &nbsp;&nbsp; <span style="color:${C.alert}">&#9679;</span> Your material doesn’t show this &nbsp;&nbsp; <span style="color:#9AA0A8">&#9679;</span> Missing: add it`,'margin-bottom:10px')
-   +s.layers.map((layer,j)=>partCard(layer,j)+gap(10)).join('')+small('Material gaps are inferred from your selected formats. We have not reviewed the material itself.','margin-top:2px');
+   +gap(16)+p('Every device story needs these four parts, in this order. We drafted each one from your description; the five scenes on your device map are built from them.','margin-bottom:12px;')
+   +small(`<span style="color:${C.green}">&#9679;</span> From your description &nbsp;&nbsp; <span style="color:${C.alert}">&#9679;</span> Show this first &nbsp;&nbsp; <span style="color:#9AA0A8">&#9679;</span> Not described yet`,'margin-bottom:10px')
+   +s.layers.map((layer,j)=>partCard(layer,j)+gap(10)).join('')+gapTable();
   if(i===3)body=p(s.works.principle)+`<ul style="padding-left:22px;margin:4px 0 12px">${s.works.requirements.map(line=>`<li style="margin:6px 0;font-size:15px;line-height:1.6">${text(line)}</li>`).join('')}</ul>`+(s.works.secondary?box(p('Once that’s fixed, watch for '+s.works.secondary.name,'font-weight:bold;')+p(s.works.secondary.definition)+p(s.works.secondary.firstFix,'margin-bottom:0;'),'padding:16px 18px;background:#FFEADA;border-radius:10px'):'');
   if(i===4){
    const cell='padding:10px 8px;border-bottom:1px solid '+C.line+';font-size:14px;line-height:1.5;vertical-align:top';

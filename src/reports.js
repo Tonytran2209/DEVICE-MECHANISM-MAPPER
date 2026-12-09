@@ -43,12 +43,12 @@ export function buildReport(answers, map, extraction, plan) {
     sections:{
       device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5,summary:deviceSummary(answers)},
       layers:PARTS.map(part=>{
-        // The tool's story card for this part decides missing and red, so the report never disagrees with the web page.
+        // Prototype rule: a part is described when the tool's card for it has a line; it is highlighted when it is in map.missing.
         const card=map.sceneData?.find(c=>c.part===part);
         let text=(map.summary?.layers||map.narrative?.layers)?.find(l=>l.part===part)?.text||map.described[part]||'[Not described yet]';
         if(card?.missing)text='[Not described yet]';else if(card&&text.startsWith('['))text=card.text;
         const described=card?!card.missing:Boolean(map.described[part]);
-        return {part,layer:LAYER[part],text,needed:map.needed.includes(part),descriptionStatus:described?'From your description':'Tell us more',priority:card?Boolean(card.tag):map.missing.includes(part),materialStatus:materialGaps.includes(part)?'Likely missing from your material. '+gapReason(answers,part):'No gap inferred from format'};
+        return {part,layer:LAYER[part],text,needed:map.needed.includes(part),descriptionStatus:described?'From your description':'Tell us more',priority:map.missing.includes(part),materialStatus:materialGaps.includes(part)?'Likely missing from your material. '+gapReason(answers,part):'No gap inferred from format'};
       }),
       problem:{scenario:map.narrative?.scenario||scenario(answers,map.audience,noun),verdict:map.verdict,diagnosis:map.main,definition:concept.definition,research:concept.research,sourceId:concept.id,source:concept.source,sourceSection:concept.sourceSection},
       works:{principle:concept.solution,editorialAdvice:leadIn(map.narrative?.advice||map.summary?.works||worksAdvice(map,noun)),requirements:map.requirements,secondary:secondary?{name:secondary.name,definition:secondary.definition,firstFix:secondary.solution,sourceId:secondary.id}:null},
