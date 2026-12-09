@@ -16,5 +16,5 @@ export function reportContent(report){
   ];
 }
 export function formatReportText(report,name=''){
- return `${name?'Hi '+name+',\n\n':''}${report.subject}\n\n${reportContent(report).map(([title,lines],i)=>`${i+1}. ${title}\n${lines.join('\n\n')}`).join('\n\n')}\n\n${report.disclaimer}\nWe don’t make or check clinical claims.\nThe F.Learning team`;
+ return `${name?'Hi '+name+',\n\n':''}${report.subject}\n\n${reportContent(report).map(([title,lines],i)=>`${i+1}. ${title}\n${lines.join('\n\n')}`).join('\n\n')}\n\nWe don’t make or check clinical claims. Every statement in your video is confirmed by your own clinical and regulatory team.\nThe F.Learning team`;
 }

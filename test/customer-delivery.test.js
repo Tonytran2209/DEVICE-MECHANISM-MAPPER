@@ -45,7 +45,7 @@ test('prototype report keeps nine parts, customer scene labels, coverage and exp
  assert.match(customer.sections.outline.at(-2).text,/key difference/);
  assert.equal(customer.sections.works.requirements.length,3);
  assert.ok(customer.sections.layers.every(l=>typeof l.needed==='boolean'));
- assert.match(html,/Audience needs it/);
+ assert.match(html,/Likely missing from your material/);
  assert.match(html,/inferred from your selected formats/);
  assert.match(html,/What to remember/);
  assert.match(text,/1\. Your device and your audience\nYou described a wearable patch/);

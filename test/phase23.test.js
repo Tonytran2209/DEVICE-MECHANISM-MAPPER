@@ -79,7 +79,7 @@ test('email preserves all nine parts, unknowns, the coverage caveat and approved
  const report=buildReport(patch.answers,map,patch.extraction,patchPlan),html=reportHtml(report,'<unsafe>','https://mapper.example');
  assert.equal((html.match(/Part [1-9] of 9/g)||[]).length,9);
  assert.ok(html.includes('&lt;unsafe&gt;'));assert.ok(!html.includes('<unsafe>'));
- assert.ok(html.includes('Audience needs it'));assert.ok(html.includes('No gap inferred'));
+ assert.ok(html.includes('Likely missing from your material'),'the gap card names the gap');assert.ok(html.includes('>Missing</span>'),'undescribed parts are marked missing');
  assert.ok(html.includes('inferred from your selected formats'));
  assert.ok(html.includes('UV Smart'));assert.ok(/which claims/i.test(html));
  assert.ok(html.includes('[The one approved takeaway'));

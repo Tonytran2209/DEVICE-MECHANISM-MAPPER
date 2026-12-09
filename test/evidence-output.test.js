@@ -25,19 +25,19 @@ test('deduplication preserves qualifications and emits each Q7 difference once',
  const map=decorateMap(decide(pen.answers,pen.extraction)),r=buildReport(pen.answers,map,pen.extraction,evidencePlan(pen.extraction));
  assert.equal(r.sections.outline[1].text.split(pen.answers.q7.replace(/\.$/,'' )).length-1,1);
 });
-test('browser preview and download use the same customer-safe report as backend text/email',async()=>{
+test('browser preview uses the same customer-safe report as backend text/email',async()=>{
  const report=buildReport(pen.answers,decorateMap(decide(pen.answers,pen.extraction)),pen.extraction,evidencePlan(pen.extraction)),safe=customerReport(report);
  assert.deepEqual(reportContent(safe),reportSections(report));
  assert.equal(formatReportText(safe),reportText(report));
- let blob,preview;
- const doc={button:{},querySelector(s){return s==='#download'?this.button:{append(el){preview=el.innerHTML}}},createElement(t){return t==='a'?{click(){}}:{innerHTML:''}}};
+ let preview;
+ const doc={querySelector(){return {append(el){preview=el.innerHTML}}},createElement(){return {innerHTML:''}}};
  const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),a=source.indexOf('function renderReport('),b=source.indexOf('\nfunction ',a+1);
- const context={document:doc,reportContent,formatReportText,esc:s=>String(s).replaceAll('<','&lt;'),Blob,URL:{createObjectURL(b){blob=b;return 'blob:test'},revokeObjectURL(){}},setTimeout:()=>{}};
+ const context={document:doc,reportContent,esc:s=>String(s).replaceAll('<','&lt;')};
  vm.runInNewContext(source.slice(a,b),context);
- context.renderReport(safe);doc.button.onclick();
- assert.equal(await blob.text(),reportText(report));
+ context.renderReport(safe);
+ assert.ok(!/download/i.test(preview),'no download button');
  for(const scene of safe.sections.outline){assert.ok(preview.includes(scene.title));assert.ok(preview.includes(scene.layer));assert.ok(reportHtml(report).includes(scene.title));}
- assert.ok(!/factIds|sourceHashes|\.md/.test(await blob.text()));
+ assert.ok(!/factIds|sourceHashes|\.md/.test(reportText(report)));
 });
 test('process clauses split without dropping conditions, uncertainty or negation',()=>{
  const input=quote=>({facts:[{id:'p',quote,part:'What happens',role:'description'}]});

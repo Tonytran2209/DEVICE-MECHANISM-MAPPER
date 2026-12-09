@@ -1,4 +1,4 @@
-import {reportContent,formatReportText} from './report-content.js';
+import {reportContent} from './report-content.js';
 import {icon} from './icons.js';
 import {QUESTIONS,blankAnswers,EXAMPLE,validAnswers,validWorkEmail} from './mapper.js';
 import {estimate,money,RATES} from './pricing.js';
@@ -75,7 +75,7 @@ function renderResult(){
   </section>
   <section class="result-section" aria-labelledby="format-heading"><h2 id="format-heading">Format and price</h2><div class="format-layout"><div class="format-main"><article class="style-card"><img src="/assets/style-${style[1]}.webp" width="2000" height="1125" alt="Example frame in ${esc(r.style)} style"><div class="style-card-body"><p class="style-badge">Recommended style</p><h3>${esc(style[2])}</h3><p>${esc(r.reason)}</p></div></article><dl class="format-facts"><div><dt>Visual detail</dt><dd>${esc(r.detail)}<span>${r.detail==='Premium'?'Cinematic and impactful, built for launches, events and investors.':'Custom and polished, right for client-facing content.'}</span></dd></div><div><dt>Length</dt><dd>About ${r.minutes} minute${r.minutes===1?'':'s'}</dd></div><div><dt>Add-ons</dt><dd>${esc(r.addons.map((a,i)=>i?a.toLowerCase():a).join(' and '))}</dd></div></dl><div class="style-alternatives"><p>Other styles we make</p><ul>${STYLES.filter(s=>s!==style).map(([name,slug])=>`<li><img src="/assets/style-${slug}.webp" width="2000" height="1125" alt="" loading="lazy"><span>${esc(name)}</span></li>`).join('')}</ul></div></div><aside class="estimate-panel" aria-labelledby="estimate-label"><p class="estimate-label" id="estimate-label">Estimated project investment</p><strong class="estimate-price">${money(r.price.low)}–${money(r.price.high)}</strong><p class="estimate-note">A ballpark estimate, not a quote. Final pricing is confirmed after a project briefing.</p><a class="button estimate-cta" href="${esc(r.calculatorUrl)}" target="_blank" rel="noopener noreferrer">Adjust in the calculator ${icon('arrow')}</a><p class="estimate-caption">Opens the calculator with these choices selected. Rates dated December 3, 2026.</p></aside></div></section>
   <section class="result-cta" aria-labelledby="outline-heading"><div class="outline-offer"><h2 id="outline-heading">Get the full outline by email</h2><ul>${[`The 5 scenes above, grown into a full ${outline.length}-scene outline`,`${r.questionCount?r.questionCount+' questions':'Questions'} to take to your clinical team`,`Why this structure works for ${r.audience.toLowerCase().replace(/^your /,'')}, with the research behind it`,'What your video must do: 3 requirements'].map(x=>`<li>${esc(x)}</li>`).join('')}</ul><button class="button" id="preview-report" ${emailAvailable?'':'disabled'}>Email me the full outline</button><a class="talk-link" href="https://flearningstudio.com/contact/">Talk it through with us</a></div><picture class="offer-preview" aria-hidden="true"><source media="(prefers-reduced-motion: reduce)" srcset="/assets/device-map-outline-still.svg"><img src="/assets/device-map-outline.svg" width="480" height="480" alt="" loading="lazy"></picture></section>
-  <p class="result-note">${emailAvailable?'Your full report will also be available here to read and download.':'Email delivery is temporarily unavailable. Your map and estimate are ready above.'}</p><p class="case-line">${esc(r.caseSummary?.line||'')}${r.caseSummary?.url?` <a href="${esc(r.caseSummary.url)}">${esc(r.caseSummary.urlLabel||'See how')}</a>`:''}</p><div class="result-links"><button class="text-button" id="new-map">Start a new map</button></div>
+  <p class="result-note">${emailAvailable?'Your full report will also be available here to read.':'Email delivery is temporarily unavailable. Your map and estimate are ready above.'}</p><p class="case-line">${esc(r.caseSummary?.line||'')}${r.caseSummary?.url?` <a href="${esc(r.caseSummary.url)}">${esc(r.caseSummary.urlLabel||'See how')}</a>`:''}</p><div class="result-links"><button class="text-button" id="new-map">Start a new map</button></div>
  </div>`;
  document.querySelector('#edit').onclick=()=>{step=0;mapRequest=null;mapId=null;persist();renderQuiz();scrollToQuiz();};
  document.querySelector('#new-map').onclick=reset;document.querySelector('#preview-report').onclick=showReport;
@@ -91,7 +91,7 @@ function setReportStatus(stage,title,message){
  document.querySelector('#report-done')?.addEventListener('click',()=>document.querySelector('#report-dialog').close());
  document.querySelector('#open-report')?.addEventListener('click',()=>{
   if(!readyReport||document.querySelector('#open-report').disabled)return;
-  if(!document.querySelector('#download'))renderReport(readyReport);
+  if(!document.querySelector('.report-chapter'))renderReport(readyReport);
   document.querySelector('.report-chapter')?.scrollIntoView({behavior:'smooth',block:'start'});
  });
 }
@@ -150,12 +150,11 @@ function renderReport(report){
   if(i===3)body=paragraphs([s.works.principle])+`<ul class="report-requirements">${s.works.requirements.map(line=>`<li>${esc(line)}</li>`).join('')}</ul>`+(s.works.secondary?`<div class="report-secondary"><strong>Once that’s fixed, watch for ${esc(s.works.secondary.name)}</strong>${paragraphs([s.works.secondary.definition,s.works.secondary.firstFix])}</div>`:'');
   if(i===4)body=`<p class="report-meta">${esc(report.disclaimer)}</p><ol class="report-outline">${s.outline.map(scene=>`<li><h4>${scene.number}. ${esc(scene.title)}</h4><p class="report-meta">${esc(scene.layer)}</p><p class="${scene.text.startsWith('[')?'unknown':''}">${esc(scene.text)}</p></li>`).join('')}</ol>`;
   if(i===5)body=`<p>Each question closes a gap in the outline.</p><ol class="report-questions">${s.questions.map(q=>`<li>${esc(q)}</li>`).join('')}</ol>`;
-  if(i===7&&s.client)body=`<div class="report-case">${paragraphs([s.client.summary||s.client.problem])}${s.client.insight?`<blockquote>“${esc(s.client.insight)}”<cite>${esc(s.client.insightBy)}</cite></blockquote>`:''}${s.client.url?`<a href="${esc(s.client.url)}">${esc(s.client.urlLabel||'Read the case study')}</a>`:''}</div>`;
+  if(i===7&&s.client)body=`<div class="report-case">${s.client.logo?`<img class="report-case-logo" src="${esc(s.client.logo)}" height="36" alt="${esc(s.client.name)}">`:''}${paragraphs([s.client.summary||s.client.problem])}${s.client.insight?`<blockquote>“${esc(s.client.insight)}”<cite>${esc(s.client.insightBy)}</cite></blockquote>`:''}${s.client.url?`<a href="${esc(s.client.url)}">${esc(s.client.urlLabel||'Read the case study')}</a>`:''}</div>`;
   if(i===8)body=paragraphs([s.next.text])+`<a class="button" href="${esc(s.next.url)}">Book a clarity review</a><p>Or simply reply to your report email.</p>`;
   return `<section class="report-chapter"><h3>${i+1}. ${esc(title)}</h3>${body}</section>`;
- }).join('')+`<p class="report-meta">${esc(report.disclaimer)}</p><button class="button" id="download">Download report (.txt)</button>`;
+ }).join('')+`<p class="report-meta">We don’t make or check clinical claims. Every statement in your video is confirmed by your own clinical and regulatory team.</p>`;
  document.querySelector('.report-body').append(container);
- document.querySelector('#download').onclick=()=>{const text=formatReportText(report);const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='my-device-report.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
 }
 function renderCalculator(){
  const params=new URLSearchParams(location.search),style=RATES[params.get('style')]?params.get('style'):'3D',detail=['Standard','Premium'].includes(params.get('detail'))?params.get('detail'):'Standard';

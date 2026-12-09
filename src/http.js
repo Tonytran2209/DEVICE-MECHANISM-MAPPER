@@ -13,6 +13,8 @@ const ASSETS=new Map([
  ...['app.js','report-content.js','mapper.js','pricing.js','icons.js'].map(n=>['/'+n,[n,'text/javascript; charset=utf-8']]),
  ['/assets/F-logo-email.png',['assets/F-logo-email.png','image/png']],
  ['/assets/device-map-high-five.png',['assets/device-map-high-five.png','image/png']],
+ ...['clients/uv-smart.png','clients/exem-womens-health.png','clients/cargoful.png'].map(n=>['/assets/'+n,['assets/'+n,'image/png']]),
+ ...['style-3d.jpg','style-2d-character.jpg','style-motion-graphics.jpg'].map(n=>['/assets/'+n,['assets/'+n,'image/jpeg']]),
  ['/style.css',['style.css','text/css; charset=utf-8']],
  ...['full-outline-preview.svg','processing-high-five.svg','F-logo-h-b.svg','mechanism-map-loop.svg','mechanism-map-still.svg','device-map-outline.svg','device-map-outline-still.svg','four-parts-story.svg'].map(n=>['/assets/'+n,['assets/'+n,'image/svg+xml']]),
  ...['style-3d.webp','style-2d-character.webp','style-motion-graphics.webp'].map(n=>['/assets/'+n,['assets/'+n,'image/webp']]),
