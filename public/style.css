@@ -74,3 +74,4 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 .report-email{width:100%;border-collapse:separate;table-layout:fixed;margin-top:8px}.report-email .section{padding-left:0!important;padding-right:0!important}.report-email h2{font-size:21px}
 @media(max-width:620px){.report-email .stack{display:block!important;width:100%!important;padding:0 0 10px!important;box-sizing:border-box}.report-email .fact{display:block!important;width:100%!important;border-left:0!important;box-sizing:border-box}}
 .result-section h2#case-heading{margin-bottom:20px}
+#email-report-form>.button{margin-top:24px}
