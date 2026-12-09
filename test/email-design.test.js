@@ -17,7 +17,7 @@ for(const [name,fixture] of Object.entries({patch,pen}))test(`${name}: email fol
  assert.equal((html.match(/class="stack"/g)||[]).length,safe.sections.layers.length*2,'each story part is one row: title and content');
  assert.equal((html.match(/class="fact"/g)||[]).length,3,'three format facts');
  assert.ok(html.includes('Each question closes a gap in the outline.'));
- assert.ok(html.includes('background:#F5F6F7'));
+ assert.ok(html.includes('padding:18px 20px;background:#FFEADA'),'case card uses the device map peach');
  assert.ok(html.includes(escapeHtml(safe.sections.client.summary)));assert.ok(!html.includes('<blockquote'),'the case is one paragraph and a link, as in the brief');
  assert.ok(html.includes('Recommended style'),'format shows the same card as the tool');
  assert.ok(!/download/i.test(html),'no download button');
