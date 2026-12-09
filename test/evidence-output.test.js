@@ -30,9 +30,10 @@ test('browser preview uses the same customer-safe report as backend text/email',
  assert.deepEqual(reportContent(safe),reportSections(report));
  assert.equal(formatReportText(safe),reportText(report));
  let preview;
- const doc={querySelector(){return {append(el){preview=el.innerHTML}}},createElement(){return {innerHTML:''}}};
+ const doc={querySelector(){return {append(el){preview=el.innerHTML}}},createElement(){return {innerHTML:'',querySelectorAll:()=>[]}}};
  const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8'),a=source.indexOf('function renderReport('),b=source.indexOf('\nfunction ',a+1);
- const context={document:doc,reportContent,esc:s=>String(s).replaceAll('<','&lt;')};
+ const {reportRows,CLOSING}=await import('../public/report-view.js');
+ const context={document:doc,reportContent,reportRows,CLOSING,applyInlineStyles:()=>{}};
  vm.runInNewContext(source.slice(a,b),context);
  context.renderReport(safe);
  assert.ok(!/download/i.test(preview),'no download button');

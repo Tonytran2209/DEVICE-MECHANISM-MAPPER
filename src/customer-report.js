@@ -10,7 +10,7 @@ const guidance={
 export function publicMap(map){
  const {clientCase,knowledgeVersion,narrative,summary,...result}=map;
  const copy=clientCopy(map.client);
- return {...result,calculatorUrl:calculatorLink(map),questionCount:summary?.questions?.length||null,caseSummary:copy?{name:copy.name,line:copy.line,url:copy.url||null,urlLabel:copy.urlLabel||null}:null};
+ return {...result,calculatorUrl:calculatorLink(map),questionCount:summary?.questions?.length||null,caseSummary:copy?{name:copy.name,line:copy.line,summary:copy.summary||null,logo:copy.logo||null,insight:copy.insight||null,insightBy:copy.insightBy||null,url:copy.url||null,urlLabel:copy.urlLabel||null}:null};
 }
 export function customerReport(report){
  const s=report.sections,g=guidance[s.problem.diagnosis||report.map?.main];
