@@ -18,22 +18,21 @@ export function renderEmail(report,sections,name,origin,logoSource){
  const gap=h=>`<div style="height:${h}px;line-height:${h}px;font-size:1px">&nbsp;</div>`;
  const button=(label,url,style='')=>`<a href="${e(url)}" style="display:inline-block;background:#FF9333;border:2px solid ${C.ink};border-radius:8px;padding:11px 18px;color:${C.ink};text-decoration:none;font-size:15px;font-weight:bold;line-height:1.4;${style}">${label}</a>`;
  const dot=color=>`<span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:12px;background:${color};color:#FFFFFF;font-size:12px;font-weight:bold;text-align:center">`;
- // Two cells per row; the .stack class turns them into one column on phones.
- const pairs=(items,render)=>table(items.filter((_,j)=>j%2===0).map((item,j)=>`<tr><td class="stack" width="50%" valign="top" style="padding:0 5px 10px 0">${render(item,j*2)}</td><td class="stack" width="50%" valign="top" style="padding:0 0 10px 5px">${items[j*2+1]?render(items[j*2+1],j*2+1):''}</td></tr>`).join(''));
  const partCard=(layer,i)=>{
   const missing=layer.descriptionStatus==='Tell us more',flag=layer.priority;
-  const head=table(`<tr><td width="34" valign="top">${dot(flag?C.alert:missing?'#9AA0A8':C.green)}${i+1}</span></td><td valign="top"><p style="margin:0;font-size:15px;line-height:1.35;font-weight:bold;color:${C.ink}">${e(layer.part)}</p>${small(e(PART_FOCUS[layer.part]||layer.layer),'margin-top:2px')}</td></tr>`,'margin-bottom:12px');
+  const head=table(`<tr><td width="34" valign="top">${dot(flag?C.alert:missing?'#9AA0A8':C.green)}${i+1}</span></td><td valign="top"><p style="margin:0;font-size:15px;line-height:1.35;font-weight:bold;color:${C.ink}">${e(layer.part)}</p>${small(e(PART_FOCUS[layer.part]||layer.layer),'margin-top:2px')}</td></tr>`);
   const body=missing
    ?`<p style="margin:0;font-size:14px;line-height:1.55;color:#5F6672"><span style="display:inline-block;background:#E2E5E9;color:#4B5260;border-radius:6px;padding:2px 8px;font-size:12px;margin-bottom:6px">Missing</span><br>Not described yet. <a href="https://flearningstudio.com/contact/" style="color:#8A3D00;text-decoration:underline">Tell us more</a></p>`
    :box(`<p style="margin:0;font-size:14px;line-height:1.55;color:${C.ink}">${text(layer.text)}</p>`,`padding:10px 12px;background:${flag?C.alertBg:C.greenBg};border-radius:8px`)
     +(flag?gap(8)+box(`<p style="margin:0;font-size:13px;line-height:1.5;color:#FFFFFF;font-weight:bold">&#9888;&nbsp; ${e(layer.materialStatus)}</p>`,`padding:10px 12px;background:${C.alert};border-radius:8px`):'');
-  return box(head+body,flag?`padding:14px;background:#FFFFFF;border:2px solid ${C.alert};border-radius:12px`:missing?`padding:14px;background:${C.grey};border:1px dashed ${C.greyLine};border-radius:12px`:`padding:14px;background:#FFFFFF;border:1px solid ${C.greenLine};border-radius:12px`);
+  // One row per part, as on the tool: title left, content right; .stack makes it one column on phones.
+  return box(table(`<tr><td class="stack" width="210" valign="top" style="padding:0 14px 0 0">${head}</td><td class="stack" valign="top">${body}</td></tr>`),flag?`padding:14px;background:#FFFFFF;border:2px solid ${C.alert};border-radius:12px`:missing?`padding:14px;background:${C.grey};border:1px dashed ${C.greyLine};border-radius:12px`:`padding:14px;background:#FFFFFF;border:1px solid ${C.greenLine};border-radius:12px`);
  };
  const content=sections.map(([title,lines],i)=>{
   let body=lines.map(line=>p(line)).join('');
   if(i===1)body=box(p(s.problem.verdict,'font-size:19px;font-weight:bold;line-height:1.35;margin-bottom:6px;')+p(s.problem.sub||s.problem.principle,'margin-bottom:0;'),`padding:18px 20px;background:#FFEADA;border:2px solid ${C.ink};border-radius:14px`)
    +gap(16)+small(`<span style="color:${C.green}">&#9679;</span> From your description &nbsp;&nbsp; <span style="color:${C.alert}">&#9679;</span> Your material doesn’t show this &nbsp;&nbsp; <span style="color:#9AA0A8">&#9679;</span> Missing: add it`,'margin-bottom:10px')
-   +pairs(s.layers,partCard)+small('Material gaps are inferred from your selected formats. We have not reviewed the material itself.','margin-top:2px');
+   +s.layers.map((layer,j)=>partCard(layer,j)+gap(10)).join('')+small('Material gaps are inferred from your selected formats. We have not reviewed the material itself.','margin-top:2px');
   if(i===3)body=p(s.works.principle)+`<ul style="padding-left:22px;margin:4px 0 12px">${s.works.requirements.map(line=>`<li style="margin:6px 0;font-size:15px;line-height:1.6">${text(line)}</li>`).join('')}</ul>`+(s.works.secondary?box(p('Once that’s fixed, watch for '+s.works.secondary.name,'font-weight:bold;')+p(s.works.secondary.definition)+p(s.works.secondary.firstFix,'margin-bottom:0;'),'padding:16px 18px;background:#FFEADA;border-radius:10px'):'');
   if(i===4){
    const cell='padding:10px 8px;border-bottom:1px solid '+C.line+';font-size:14px;line-height:1.5;vertical-align:top';
