@@ -21,7 +21,7 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 .style-card{position:relative;border:1px solid var(--line);border-radius:16px;background:var(--white);overflow:hidden}
 .style-card img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
 .style-card-body{padding:20px 24px 24px}
-.style-badge{position:absolute;top:16px;right:16px;margin:0;padding:4px 8px;border-radius:6px;box-shadow:0 1px 3px #20283333;background:var(--peach);color:#8A3D00;font-size:.8125rem;font-weight:600}
+.style-badge{position:absolute;top:16px;left:16px;margin:0;padding:4px 8px;border-radius:6px;box-shadow:0 1px 3px #20283333;background:var(--peach);color:#8A3D00;font-size:.8125rem;font-weight:600}
 .style-card h3{font-size:1.5rem;margin:0 0 8px}
 .style-card-body p:last-child{margin:0;color:var(--muted);line-height:1.6}
 .format-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:16px 0 0;border:1px solid var(--line);border-radius:12px;background:var(--white)}
