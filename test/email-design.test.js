@@ -32,3 +32,7 @@ test('email carries the brief details: estimate button, gap reason, contact link
  const investor=reportHtml(buildReport(answers,decorateMap(decide(answers,patch.extraction)),patch.extraction,evidencePlan(patch.extraction)),'P');
  assert.match(investor,/<blockquote[^>]*>“F\.Learning Studio quickly understood our vision/);
 });
+test('maps saved with the old relative calculator link open the public calculator',async()=>{
+ const {publicMap}=await import('../src/customer-report.js');
+ assert.equal(publicMap({style:'Motion graphics',detail:'Premium',minutes:3,calculatorUrl:'/calculator?style=Motion+graphics'}).calculatorUrl,'https://flearningstudio.com/animation-cost-calculator/?style=motion_graphic&detail=premium&minutes=3&script=1&voice=1');
+});

@@ -12,11 +12,15 @@ import { estimate, PRICE_SOURCE } from '../public/pricing.js';
 const CALC_STYLE = {'3D':'3d','Motion graphics':'motion_graphic','2D character':'character_2d'};
 export const catalog = JSON.parse(await readFile(new URL('../knowledge/catalog.json', import.meta.url), 'utf8'));
 export const DISCLAIMER = 'This outline is a starting point, not a script. Every claim is confirmed by your team before production.';
+// Built at read time too, so maps saved or cached before a link change still open the current calculator.
+export function calculatorLink(map) {
+  if (!CALC_STYLE[map?.style] || !map.detail || !map.minutes) return map?.calculatorUrl;
+  return `${PRICE_SOURCE}?${new URLSearchParams({style:CALC_STYLE[map.style],detail:map.detail.toLowerCase(),minutes:String(map.minutes),script:'1',voice:'1'})}`;
+}
 export function decorateMap(map) {
   const price = estimate(map.style, map.detail, map.minutes);
-  const query = new URLSearchParams({style:CALC_STYLE[map.style],detail:map.detail.toLowerCase(),minutes:String(map.minutes),script:'1',voice:'1'});
   const copy=clientCopy(map.client);
-  return {...map,price,calculatorUrl:`${PRICE_SOURCE}?${query}`,clientCase:catalog.cases[map.client]||(copy?{...copy,approved:true,source:'Medical Device Map.html'}:null),knowledgeVersion:catalog.version};
+  return {...map,price,calculatorUrl:calculatorLink(map),clientCase:catalog.cases[map.client]||(copy?{...copy,approved:true,source:'Medical Device Map.html'}:null),knowledgeVersion:catalog.version};
 }
 export function buildReport(answers, map, extraction, plan) {
   const copy=clientCopy(map.client);

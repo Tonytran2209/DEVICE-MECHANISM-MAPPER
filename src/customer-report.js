@@ -1,4 +1,5 @@
 import {clientCopy} from './client-cases.js';
+import {calculatorLink} from './reports.js';
 // Explicit customer-facing summaries. Internal library prose and provenance stay server-side.
 const guidance={
  'False Certainty':{headline:'it feels clear, but the mechanism is still hidden',worksTitle:'reveal the mechanism',definition:'A familiar explanation can feel clear before the audience can explain the mechanism themselves.',research:'Researchers call this the illusion of explanatory depth: people believe they understand how something works far better than they can actually explain it (Rozenblit & Keil, 2002). Smooth, easy-to-read material makes it worse, because how easily we take something in feels like understanding (Alter & Oppenheimer, 2009, on processing fluency).',principle:'Make the mechanism visible: show the parts, their relationships and what causes each next step.'},
@@ -9,13 +10,13 @@ const guidance={
 export function publicMap(map){
  const {clientCase,knowledgeVersion,narrative,summary,...result}=map;
  const copy=clientCopy(map.client);
- return {...result,questionCount:summary?.questions?.length||null,caseSummary:copy?{name:copy.name,line:copy.line,url:copy.url||null,urlLabel:copy.urlLabel||null}:null};
+ return {...result,calculatorUrl:calculatorLink(map),questionCount:summary?.questions?.length||null,caseSummary:copy?{name:copy.name,line:copy.line,url:copy.url||null,urlLabel:copy.urlLabel||null}:null};
 }
 export function customerReport(report){
  const s=report.sections,g=guidance[s.problem.diagnosis||report.map?.main];
  if(!g)throw Error('Unknown report diagnosis');
  const secondary=s.works.secondary,sg=secondary&&guidance[secondary.name];
- return {version:2,questionDetails:report.questionDetails||[],subject:report.subject,map:{calculatorUrl:report.map.calculatorUrl},disclaimer:report.disclaimer,sections:{
+ return {version:2,questionDetails:report.questionDetails||[],subject:report.subject,map:{calculatorUrl:calculatorLink(report.map)},disclaimer:report.disclaimer,sections:{
  device:s.device,layers:s.layers.map(({part,layer,text,needed,descriptionStatus,materialStatus,priority})=>({priority:priority??materialStatus.startsWith('Likely'),part,layer,text,needed:needed??true,descriptionStatus,materialStatus})),
  problem:{scenario:s.problem.scenario,verdict:s.problem.verdict,diagnosis:s.problem.diagnosis||report.map.main,...g,sub:s.problem.sub||report.map.sub||g.principle},
  works:{title:g.worksTitle,principle:s.works.editorialAdvice||g.principle,...(s.works.editorialAdvice?{editorialAdvice:s.works.editorialAdvice}:{}),requirements:s.works.requirements,secondary:sg?{name:secondary.name,definition:sg.definition,firstFix:sg.principle}:null},
