@@ -23,7 +23,7 @@ for(const [name,fixture] of Object.entries({patch,pen}))test(`${name}: email fol
 
 test('email carries the brief details: estimate button, gap reason, contact link and the Cargoful quote',()=>{
  const html=reportHtml(buildReport(patch.answers,decorateMap(decide(patch.answers,patch.extraction)),patch.extraction,evidencePlan(patch.extraction)),'P','https://mapper.example');
- assert.match(html,/href="https:\/\/mapper\.example\/calculator\?style=3D[^"]*"[^>]*>See your estimate</);
+ assert.match(html,/href="https:\/\/flearningstudio\.com\/animation-cost-calculator\/\?style=3d&amp;detail=standard&amp;minutes=\d+&amp;script=1&amp;voice=1"[^>]*>See your estimate</);
  assert.ok(html.includes(escapeHtml("Static pages can list the steps, but can't show them happening.")));
  assert.match(html,/href="https:\/\/flearningstudio\.com\/contact\/"[^>]*>Tell us more</);
  assert.ok(html.includes('Thanks for mapping your device with us.'));

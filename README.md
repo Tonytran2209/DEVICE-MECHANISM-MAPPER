@@ -91,7 +91,7 @@ Records use `appendCells` anchored at column A, so optional blank answers cannot
 - `GET /api/reports/:id`: same token required. Returns status and the generated report when ready. Closing the tab does not cancel queued jobs.
 - `POST /api/webhooks/resend`: signed raw body; no browser bearer token.
 - `GET /api/config`: non-secret booleans.
-- `/calculator?style=3D&detail=Standard&minutes=2&script=1&voice=1`: same formula with preselected recommendations.
+- `/calculator?style=3D&detail=Standard&minutes=2&script=1&voice=1`: same formula with preselected recommendations, kept for links in older reports. New maps and emails link to `https://flearningstudio.com/animation-cost-calculator/?style=3d&detail=standard&minutes=2&script=1&voice=1`, which needs the preselect script on that page.
 
 The processing popup waits for the real map API; cancellation aborts the browser request and provider call where possible. Errors preserve the local quiz draft. A map token is not persisted across a full reload, so reopening the page requires creating a new map; email jobs already queued still continue.
 
