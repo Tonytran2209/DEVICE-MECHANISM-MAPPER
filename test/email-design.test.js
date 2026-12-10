@@ -14,7 +14,7 @@ for(const [name,fixture] of Object.entries({patch,pen}))test(`${name}: email fol
  assert.equal(html.split(safe.sections.problem.verdict.replaceAll("'",'&#39;')).length-1,1,'show the verdict only at a glance');
  assert.equal((html.match(/class="outline-row"/g)||[]).length,safe.sections.outline.length,'outline is one table row per scene');
  assert.match(html,/\.stack\{display:block!important;width:100%!important/);
- assert.equal((html.match(/class="stack"/g)||[]).length,safe.sections.layers.length*2,'each story part is one row: title and content');
+ assert.equal((html.match(/class="stack part-cell"/g)||[]).length,Math.ceil(safe.sections.layers.length/2)*2,'story parts as column cards, two per row');
  assert.equal((html.match(/class="fact"/g)||[]).length,3,'three format facts');
  assert.ok(html.includes('Each question closes a gap in the outline.'));
  assert.ok(html.includes('padding:18px 20px;background:#FFEADA'),'case card uses the device map peach');
