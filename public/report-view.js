@@ -39,10 +39,11 @@ export function reportRows(report,sections,base=''){
   const content=missing?`<p style="margin:0;font-size:15px;line-height:1.55;color:#5F6672">Add it to your map. <a href="https://flearningstudio.com/contact/" style="color:#8A3D00;text-decoration:underline">Tell us more</a></p>`:`<p style="margin:0;font-size:15px;line-height:1.55;color:${C.ink}">${text(layer.text)}</p>`;
   const reason=flag&&layer.materialStatus.startsWith('Likely')?`<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:${C.alert};font-weight:bold">&#9888;&nbsp; ${e(layer.materialStatus)}</p>`:'';
   const body=`<tr><td valign="top" style="padding:14px 16px 16px">${missing?`<div style="margin:0 0 8px">${pill}</div>${content}`:`${content}<div style="margin:10px 0 0">${pill}</div>${reason}`}</td></tr>`;
-  return table(head+body,'height:100%;'+(flag?`border:2px solid ${C.alert};border-bottom-width:6px;border-radius:16px;background:#FFFFFF`:missing?'border:2px dashed #A7ADB5;border-radius:16px;background:#FAFAFB':`${CARD};background:#FFFFFF`));
+  // The card is the grid cell itself: cells in one row share a height in every mail client, so cards line up.
+  return `<td class="stack part-cell" width="50%" valign="top" style="padding:0;${flag?`border:2px solid ${C.alert};border-bottom-width:6px;border-radius:16px;background:#FFFFFF`:missing?'border:2px dashed #A7ADB5;border-radius:16px;background:#FAFAFB':`${CARD};background:#FFFFFF`}">${table(head+body)}</td>`;
  };
  // Part cards two per row in email (fixed 640px layout); one per row on phones; the popup's CSS turns this into an auto-fit grid.
- const partGrid=()=>table(s.layers.filter((_,j)=>j%2===0).map((_,r)=>`<tr>${[r*2,r*2+1].map((j,k)=>`<td class="stack part-cell" width="50%" valign="top" style="padding:0 ${k?0:6}px 12px ${k?6:0}px">${s.layers[j]?partCard(s.layers[j],j):''}</td>`).join('')}</tr>`).join(''),'').replace('<table ','<table class="part-grid" ');
+ const partGrid=()=>table(s.layers.filter((_,j)=>j%2===0).map((_,r)=>`<tr>${partCard(s.layers[r*2],r*2)}<td class="part-gap" width="12" style="font-size:0;line-height:0">&nbsp;</td>${s.layers[r*2+1]?partCard(s.layers[r*2+1],r*2+1):'<td class="stack part-cell" width="50%"></td>'}</tr><tr class="part-gap-row"><td colspan="3" height="12" style="font-size:0;line-height:12px">&nbsp;</td></tr>`).join('')).replace('<table ','<table class="part-grid" ');
  // "Where the gap is" from the prototype: who needs each part, whether the material shows it, whether the description covers it.
  const gapTable=()=>{
   const th=l=>`<th align="center" style="padding:8px 4px;font-size:12px;line-height:1.3;border-bottom:1px solid ${C.line};${l.priority?`background:${C.alertBg};color:${C.alert};`:`color:${C.ink};`}">${e(l.part)}</th>`;
