@@ -70,8 +70,38 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 .report-cta-mark.failed+span:after{content:none!important;animation:none!important}
 @media(max-width:700px){#report-dialog .dialog-top{margin:0 -20px 20px;padding:16px 20px 12px}}
 @media(max-width:700px){.result .verdict-panel{padding:20px 20px 28px;border-radius:16px;box-shadow:0 6px 0 var(--ink)}.verdict-art{width:120px}}
-@media(min-width:701px){.story-scene{display:grid;grid-template-columns:minmax(220px,300px) minmax(0,1fr);align-items:start}.story-scene .scene-heading{padding:18px 20px}.story-scene .scene-content{padding:16px 20px 16px 0}.story-scene .scene-content>p:last-child{margin-bottom:0}}
 .report-email{width:100%;border-collapse:separate;table-layout:fixed;margin-top:8px}.report-email .section{padding-left:0!important;padding-right:0!important}.report-email h2{font-size:21px}
 @media(max-width:620px){.report-email .stack{display:block!important;width:100%!important;padding:0 0 10px!important;box-sizing:border-box}.report-email .fact{display:block!important;width:100%!important;border-left:0!important;box-sizing:border-box}}
 .result-section h2#case-heading{margin-bottom:20px}
 #email-report-form>.button{margin-top:24px}
+/* Story cards: header shows the state (tint, number, pill), body pairs a label with the content. Green = described, red = material gap, grey = missing. */
+.story-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.story-head h2{margin:0}
+.scene-count{flex:none;padding:6px 14px;border:1.5px solid var(--ink);border-radius:10px;background:white;font-size:.9375rem}
+.story-scenes{gap:18px}
+.story-scenes .story-scene{display:block;background:white;border:2px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);overflow:hidden}
+.story-scenes .scene-heading{display:flex;align-items:center;gap:16px;padding:16px 22px;border-bottom:1.5px solid var(--line)}
+.story-scenes .story-number{width:36px;height:36px;border-radius:8px;font-size:1rem;font-weight:700}
+.story-scenes .scene-title{flex:1;min-width:0}
+.story-scenes .scene-heading h3{font-family:'Rethink Sans',Arial,sans-serif;font-weight:600;font-size:1.25rem;letter-spacing:-.01em;margin:0}
+.story-scenes .scene-heading small{font-size:.8125rem;margin-top:2px}
+.scene-pill{display:inline-flex;align-items:center;gap:6px;flex:none;max-width:45%;padding:6px 12px;border-radius:8px;border:1.5px solid;font-size:.875rem;font-weight:600;line-height:1.35;background:white}
+.scene-pill .ui-icon{width:16px;height:16px}
+.story-scenes .scene-content{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:18px 22px 20px}
+.scene-label{margin:2px 0 0;font-size:.8125rem;font-weight:700}
+.story-scenes .scene-content p{font-size:1rem;margin:0}
+.story-scenes .scene-content .scene-fact{padding:0;background:none}
+.story-scenes .scene-content .scene-direction{margin-top:10px;font-size:.875rem;color:var(--muted)}
+.story-scenes .story-scene-described .scene-heading{background:#E4F2E8;border-color:#B3D7BE}
+.story-scene-described .scene-pill{color:var(--green);border-color:var(--green)}
+.story-scene-described .scene-label{color:var(--green)}
+.story-scenes .story-scene-gap{border-color:var(--alert);box-shadow:0 6px 0 var(--alert)}
+.story-scenes .story-scene-gap .scene-heading{background:#FDE4E1;border-color:#F4B8B0}
+.story-scene-gap .scene-pill{color:white;background:var(--alert);border-color:var(--alert)}
+.story-scene-gap .scene-label{color:var(--alert)}
+.story-scenes .story-scene-missing{border:2px dashed #A7ADB5;box-shadow:none;background:#FAFAFB}
+.story-scenes .story-scene-missing .scene-heading{background:#ECEEF0;border-color:#D9DDE3}
+.story-scene-missing .scene-pill{color:#4B5260;border-color:#A7ADB5}
+.story-scene-missing .scene-label{color:#4B5260}
+.story-scenes .story-scene-missing .scene-content>.scene-body p{color:#5F6672}
+@media(max-width:700px){.story-scenes .scene-heading{flex-wrap:wrap;padding:14px 16px}.story-scenes .scene-title{flex:1 1 calc(100% - 52px)}.scene-pill{max-width:none;order:3;margin-left:52px}.story-scenes .scene-content{grid-template-columns:1fr;gap:6px;padding:14px 16px 16px}}
+
