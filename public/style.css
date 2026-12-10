@@ -71,7 +71,7 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 @media(max-width:700px){#report-dialog .dialog-top{margin:0 -20px 20px;padding:16px 20px 12px}}
 @media(max-width:700px){.result .verdict-panel{padding:20px 20px 28px;border-radius:16px;box-shadow:0 6px 0 var(--ink)}.verdict-art{width:120px}}
 .report-email{width:100%;border-collapse:separate;table-layout:fixed;margin-top:8px}.report-email .section{padding-left:0!important;padding-right:0!important}.report-email h2{font-size:21px}
-@media(max-width:620px){.report-email .stack{display:block!important;width:100%!important;padding:0 0 10px!important;box-sizing:border-box}.report-email .fact{display:block!important;width:100%!important;border-left:0!important;box-sizing:border-box}}
+@media(max-width:620px){.report-email .pill-wide{display:none!important}.report-email .pill-narrow{display:block!important;max-height:none!important;overflow:visible!important}.report-email .stack{display:block!important;width:100%!important;padding:0 0 10px!important;box-sizing:border-box}.report-email .fact{display:block!important;width:100%!important;border-left:0!important;box-sizing:border-box}}
 #email-report-form>.button{margin-top:24px}
 /* Story cards: header shows the state (tint, number, pill), body pairs a label with the content. Green = described, red = material gap, grey = missing. */
 .story-head{display:flex;justify-content:space-between;align-items:center;gap:16px}.story-head h2{margin:0}
@@ -104,12 +104,11 @@ dialog{width:calc(100% - 32px);max-width:920px;max-height:90svh;padding:28px;bor
 .story-scenes .story-scene-missing .scene-content>.scene-body p{color:#5F6672}
 @media(max-width:700px){.story-scenes .scene-heading{flex-wrap:wrap;padding:14px 16px}.story-scenes .scene-title{flex:1 1 calc(100% - 52px)}.scene-pill{max-width:none;order:3;margin-left:52px}.story-scenes .scene-content{grid-template-columns:1fr;gap:6px;padding:14px 16px 16px}}
 /* Same card language as the story cards: 2px ink border, 16px radius, solid offset shadow. */
-.result .style-card,.result .format-facts,.case-card{border:2px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);background:white}
+.result .style-card,.result .format-facts{border:2px solid var(--ink);border-radius:16px;box-shadow:0 6px 0 var(--ink);background:white}
 .result .style-card img{border-bottom:2px solid var(--ink)}
 .result .format-facts{margin-top:22px;overflow:hidden}
 .result .format-facts>div+div{border-left:1.5px solid var(--line)}
 .result .format-facts dt{font-size:.8125rem;font-weight:700;color:#8A3D00}
-.case-card{overflow:hidden;background:var(--peach)}
 .result-cta{border:2px solid var(--ink);box-shadow:0 6px 0 var(--orange);margin-top:56px}
 @media(max-width:560px){.result .format-facts>div+div{border-left:0;border-top:1.5px solid var(--line)}}
 
