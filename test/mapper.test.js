@@ -18,7 +18,7 @@ test('heart patch reproduces brief diagnosis, missing layer, scenes and format',
 });
 test('pen preserves misconception without inventing correct dose timing or instructions',()=>{
  const m=decide(pen.answers,validateExtraction(pen.extraction,pen.answers));
- assert.equal(m.main,'Transfer Failure');assert.equal(m.style,'3D');assert.equal(m.minutes,3);assert.equal(m.client,"ExEm Women's Health");assert.equal(m.sceneData[3].missing,false);assert.match(m.sceneData[3].text,/^Slow down here\. People often say or think: “Patients think/);assert.equal(m.sceneData[4].missing,true);assert.equal(m.sceneData[4].tag,null);assert.equal(m.described['Why it matters'],'');
+ assert.equal(m.main,'Transfer Failure');assert.equal(m.style,'3D');assert.equal(m.minutes,3);assert.equal(m.client,"ExEm Women's Health");assert.equal(m.sceneData[3].missing,false);assert.match(m.sceneData[3].text,/^Slow down here\. What goes wrong: “Patients think/);assert.equal(m.sceneData[4].missing,true);assert.equal(m.sceneData[4].tag,null);assert.equal(m.described['Why it matters'],'');
  assert.equal(m.sceneData[2].text.includes('wait'),false);
 });
 test('first-match priority: training before static verdict, 3D before patient style, secondary order',()=>{

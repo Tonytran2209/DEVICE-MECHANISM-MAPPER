@@ -93,3 +93,10 @@ test('ordinary wording built from the answers is accepted',()=>{
  assert.equal(groundedAdvice('Patients act on what they have seen happen in a moment like theirs. Show a patient selecting the dose, then administering insulin. Slow down at the moment after the button is pressed.',pen.answers,''),true);
  assert.equal(groundedAdvice('Slow down when the button is pressed: the dose is not finished.',pen.answers,''),false);
 });
+
+test('the line for the step people get wrong does not repeat how Q6 begins',()=>{
+ for(const q6 of ['People think it lasts 30 days.','They say it hurts.','Hard to use']){
+  const text=decide({...pen.answers,q6},pen.extraction).sceneData[3].text;
+  assert.equal(text,`Slow down here. What goes wrong: “${q6.replace(/\.$/,'')}”`);
+ }
+});

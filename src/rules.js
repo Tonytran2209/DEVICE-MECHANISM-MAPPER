@@ -1,7 +1,7 @@
 import {evidenceText} from './evidence.js';
 import { PARTS, QUESTIONS, validAnswers } from '../public/mapper.js';
 import { AppError } from './errors.js';
-export const RULE_VERSION = 'brief-2026-12-22.3';
+export const RULE_VERSION = 'brief-2026-12-22.4';
 export const LAYER = { 'What it is': 'System', 'How it connects': 'Structure', 'What happens': 'Process', 'Why it matters': 'Application' };
 const [DEV, BODY, FLOW] = QUESTIONS[3].options;
 const OPERATORS = QUESTIONS[1].options[1];
@@ -77,7 +77,7 @@ export function decide(a, extraction) {
   const sceneData = defs.map(([title, part, missingLine], i) => {
     let text = part ? described[part] : '';
     if (!training && i === 4) text = a.q7;
-    if (training && i === 3) text = a.q6 ? `Slow down here. People often say or think: “${a.q6.replace(/[.\s]+$/, '')}”` : '';
+    if (training && i === 3) text = a.q6 ? `Slow down here. What goes wrong: “${a.q6.replace(/[.\s]+$/, '')}”` : '';
     if (training && i === 4) text = extraction.facts.filter(f => f.role === 'error_response').map(f => f.quote).join(' ');
     return { title, part, text: text || `[${missingLine}]`, direction: part==='What it is'?'Introduce the confirmed components in one view.':part==='How it connects'?'Connect the confirmed parts, people and data in a simple diagram.':part==='What happens'?'Reveal each confirmed action in order.':training&&i===3?'Pause on the misunderstanding; confirm the correct explanation.':training&&i===4?'Show only the approved response.':'Show the audience’s decision and the confirmed difference.', missing: !text, guidance: !text ? missingLine : null, tag: text && part && missing.includes(part) ? tagText : null };
   });
