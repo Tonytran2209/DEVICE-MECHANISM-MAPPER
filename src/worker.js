@@ -1,8 +1,6 @@
 import {buildReport} from './reports.js';
 import {sendReport,syncSheet} from './integrations.js';
 import {evidencePlan} from './report-plan.js';
-// The report reuses the map saved at quiz time. One optional model call then rewrites the scenario, outline lines and
-// clinical questions; if it fails or runs out of time, the rule-based report is sent unchanged.
 export function startWorker(store,env=process.env,integrations={sendReport,syncSheet},ai=null){
  let stopped=false;const active=new Set(),timers=[];
  async function tick(kind=null,lane=kind||'manual'){

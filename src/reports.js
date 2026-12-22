@@ -27,11 +27,10 @@ export function buildReport(answers, map, extraction, plan) {
   const client=map.clientCase||catalog.cases[map.client]||(copy?{...copy,approved:true,source:'Medical Device Map.html'}:null);
   const outline=(map.narrative?.outline||storyboard(answers,map,extraction,plan)).map(s=>{
     const scene={...s,layer:LAYER[s.part]};
-    if(map.summary?.version!==2||s.text.startsWith('[')||s.title==='What happens')return scene;
+    if(map.summary?.version!==2||s.confirmation||s.title==='What happens')return scene;
     const title=s.number===1&&map.training?'The real setting':s.title;
     const card=map.summary.story.find(c=>c.title===title);
-    // A card the tool shows as missing stays a gap in the outline too.
-    if(card?.missing)return {...scene,text:`[${(card.guidance||card.text||'').replace(/^\[|\]$/g,'')}]`,locked:true};
+    if(card?.missing)return {...scene,text:s.frame,confirmation:s.unknown,question:s.question||'Which details should the team confirm for “'+s.title+'”: '+s.unknown+'?',locked:true};
     return card?{...scene,text:card.text,direction:card.proposal||scene.direction,confirmation:card.confirmation||scene.confirmation,question:card.question||scene.question,locked:true}:scene;
   });
   const materialGaps=map.materialGaps ?? decide(answers,extraction).materialGaps;

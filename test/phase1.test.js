@@ -93,10 +93,10 @@ test('locked frames keep differences in their evidence layer and exclude unsuppo
  const reordered=buildReport(answers,decorateMap(decide(answers,shuffled)),shuffled,evidencePlan(shuffled));
  assert.deepEqual(reordered.sections.outline.slice(3,5).map(s=>s.factIds),[['record'],['send']]);
  const training=buildReport(pen.answers,decorateMap(decide(pen.answers,pen.extraction)),pen.extraction,evidencePlan(pen.extraction));
- assert.equal(training.sections.outline.length,7);
+ assert.equal(training.sections.outline.length,8);
  assert.equal(training.sections.outline.at(-2).title,'If something goes wrong');
- assert.ok(training.sections.outline.at(-2).text.startsWith('['));
- assert.ok(training.sections.outline.at(-1).text.startsWith('['));
+ assert.equal(training.sections.outline.at(-2).text,'What to do if something goes wrong [steps to confirm]');
+ assert.equal(training.sections.outline.at(-1).text,'The one sentence a patient should repeat [message to confirm]');
  assert.ok(!training.sections.outline.some(s=>s.factIds.includes('misunderstanding')));
  assert.deepEqual([training.sections.format.price.low,training.sections.format.price.high],[13310,21200]);
 });

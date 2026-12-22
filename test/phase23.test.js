@@ -82,6 +82,6 @@ test('email preserves all nine parts, unknowns, the coverage caveat and approved
  assert.ok(html.includes('Likely missing from your material'),'the gap card names the gap');assert.ok(html.includes('>Not described yet</span>'),'undescribed parts are marked');assert.ok(html.includes('Where the gap is')&&html.includes('Your material shows it'),'prototype gap table');
  assert.ok(html.includes('inferred from your selected formats'));
  assert.ok(html.includes('UV Smart'));assert.ok(/which claims/i.test(html));
- assert.ok(html.includes('[The one approved takeaway'));
+ assert.ok(html.includes('The one sentence a doctor should repeat [message to confirm]'));
  assert.ok(!html.includes('&rarr;'));
 });

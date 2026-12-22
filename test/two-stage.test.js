@@ -56,7 +56,7 @@ for(const fixture of [patch,pen])test('one provider request builds the '+(fixtur
  assert.deepEqual(saved.sections.format.price,result.price);
  assert.equal(saved.sections.problem.verdict,result.verdict);
  assert.deepEqual(saved.sections.layers.map(l=>l.text),result.summary.layers.map(l=>l.text));
- assert.ok(saved.sections.outline[0].text.startsWith('['));
+ assert.match(saved.sections.outline[0].text,/ \[\w+ to confirm\]$/);
  assert.ok(saved.sections.questions.some(q=>/claims.*approved/i.test(q)));
  assert.ok(!/chest|continuously|keep the needle in|pressing starts the dose/i.test(reportText(saved)));
 });
@@ -100,12 +100,11 @@ test('prose gate accepts concrete device descriptions and rejects boilerplate an
  assert.equal(isEditorialProse(Array(46).fill('word').join(' '),45),false);
 });
 
-test('background report pass rewrites scenario, open scenes and questions; failing fields keep rule-based text',async()=>{
+test('background report pass rewrites open scenes and questions; failing fields keep rule-based text',async()=>{
  const store=new TestStore(),map=await store.saveMap('key','token',patch.answers,patch.extraction,decorateMap(decide(patch.answers,patch.extraction)));
  const request=await store.requestReport(map.id,'lead@example.com','Test');
  const ai=new OpenAI({OPENAI_API_KEY:'test',OPENAI_MODEL:'test'});const names=[];
  ai.structured=async(name,schema,instructions,input)=>{names.push(name);return {
-  scenario:'Think of a cardiologist after your pitch. They nodded through the brochure, but a week later they cannot say what the patch does over its 14 days.',
   scenes:[
    {number:1,text:'A cardiologist meets a patient whose symptoms come and go'},
    {number:4,text:'A timeline grows from day 1 to day 14 as the patch records heart rhythm'},
@@ -118,11 +117,11 @@ test('background report pass rewrites scenario, open scenes and questions; faili
  try{await worker.tick('report');}finally{await worker.stop();}
  const {report,state}=store.reports.get(request.id);
  assert.equal(state,'generated');assert.deepEqual(names,['device_report']);
- assert.match(report.sections.problem.scenario,/^Think of a cardiologist/);
- assert.ok(report.sections.outline[0].text.startsWith('['),'an unknown cannot be filled in');
+ assert.match(report.sections.problem.scenario,/^Think of the last time a doctor/);
+ assert.match(report.sections.outline[0].text,/\[situation to confirm\]$/,'an unknown cannot be filled in');
  assert.equal(report.sections.outline[3].text,'A timeline grows from day 1 to day 14 as the patch records heart rhythm');
  assert.equal(report.sections.outline[4].text,'sends the data to the cardiologist','an unsupported number keeps the rule-based line');
- assert.match(report.sections.outline[5].text,/^\[What happens after the recording/);
+ assert.match(report.sections.outline[5].text,/\[result to confirm\]$/);
  assert.ok(report.sections.questions.some(q=>/heart-rhythm patch/.test(q)));
  assert.ok(report.sections.questions.some(q=>/claims.*approved/i.test(q)),'the approved-claims question always stays');
 });
@@ -140,10 +139,10 @@ test('a failed background report pass still sends the rule-based report',async()
 
 test('merged model questions replace a longer rule list once there are five',()=>{
  const rule=Array.from({length:8},(_,i)=>`Rule question number ${i}?`);
- const report={answers:{q1:'A patch'},sections:{outline:[],problem:{scenario:'Rule scenario.'},questions:rule}};
+ const report={answers:{...patch.answers},sections:{outline:[],problem:{scenario:'Rule scenario.'},questions:rule}};
  const merged=['Which clinician decides a patient needs the patch?','How does the patch record heart rhythm?','How does the data reach the cardiologist?','What makes the patch different from the alternatives?','Which claims are approved for use in the video?'];
- assert.deepEqual(applyReportDraft(report,{scenario:'',scenes:[],questions:merged}).sections.questions,merged);
- assert.deepEqual(applyReportDraft(report,{scenario:'',scenes:[],questions:merged.slice(0,4)}).sections.questions,rule,'too few questions keep the rule list');
+ assert.deepEqual(applyReportDraft(report,{scenes:[],questions:merged}).sections.questions,merged);
+ assert.deepEqual(applyReportDraft(report,{scenes:[],questions:merged.slice(0,4)}).sections.questions,rule,'too few questions keep the rule list');
 });
 
 test('OPENAI_MAP_MODEL is used for the quiz map only; the report keeps OPENAI_MODEL',async()=>{

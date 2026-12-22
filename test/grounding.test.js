@@ -1,0 +1,95 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {OpenAI,applyReportDraft} from '../src/ai.js';
+import {decide} from '../src/rules.js';
+import {buildReport,decorateMap,reportText} from '../src/reports.js';
+import {evidencePlan} from '../src/report-plan.js';
+import {coversFacts,groundedAdvice,groundedFact,groundedStep} from '../src/grounding.js';
+import {patch,pen} from './fixtures.js';
+
+const UNKNOWN='[Not described yet]';
+async function analyze(answers,facts,change){
+ const ai=new OpenAI({OPENAI_API_KEY:'test',OPENAI_MODEL:'test'});
+ const map=decide(answers,{facts});
+ const summary={layers:Object.values(map.described).map(text=>({text:text||UNKNOWN})),story:map.sceneData.map(s=>({text:s.missing?UNKNOWN:s.text})),works:''};
+ change(summary);
+ ai.structured=async()=>({facts:facts.map(f=>({see:'',...f})),summary});
+ return ai.analyze(answers);
+}
+const reportFor=(answers,{result,extraction})=>buildReport(answers,result,extraction,result.summary.plan);
+
+test('details the user never gave cannot reach the map or the report',async()=>{
+ const answers={...patch.answers,q6:'They think it lasts 30 days.'};
+ const inventions=['An FDA-cleared waterproof patch worn on the chest.','The patch sends the data to the cardiologist over Bluetooth.','The patch detects ninety percent of arrhythmias.','The patch records heart rhythm for 30 days.'];
+ const out=await analyze(answers,patch.extraction.facts,s=>{
+  s.story[1].text=s.layers[0].text=inventions[0];s.story[2].text=s.layers[1].text=inventions[1];s.story[3].text=inventions[2];s.layers[2].text=inventions[3];
+  s.works='Studies show doctors prefer animation. Harvard research proves it works better.';
+ });
+ const report=reportFor(answers,out);
+ const drafted=applyReportDraft(report,{scenes:report.sections.outline.map(s=>({number:s.number,text:'The patch alerts an ambulance automatically'})),questions:Array.from({length:6},(_,i)=>`Which Bluetooth range does version ${i} need?`)});
+ const shown=JSON.stringify(out.result.sceneData)+JSON.stringify(out.result.summary.layers)+reportText(drafted);
+ assert.ok(!/FDA|waterproof|chest|Bluetooth|ninety|30 days|Harvard|Studies|ambulance/i.test(shown));
+ assert.equal(out.result.sceneData[3].text,'records heart rhythm for 14 days; sends the data to the cardiologist');
+});
+
+test('Q6 never reaches the closing card, which keeps the Q7 difference',async()=>{
+ const answers={...patch.answers,q1:'A leadless pacemaker implanted by cardiologists.',q6:'Hard to retrieve',q7:'It has no leads.'};
+ const facts=[{id:'a',question:'q1',quote:'A leadless pacemaker',part:'What it is',role:'description'},{id:'b',question:'q7',quote:'It has no leads',part:'What it is',role:'difference'}];
+ for(const text of ['The pacemaker, with retrieval marked as hard.','The pacemaker shown with leads.']){
+  const {result}=await analyze(answers,facts,s=>{s.story[4].text=text;});
+  assert.equal(result.sceneData[4].text,'It has no leads.');
+ }
+ const {result}=await analyze(answers,facts,s=>{s.story[4].text='The pacemaker, shown with no leads.';});
+ assert.equal(result.sceneData[4].text,'The pacemaker, shown with no leads.');
+});
+
+test('a general Q6 is never pinned on a component the user did not name',async()=>{
+ const answers={...pen.answers,q1:'A surgical system. The surgeon operates via the Surgeon Console.',q2:'Doctors or surgeons',q6:'Hard to use',q7:''};
+ const facts=[{id:'a',question:'q1',quote:'A surgical system',part:'What it is',role:'description'},{id:'b',question:'q1',quote:'The surgeon operates via the Surgeon Console',part:'What happens',role:'description'}];
+ const pinned=await analyze(answers,facts,s=>{s.story[3].text='Close-up held on the surgeon operating via the Surgeon Console, the part people find hard to use.';});
+ assert.ok(!/Console/.test(pinned.result.sceneData[3].text));assert.match(pinned.result.sceneData[3].text,/Hard to use/);
+ const line='Close-up held on the device in use, which people find hard to use.';
+ const whole=await analyze(answers,facts,s=>{s.story[3].text=line;});
+ assert.equal(whole.result.sceneData[3].text,line);
+ assert.equal(groundedStep('The full dose has been delivered immediately.',pen.answers),false);
+});
+
+test('every supplied step survives, and the mistake is an extra scene',async()=>{
+ const line='Close-up held on the moment after the injection button is pressed, where patients often go wrong.';
+ const out=await analyze(pen.answers,pen.extraction.facts,s=>{s.story[3].text=line;s.story[2].text='A patient selects a prescribed dose.';});
+ assert.match(out.result.sceneData[2].text,/administer insulin/);
+ const report=reportFor(pen.answers,out),number=report.sections.outline.find(s=>/administer/.test(s.text)).number;
+ const drafted=applyReportDraft(report,{scenes:[{number,text:line}],questions:[]}).sections.outline;
+ assert.ok(drafted.some(s=>/select a prescribed dose/.test(s.text)));
+ assert.match(drafted[number-1].text,/administer insulin through a subcutaneous injection/);
+ assert.equal(drafted.find(s=>s.title==='The step people get wrong').text,line);
+ assert.equal(coversFacts('The patch records heart rhythm.','records heart rhythm for 14 days'),false);
+ assert.equal(coversFacts('The patch records data.','does not record data'),false);
+});
+
+test('the situation in part 3 is the fixed template that fits the diagnosis',()=>{
+ for(const [fixture,pattern] of [[pen,/^Picture a patient a week after training\. .*goes wrong\.$/],[patch,/^Think of the last time a doctor sat through your pitch\./]]){
+  const report=buildReport(fixture.answers,decorateMap(decide(fixture.answers,fixture.extraction)),fixture.extraction,evidencePlan(fixture.extraction));
+  const drafted=applyReportDraft(report,{scenario:'At home, a patient cannot explain the pen.',scenes:[],questions:[]});
+  assert.match(drafted.sections.problem.scenario,pattern);
+ }
+});
+
+test('a scene without evidence still has a picture and one marked unknown',()=>{
+ for(const fixture of [patch,pen]){
+  const report=buildReport(fixture.answers,decorateMap(decide(fixture.answers,fixture.extraction)),fixture.extraction,evidencePlan(fixture.extraction));
+  const open=report.sections.outline.filter(s=>s.confirmation);
+  assert.ok(open.length);
+  for(const s of open){assert.match(s.text,/\[[^\]]+\]/);assert.ok(s.text.replace(/\[[^\]]+\]/,'').trim().split(/\s+/).length>=4,s.text);assert.ok(s.question);}
+ }
+});
+
+test('ordinary wording built from the answers is accepted',()=>{
+ for(const [answers,line] of [
+  [patch.answers,'The wearable patch, the heart’s rhythm, its data and the cardiologist, shown as one system.'],
+  [patch.answers,'The recorded data travels from the patch to the cardiologist.'],
+  [pen.answers,'A patient selects the prescribed dose, then administers insulin with a subcutaneous injection.']
+ ])assert.equal(groundedFact(line,answers),true,line);
+ assert.equal(groundedAdvice('Patients act on what they have seen happen in a moment like theirs. Show a patient selecting the dose, then administering insulin. Slow down at the moment after the button is pressed.',pen.answers,''),true);
+ assert.equal(groundedAdvice('Slow down when the button is pressed: the dose is not finished.',pen.answers,''),false);
+});

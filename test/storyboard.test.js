@@ -9,12 +9,12 @@ test('storyboard expands evidence into visual proposals without inventing clinic
  assert.equal(scenes.length,8);
  assert.ok(scenes.every(s=>s.direction));
  assert.ok(!JSON.stringify(scenes).includes('continuously'));
- assert.ok(scenes[0].text.startsWith('['));
- assert.ok(scenes[5].text.startsWith('['));
+ assert.equal(scenes[0].text,'The moment doctors reach for the patch [situation to confirm]');
+ assert.match(scenes[5].text,/\[result to confirm\]$/);
  const training=decide(pen.answers,pen.extraction),p=storyboard(pen.answers,training,pen.extraction,evidencePlan(pen.extraction));
- assert.equal(p.length,7);
- assert.ok(p[4].direction.includes('misunderstanding'));
- assert.ok(p[5].text.startsWith('['));
+ assert.equal(p.length,8);
+ assert.ok(p[5].direction.includes('misunderstanding'));
+ assert.match(p[6].text,/\[steps to confirm\]$/);
  assert.ok(!p.some(s=>s.text.includes('needle stays')));
  assert.ok(clinicalQuestions(pen.answers,training,p).some(q=>q.includes('confirmation mechanism')));
 });
