@@ -137,3 +137,14 @@ test('a rejected "what works" paragraph still names the steps the user described
  assert.deepEqual(logged.find(l=>l.id==='works')?.words,['bluetooth']);
  assert.match(await advice(pen,''),/administer insulin through a subcutaneous injection\. Slow down/);
 });
+
+test('irregular forms of the words the user wrote are accepted, other words are not',async()=>{
+ const line='Heart rhythm recorded for 14 days, then the data sent to the cardiologist.';
+ assert.equal(groundedFact(line,patch.answers),true);
+ assert.equal(coversFacts(line,'records heart rhythm for 14 days; sends the data to the cardiologist'),true);
+ assert.equal(groundedFact('The patch worn on the arm.',{...patch.answers,q1:'Patients wear a patch on the arm.'}),true);
+ for(const invented of ['The patch worn by the cardiologist.','The data transmitted to the cardiologist.','The data kept for 14 days.'])assert.equal(groundedFact(invented,patch.answers),false,invented);
+ const works='Doctors remember what they have seen work. Show the patch, then heart rhythm recorded for 14 days and the data sent to the cardiologist.';
+ const out=await analyze(patch.answers,patch.extraction.facts,s=>{s.works=works;});
+ assert.equal(out.result.summary.works,works);
+});
