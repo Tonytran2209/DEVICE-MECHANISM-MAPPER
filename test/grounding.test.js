@@ -148,3 +148,12 @@ test('irregular forms of the words the user wrote are accepted, other words are 
  const out=await analyze(patch.answers,patch.extraction.facts,s=>{s.works=works;});
  assert.equal(out.result.summary.works,works);
 });
+
+test('the log says why each question the model wrote was turned down',async t=>{
+ const out=await analyze(pen.answers,pen.extraction.facts,()=>{});
+ const report=reportFor(pen.answers,out),logged=[];
+ t.mock.method(console,'log',line=>logged.push(JSON.parse(line)));
+ const drafted=applyReportDraft(report,{scenes:[],questions:['When is the full dose delivered?','When is the full dose delivered? Please confirm any timing.','Which Bluetooth range does the pen need?']});
+ assert.deepEqual(logged,[{event:'report_questions_checked',written:3,accepted:1,used:'rules',rejected:[{reason:'no_question_mark',words:[]},{reason:'ungrounded',words:['bluetooth','rang']}]}]);
+ assert.deepEqual(drafted.sections.questions,report.sections.questions);
+});

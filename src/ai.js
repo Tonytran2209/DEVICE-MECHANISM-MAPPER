@@ -1,7 +1,7 @@
 import {applySummary} from './narrative.js';
 import {WRITING_RULES,isEditorialProse} from './editorial.js';
 import {classifyEvidence} from './evidence.js';
-import {adviceStrangers,coversFacts,factNumbers,groundedFact,groundedQuestion,groundedStep,keepsPartNegation} from './grounding.js';
+import {adviceStrangers,coversFacts,factNumbers,groundedFact,groundedStep,keepsPartNegation,questionStrangers} from './grounding.js';
 import {decide} from './rules.js';
 import {catalog,decorateMap} from './reports.js';
 import {guidance} from './customer-report.js';
@@ -90,8 +90,16 @@ export function applyReportDraft(report,draft){
     if(scene.locked||scene.confirmation||!text||/[\[\]]/.test(text)||!checkedLine(text,35,numbers)||!groundedFact(text.replace(/\bday 1\b/i,'day'),report.answers)||!coversFacts(text,scene.text)||used.has(text.toLowerCase()))return scene;
     used.add(text.toLowerCase());return {...scene,text};
   });
-  const asked=[...new Set(draft.questions.map(q=>q.trim()).filter(q=>q.endsWith('?')&&checkedLine(q,45,numbers)&&groundedQuestion(q,report.answers,s.questions)))];
-  let questions=asked.length>=Math.min(s.questions.length,5)?asked:s.questions;
+  const rejected=[];
+  const asked=[...new Set(draft.questions.map(q=>q.trim()).filter(q=>{
+    const words=questionStrangers(q,report.answers,s.questions);
+    const reason=!q.endsWith('?')?'no_question_mark':!checkedLine(q,45,numbers)?'check':words.length?'ungrounded':'';
+    if(reason)rejected.push({reason,words});
+    return !reason;
+  }))];
+  const enough=asked.length>=Math.min(s.questions.length,5);
+  console.log(JSON.stringify({event:'report_questions_checked',written:draft.questions.length,accepted:asked.length,used:enough?'ai':'rules',rejected}));
+  let questions=enough?asked:s.questions;
   if(!questions.some(q=>/\bclaims?\b/i.test(q)&&/\bapproved\b/i.test(q)))questions=[...questions,...s.questions.filter(q=>/\bclaims?\b/i.test(q))];
   return {...report,sections:{...s,outline,questions}};
 }

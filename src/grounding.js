@@ -29,7 +29,7 @@ const mistake=answers=>[answers.q6,AUDIENCE[answers.q2]].filter(Boolean).join(' 
 export const factNumbers=answers=>new Set([answers.q1,answers.q7].join(' ').match(/\d+(?:\.\d+)?/g)||[]);
 export const groundedFact=(text,answers,extra='')=>uses(text,facts(answers)+' '+extra);
 export const groundedStep=(text,answers)=>MISTAKE.test(text)&&uses(text,mistake(answers),STEP);
-export const groundedQuestion=(text,answers,gaps)=>uses(text,[facts(answers),answers.q6,...gaps].join(' '),QUESTION);
+export const questionStrangers=(text,answers,gaps)=>strangers(text,[facts(answers),answers.q6,...gaps].join(' '),QUESTION);
 export function adviceStrangers(text,answers,guidance){
  const allowed=vocabulary(guidance);
  return text.split(/(?<=[.!?])\s+/).flatMap(sentence=>MISTAKE.test(sentence)?strangers(sentence,mistake(answers),STEP,ADVICE,allowed):strangers(sentence,facts(answers),ADVICE,allowed));
