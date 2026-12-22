@@ -106,9 +106,19 @@ function finish(answers,extraction,result){
   result.summary={...result.summary,version:2,plan,questions:clinicalQuestions(answers,result,storyboard(answers,result,extraction,plan))};
   return {extraction,result};
 }
-// Rule-only map, used when the model is unavailable, slow or over budget. Q1 is shown verbatim; every other part stays a placeholder.
+// Sorts Q1's own sentences into story parts by wording. The first always introduces the device.
+// shortcut: English cue words only; the model does this properly whenever it is available.
+export function sentenceFacts(q1){
+  const part=(text,i)=>i===0?'What it is'
+    :/\b(applies to|(?:is|are) used (?:in|for|by|during|when|to treat)|for patients|at home|in (?:a|the) (?:ward|clinic|hospital|operating room)|during|when|whenever)\b/i.test(text)?'Why it matters'
+    :/\b(records?|measures?|delivers?|operates?|controls?|moves?|inserts?|injects?|selects?|presses?|scans?|detects?|monitors?|then)\b/i.test(text)?'What happens'
+    :/\b(connects?|links?|sends?|transmits?|attaches?|receives?|via|between)\b/i.test(text)?'How it connects':'What it is';
+  return q1.split(/(?<=[.!?])\s+(?=[A-Z0-9“"'(])|\n+/).map(s=>s.trim().replace(/(\s+\.)+$/,'')).filter(s=>/[a-z]/i.test(s))
+    .map((quote,i)=>({id:'q1_'+i,question:'q1',quote,part:part(quote,i),role:'description'}));
+}
+// Rule-only map, used when the model is unavailable, slow or over budget. Q1 stays verbatim, one sentence per part it matches; other parts stay placeholders.
 export function ruleMap(answers){
-  const extraction={facts:[{id:'q1',question:'q1',quote:answers.q1,part:'What it is',role:'description'}]};
+  const extraction={facts:sentenceFacts(answers.q1)};
   const map=decorateMap(decide(answers,extraction));
   const out=finish(answers,extraction,applySummary(map,baseSummary(map)));
   out.result.fallback=true;

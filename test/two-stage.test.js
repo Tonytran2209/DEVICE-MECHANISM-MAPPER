@@ -153,3 +153,16 @@ test('OPENAI_MAP_MODEL is used for the quiz map only; the report keeps OPENAI_MO
  for(const name of ['device_map','device_report'])await ai.structured(name,{type:'object'},'i',{}).catch(()=>{});
  assert.deepEqual(sent,['map-model','report-model']);
 });
+test('without the model, a long description is sorted into its story parts instead of one card',async()=>{
+ const {ruleMap}=await import('../src/ai.js');
+ const q1='Intuitive\'s da Vinci Surgical System allows surgeons to perform various minimally invasive procedures with clinically supported precision and accuracy. . The system applies to a wide array of operations, including cardiac, colorectal and general surgeries. The surgeon operates via the Surgeon Console that controls the Patient Cart’s robotic devices, including instruments and a camera';
+ const {result}=ruleMap({q1,q2:'Doctors or surgeons',q3:'Training people to use it',q4:['How it works inside the device'],q5:['Filmed video'],q6:'Hard to use',q7:''});
+ assert.equal(result.fallback,true);assert.equal(result.client,'Prof. Manish Chand');
+ const [setting,what,happens]=result.sceneData;
+ assert.match(setting.text,/^The system applies to/);assert.match(what.text,/^Intuitive's da Vinci/);assert.match(happens.text,/^The surgeon operates via/);
+ assert.match(what.text,/precision and accuracy$/);
+ for(const c of [setting,what,happens])assert.ok(q1.includes(c.text),'every card is verbatim');
+ // One-sentence descriptions keep the prototype behaviour.
+ const one=ruleMap({q1:'A wearable patch that records heart rhythm for 14 days.',q2:'Patients',q3:'Patient information',q4:['What it does inside the body'],q5:['Brochure'],q6:'',q7:''}).result;
+ assert.deepEqual(one.sceneData.filter(c=>!c.missing).map(c=>c.title),['What it is']);
+});

@@ -64,3 +64,11 @@ test('all audience, purpose and material combinations remain consistent',()=>{
 test('email escapes both user and model-sourced text',()=>{
  const m=decorateMap(decide(patch.answers,patch.extraction));const r=buildReport({...patch.answers,q1:'<img src=x onerror=alert(1)>'},m,patch.extraction,patchPlan);r.sections.layers[0].text=r.answers.q1;const html=reportHtml(r,'<script>bad</script>','https://example.com');assert.ok(html.includes('&lt;img'));assert.equal(html.includes('<script>'),false);
 });
+test('the client case follows the device topic first, then the audience',()=>{
+ const client=(q1,q2='Doctors or surgeons')=>decide({...patch.answers,q1,q2},patch.extraction).client;
+ for(const q2 of ['Doctors or surgeons','Investors','Patients'])assert.equal(client('The da Vinci Surgical System lets surgeons perform minimally invasive procedures with robotic arms.',q2),'Prof. Manish Chand');
+ assert.equal(client('A foam that checks the fallopian tubes.'),"ExEm Women's Health");
+ assert.equal(client('A cabinet that disinfects ENT scopes with UV-C light.','Investors'),'UV Smart');
+ assert.equal(client(patch.answers.q1),'UV Smart');
+ assert.equal(client('A rehabilitation robot for the hand.','Patients'),"ExEm Women's Health",'a robot alone is not surgery');
+});
