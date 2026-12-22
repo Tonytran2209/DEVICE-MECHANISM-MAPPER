@@ -47,11 +47,11 @@ function questionSet(answers,map){
  return {
   context:map.training?'Where and when do people use the '+device+', and which setting should the opening scene show?':'When would '+map.audience.toLowerCase()+' choose this '+device+', and what decision, if any, follows the result?',
   components:'Which components of the '+device+' are confirmed, and what should the component view show?',
-  connections:/data|cardiologist/i.test(text)?'How and when does the data reach its recipient, and what do they see?':'How do the components, people and outputs connect, and which links and outputs need confirmation?',
+  connections:/\bdata\b/i.test(text)?'How and when does the data reach '+(/\bdata\b[^.]*\bto (?:\w+ )?cardiologists?\b/i.test(text)?'the cardiologist':'its recipient')+', and what do they see?':'How do the components, people and outputs connect, and which links and outputs need confirmation?',
   process:map.training?'What are the approved steps'+(answers.q6?' and the correct explanation of the reported misunderstanding':'')+', and how '+(/confirmation/i.test(text)?'does the confirmation mechanism signal completion':'can users tell each step is finished')+'? Please confirm any timing instructions.':/14 days/i.test(text)?'Which parts of the 14-day recording and its outputs should be shown, and which can be simplified without changing their meaning?':'What are the confirmed process steps and outputs, and which can be simplified without changing their meaning?',
   difference:'What makes the '+device+' different from the alternatives, and what evidence supports that difference?',
   exception:'What should users do if the expected result or confirmation does not appear? Please provide the approved steps.',
-  claims:'Which message should '+map.audience.toLowerCase()+' take away, and which claims are approved for the '+device+' in '+(map.training?'patient/user training':answers.q3==='Patient information'?'patient information':'sales/presentation')+' material?'
+  claims:'Which message should '+map.audience.toLowerCase()+' take away, and which claims are approved for the '+device+' in '+(map.training?(answers.q2==='Patients'?'patient':'user')+' training':answers.q3==='Patient information'?'patient information':answers.q3==='Sales meetings and reps'?'sales':'presentation')+' material?'
  };
 }
 export function clinicalQuestions(answers,map,outline){

@@ -4,6 +4,7 @@ import {OpenAI,applyReportDraft} from '../src/ai.js';
 import {decide} from '../src/rules.js';
 import {buildReport,decorateMap,reportText} from '../src/reports.js';
 import {evidencePlan} from '../src/report-plan.js';
+import {clinicalQuestions} from '../src/storyboard.js';
 import {coversFacts,groundedAdvice,groundedFact,groundedStep} from '../src/grounding.js';
 import {patch,pen} from './fixtures.js';
 
@@ -99,4 +100,15 @@ test('the line for the step people get wrong does not repeat how Q6 begins',()=>
   const text=decide({...pen.answers,q6},pen.extraction).sceneData[3].text;
   assert.equal(text,`Slow down here. What goes wrong: “${q6.replace(/\.$/,'')}”`);
  }
+});
+
+test('rule-based questions name the recipient and the material the user chose',()=>{
+ const ask=(base,change={})=>{const answers={...base.answers,...change};return clinicalQuestions(answers,decide(answers,base.extraction),[]).join(' ');};
+ assert.match(ask(patch),/How and when does the data reach the cardiologist, and what do they see\?/);
+ assert.match(ask(patch),/in sales material\?/);
+ assert.match(ask(patch,{q1:'A patch that sends data to a phone.'}),/the data reach its recipient/);
+ assert.doesNotMatch(ask(patch,{q1:'A leadless pacemaker implanted by cardiologists.'}),/\bdata\b/);
+ assert.match(ask(patch,{q1:'A pacemaker implanted by cardiologists. It sends data to a phone.'}),/the data reach its recipient/);
+ assert.match(ask(patch,{q3:'Fundraising'}),/in presentation material\?/);
+ assert.match(ask(pen),/in patient training material\?/);
 });
