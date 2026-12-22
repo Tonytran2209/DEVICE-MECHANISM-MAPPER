@@ -27,7 +27,7 @@ test('details the user never gave cannot reach the map or the report',async()=>{
   s.works='Studies show doctors prefer animation. Harvard research proves it works better.';
  });
  const report=reportFor(answers,out);
- const drafted=applyReportDraft(report,{scenes:report.sections.outline.map(s=>({number:s.number,text:'The patch alerts an ambulance automatically'})),questions:Array.from({length:6},(_,i)=>`Which Bluetooth range does version ${i} need?`)});
+ const drafted=applyReportDraft(report,{scenes:report.sections.outline.map(s=>({number:s.number,text:'The patch alerts an ambulance automatically'})),questions:Array.from({length:6},(_,i)=>({text:`Which Bluetooth range does version ${i} need?`,covers:[i+1]}))});
  const shown=JSON.stringify(out.result.sceneData)+JSON.stringify(out.result.summary.layers)+reportText(drafted);
  assert.ok(!/FDA|waterproof|chest|Bluetooth|ninety|30 days|Harvard|Studies|ambulance/i.test(shown));
  assert.equal(out.result.sceneData[3].text,'records heart rhythm for 14 days; sends the data to the cardiologist');
@@ -153,7 +153,29 @@ test('the log says why each question the model wrote was turned down',async t=>{
  const out=await analyze(pen.answers,pen.extraction.facts,()=>{});
  const report=reportFor(pen.answers,out),logged=[];
  t.mock.method(console,'log',line=>logged.push(JSON.parse(line)));
- const drafted=applyReportDraft(report,{scenes:[],questions:['When is the full dose delivered?','When is the full dose delivered? Please confirm any timing.','Which Bluetooth range does the pen need?']});
- assert.deepEqual(logged,[{event:'report_questions_checked',written:3,accepted:1,used:'rules',rejected:[{reason:'no_question_mark',words:[]},{reason:'ungrounded',words:['bluetooth','rang']}]}]);
- assert.deepEqual(drafted.sections.questions,report.sections.questions);
+ const drafted=applyReportDraft(report,{scenes:[],questions:['When is the full dose delivered?','When is the full dose delivered? Please confirm any timing.','Which Bluetooth range does the pen need?'].map((text,i)=>({text,covers:[i+1]}))});
+ assert.deepEqual(logged,[{event:'report_questions_checked',written:3,accepted:1,filled:report.sections.questions.length-1,rejected:[{reason:'no_question_mark',words:['pleas']},{reason:'ungrounded',words:['bluetooth','rang']}]}]);
+ assert.deepEqual(drafted.sections.questions,['When is the full dose delivered?',...report.sections.questions.slice(1)]);
+});
+
+test('one rejected question no longer throws away the good ones',async()=>{
+ const report=reportFor(pen.answers,await analyze(pen.answers,pen.extraction.facts,()=>{})),rule=report.sections.questions;
+ const at=pattern=>rule.findIndex(q=>pattern.test(q))+1;
+ const good=[{text:'Where and when do patients use the pen?',covers:[at(/^Where and when/)]},{text:'What does the pen show inside the device after the injection button is pressed?',covers:[at(/really happens/)]},{text:'What is the one sentence patients should repeat after the explainer video?',covers:[]}];
+ const bad={text:'Which claims in the brochure and filmed video are used today?',covers:[at(/claims/)]};
+ const shown=applyReportDraft(report,{scenes:[],questions:[...good,bad]}).sections.questions;
+ for(const q of good)assert.ok(shown.includes(q.text),q.text);
+ assert.ok(!shown.some(q=>/brochure|filmed/i.test(q)));
+ assert.ok(!shown.includes(rule[good[0].covers[0]-1]));
+ assert.ok(shown.includes(rule[bad.covers[0]-1]));
+ assert.equal(shown.length,rule.length+1);
+});
+
+test('every rule-based question is one plain question about this device',()=>{
+ for(const base of [patch,pen])for(const q6 of ['',pen.answers.q6,'Hard to use'])for(const q3 of ['Training people to use it','Fundraising']){
+  const answers={...base.answers,q3,q6};
+  for(const q of clinicalQuestions(answers,decide(answers,base.extraction),[])){assert.match(q,/^[^?]+\?$/);assert.doesNotMatch(q,/misunderstanding|please|components|outputs connect/i);}
+ }
+ const thin={...patch.answers,q1:'A pump for nurses.',q3:'Training people to use it',q6:''};
+ assert.doesNotMatch(clinicalQuestions(thin,decide(thin,{facts:[]}),[]).join(' '),/confirmation|wait/);
 });

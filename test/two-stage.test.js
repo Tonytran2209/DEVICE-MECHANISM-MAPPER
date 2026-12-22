@@ -111,7 +111,7 @@ test('background report pass rewrites open scenes and questions; failing fields 
    {number:5,text:'The data travels from the patch to the cardiologist after 30 days'},
    {number:6,text:'[What happens after the recording, once confirmed] shown as the final step'}
   ],
-  questions:[...input.gaps.filter(q=>!/claims/i.test(q)).map(q=>q.replace('patch','heart-rhythm patch')),'What should the video say happens after the 14-day recording?']
+  questions:[...input.gaps.filter(g=>!/claims/i.test(g.text)).map(g=>({text:g.text.replace('patch','heart-rhythm patch'),covers:[g.number]})),{text:'What should the video say happens after the 14-day recording?',covers:[]}]
  };};
  const worker=startWorker(store,{},undefined,ai);
  try{await worker.tick('report');}finally{await worker.stop();}
@@ -137,12 +137,13 @@ test('a failed background report pass still sends the rule-based report',async()
  assert.ok(store.jobs.some(j=>j.kind==='email'));
 });
 
-test('merged model questions replace a longer rule list once there are five',()=>{
+test('merged model questions replace the rule questions they cover and leave the rest',()=>{
  const rule=Array.from({length:8},(_,i)=>`Rule question number ${i}?`);
  const report={answers:{...patch.answers},sections:{outline:[],problem:{scenario:'Rule scenario.'},questions:rule}};
  const merged=['Which clinician decides a patient needs the patch?','How does the patch record heart rhythm?','How does the data reach the cardiologist?','What makes the patch different from the alternatives?','Which claims are approved for use in the video?'];
- assert.deepEqual(applyReportDraft(report,{scenes:[],questions:merged}).sections.questions,merged);
- assert.deepEqual(applyReportDraft(report,{scenes:[],questions:merged.slice(0,4)}).sections.questions,rule,'too few questions keep the rule list');
+ assert.deepEqual(applyReportDraft(report,{scenes:[],questions:merged.map((text,i)=>({text,covers:i<3?[2*i+1,2*i+2]:[i+4]}))}).sections.questions,merged);
+ assert.deepEqual(applyReportDraft(report,{scenes:[],questions:[{text:merged[1],covers:[2,3,4]},{text:merged[4],covers:[8]}]}).sections.questions,[rule[0],merged[1],...rule.slice(4,7),merged[4]]);
+ assert.deepEqual(applyReportDraft(report,{scenes:[],questions:[]}).sections.questions,[...rule]);
 });
 
 test('OPENAI_MAP_MODEL is used for the quiz map only; the report keeps OPENAI_MODEL',async()=>{
