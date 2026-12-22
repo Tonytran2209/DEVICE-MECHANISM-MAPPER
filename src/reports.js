@@ -88,6 +88,10 @@ function gapReason(a,part){
 }
 const leadIn=text=>/that means:$/.test(text)?text:sentence(text)+' For your video, that means:';
 function worksAdvice(map,noun){
+ const steps=map.described['What happens']?.trim().replace(/[.\s]+$/,'');
+ if(steps)return map.training
+  ?`${map.audience} act on what they have seen happen in a moment like theirs. Show the ${noun} in use, in their own setting, with each step as you described it: ${steps}. Slow down at the step people get wrong. For your video, that means:`
+  :`${map.audience} remember what they have seen work. Show the ${noun} first, then, above all, each step as you described it: ${steps}. For your video, that means:`;
  return map.training
   ?`${map.audience} act on what they have seen happen in a moment like theirs. Show the ${noun} in use, in their own setting, and slow down at the step people get wrong. For your video, that means:`
   :`${map.audience} remember what they have seen work. Show the mechanism one layer at a time: what the ${noun} is made of, how it connects, and, above all, what happens, step by step. For your video, that means:`;

@@ -17,10 +17,11 @@ const AUDIENCE={'Doctors or surgeons':'doctor surgeon','Nurses, technicians or o
 const NEGATION=/\b(?:not|no|never|without|cannot|neither|nor)\b|n['’]t\b/i;
 const MISTAKE=/\b(?:wrong|slow(?:s|ing)? down|mistakes?|misunderst\w+|hard|difficult)\b/i;
 
-function uses(text,source,...allowed){
+function strangers(text,source,...allowed){
  const known=vocabulary(source);
- return words(text).every(word=>known.has(word)||FRAMING.has(word)||allowed.some(set=>set.has(word)));
+ return words(text).filter(word=>!known.has(word)&&!FRAMING.has(word)&&!allowed.some(set=>set.has(word)));
 }
+const uses=(...input)=>!strangers(...input).length;
 const facts=answers=>[answers.q1,answers.q7,AUDIENCE[answers.q2]].filter(Boolean).join(' ');
 const mistake=answers=>[answers.q6,AUDIENCE[answers.q2]].filter(Boolean).join(' ');
 
@@ -28,11 +29,17 @@ export const factNumbers=answers=>new Set([answers.q1,answers.q7].join(' ').matc
 export const groundedFact=(text,answers,extra='')=>uses(text,facts(answers)+' '+extra);
 export const groundedStep=(text,answers)=>MISTAKE.test(text)&&uses(text,mistake(answers),STEP);
 export const groundedQuestion=(text,answers,gaps)=>uses(text,[facts(answers),answers.q6,...gaps].join(' '),QUESTION);
-export function groundedAdvice(text,answers,guidance){
+export function adviceStrangers(text,answers,guidance){
  const allowed=vocabulary(guidance);
- return text.split(/(?<=[.!?])\s+/).every(sentence=>MISTAKE.test(sentence)?uses(sentence,mistake(answers),STEP,ADVICE,allowed):uses(sentence,facts(answers),ADVICE,allowed));
+ return text.split(/(?<=[.!?])\s+/).flatMap(sentence=>MISTAKE.test(sentence)?strangers(sentence,mistake(answers),STEP,ADVICE,allowed):strangers(sentence,facts(answers),ADVICE,allowed));
 }
-export const keepsNegation=(text,original)=>!NEGATION.test(original)||NEGATION.test(text);
+const keepsNegation=(text,original)=>!NEGATION.test(original)||NEGATION.test(text);
+export function keepsPartNegation(text,original,facts){
+ const own=facts.filter(f=>f.role==='description').map(f=>f.quote).join(' ');
+ if(!own)return keepsNegation(text,original);
+ const present=vocabulary(text),known=vocabulary(own);
+ return keepsNegation(text,own)&&facts.filter(f=>f.role==='difference').every(f=>keepsNegation(text,f.quote)||![...vocabulary(f.quote)].some(word=>!FRAMING.has(word)&&!known.has(word)&&present.has(word)));
+}
 export function coversFacts(text,original){
  const present=vocabulary(text);
  return original.split(/;\s+/).every(clause=>{

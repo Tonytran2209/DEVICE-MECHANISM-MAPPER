@@ -5,7 +5,7 @@ import {decide} from '../src/rules.js';
 import {buildReport,decorateMap,reportText} from '../src/reports.js';
 import {evidencePlan} from '../src/report-plan.js';
 import {clinicalQuestions} from '../src/storyboard.js';
-import {coversFacts,groundedAdvice,groundedFact,groundedStep} from '../src/grounding.js';
+import {adviceStrangers,coversFacts,groundedFact,groundedStep} from '../src/grounding.js';
 import {patch,pen} from './fixtures.js';
 
 const UNKNOWN='[Not described yet]';
@@ -91,8 +91,8 @@ test('ordinary wording built from the answers is accepted',()=>{
   [patch.answers,'The recorded data travels from the patch to the cardiologist.'],
   [pen.answers,'A patient selects the prescribed dose, then administers insulin with a subcutaneous injection.']
  ])assert.equal(groundedFact(line,answers),true,line);
- assert.equal(groundedAdvice('Patients act on what they have seen happen in a moment like theirs. Show a patient selecting the dose, then administering insulin. Slow down at the moment after the button is pressed.',pen.answers,''),true);
- assert.equal(groundedAdvice('Slow down when the button is pressed: the dose is not finished.',pen.answers,''),false);
+ assert.equal(adviceStrangers('Patients act on what they have seen happen in a moment like theirs. Show a patient selecting the dose, then administering insulin. Slow down at the moment after the button is pressed.',pen.answers,'').length===0,true);
+ assert.equal(adviceStrangers('Slow down when the button is pressed: the dose is not finished.',pen.answers,'').length===0,false);
 });
 
 test('the line for the step people get wrong does not repeat how Q6 begins',()=>{
@@ -111,4 +111,29 @@ test('rule-based questions name the recipient and the material the user chose',(
  assert.match(ask(patch,{q1:'A pacemaker implanted by cardiologists. It sends data to a phone.'}),/the data reach its recipient/);
  assert.match(ask(patch,{q3:'Fundraising'}),/in presentation material\?/);
  assert.match(ask(pen),/in patient training material\?/);
+});
+
+test('the introduction may leave out the Q7 difference but never reverse it',async()=>{
+ const answers={...patch.answers,q1:'A leadless pacemaker implanted by cardiologists.',q6:'',q7:'It has no leads.'};
+ const facts=[{id:'a',question:'q1',quote:'A leadless pacemaker',part:'What it is',role:'description'},{id:'b',question:'q7',quote:'It has no leads',part:'What it is',role:'difference'}];
+ const intro=async text=>(await analyze(answers,facts,s=>{s.story[1].text=s.layers[0].text=text;})).result.sceneData[1].text;
+ const line='The leadless pacemaker and cardiologists, shown as one system.';
+ assert.equal(await intro(line),line);
+ const reversed='The pacemaker with leads and cardiologists, shown as one system.';
+ assert.notEqual(await intro(reversed),reversed);
+ const own=[{id:'a',question:'q1',quote:'A pacemaker with no wires',part:'What it is',role:'description'}];
+ const dropped='The pacemaker with wires, shown as one system.';
+ const {result}=await analyze({...answers,q1:'A pacemaker with no wires.',q7:''},own,s=>{s.story[1].text=s.layers[0].text=dropped;});
+ assert.notEqual(result.sceneData[1].text,dropped);
+});
+
+test('a rejected "what works" paragraph still names the steps the user described and is logged',async t=>{
+ const logged=[];t.mock.method(console,'warn',line=>logged.push(JSON.parse(line)));
+ const advice=async(base,works)=>{const out=await analyze(base.answers,base.extraction.facts,s=>{s.works=works;});return reportFor(base.answers,out).sections.works.editorialAdvice;};
+ const text=await advice(patch,'Doctors remember what they have seen work. Show the Bluetooth link.');
+ assert.match(text,/records heart rhythm for 14 days/);
+ assert.match(text,/sends the data to the cardiologist/);
+ assert.doesNotMatch(text,/Bluetooth/);
+ assert.deepEqual(logged.find(l=>l.id==='works')?.words,['bluetooth']);
+ assert.match(await advice(pen,''),/administer insulin through a subcutaneous injection\. Slow down/);
 });
