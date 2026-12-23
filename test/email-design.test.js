@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {patch,pen} from './fixtures.js';
 import {decide} from '../src/rules.js';
-import {decorateMap,buildReport,reportHtml,escapeHtml} from '../src/reports.js';
+import {decorateMap,buildReport,reportHtml,reportText,escapeHtml} from '../src/reports.js';
 import {evidencePlan} from '../src/report-plan.js';
 import {customerReport} from '../src/customer-report.js';
 import {reportContent} from '../public/report-content.js';
@@ -18,7 +18,10 @@ for(const [name,fixture] of Object.entries({patch,pen}))test(`${name}: email fol
  assert.equal((html.match(/class="fact"/g)||[]).length,3,'three format facts');
  assert.ok(html.includes('Each question closes a gap in the outline.'));
  assert.ok(html.includes('padding:18px 20px;background:#FFEADA'),'case card uses the device map peach');
- assert.ok(html.includes(escapeHtml(safe.sections.client.summary)));assert.ok(!html.includes('<blockquote'),'the case is one paragraph and a link, as in the brief');
+ const client=safe.sections.client,plain=reportText(report);
+ for(const value of [client.kind,client.problem,client.made,...(client.quote?[client.quote,client.attribution]:[])]){assert.ok(html.includes(escapeHtml(value)),value);assert.ok(plain.includes(value),value);}
+ assert.match(html,/<b>The problem:<\/b>[\s\S]*<b>What we made:<\/b>[\s\S]*Read the case study/);
+ assert.equal(html.includes('<blockquote'),Boolean(client.quote),'a quote is shown only when the client gave one');
  assert.ok(html.includes('Recommended style'),'format shows the same card as the tool');
  assert.ok(!/download/i.test(html),'no download button');
  assert.ok(html.includes('Every statement in your video is confirmed by your own clinical and regulatory team.'));

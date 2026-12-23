@@ -11,7 +11,7 @@ export function reportContent(report){
     ['A first scene outline',[report.disclaimer,...s.outline.map(o=>`${o.number}. ${o.title} (${o.layer}): ${o.text}`)]],
     ['Questions for your clinical team',s.questions],
     ['The format we’d recommend',[`${fmt.style}: ${fmt.reason.charAt(0).toLowerCase()+fmt.reason.slice(1)}`,`${fmt.detail} detail: ${DETAIL[fmt.detail]}`,`About ${fmt.minutes} minute${fmt.minutes===1?'':'s'}.`,fmt.addons.map((a,i)=>i?a.toLowerCase():a).join(' and ')+'.',`Estimated USD ${p.low.toLocaleString('en-US')} to ${p.high.toLocaleString('en-US')} (ballpark, not a quote).`]],
-    ['A team that faced the same problem',s.client?[s.client.summary||s.client.problem,...(s.client.insight?[`“${s.client.insight}” — ${s.client.insightBy}`]:[]),...(s.client.url?[s.client.url]:[])]:['Client case is awaiting publication approval.']],
+    ['A team that faced the same problem',s.client?[...(s.client.made?[`${s.client.name} · ${s.client.kind}`,`The problem: ${s.client.problem}`,`What we made: ${s.client.made}`,...(s.client.quote?[`“${s.client.quote}” — ${s.client.attribution}`]:[])]:[s.client.summary||s.client.problem,...(s.client.insight?[`“${s.client.insight}” — ${s.client.insightBy}`]:[])]),...(s.client.url?[s.client.url]:[])]:['Client case is awaiting publication approval.']],
     ['Next step',[s.next.text,s.next.url,'Or simply reply to this email.']]
   ];
 }
