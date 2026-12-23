@@ -12,7 +12,7 @@ const UNKNOWN='[Not described yet]';
 async function analyze(answers,facts,change){
  const ai=new OpenAI({OPENAI_API_KEY:'test',OPENAI_MODEL:'test'});
  const map=decide(answers,{facts});
- const summary={layers:Object.values(map.described).map(text=>({text:text||UNKNOWN})),story:map.sceneData.map(s=>({text:s.missing?UNKNOWN:s.text})),works:''};
+ const summary={device:'',layers:Object.values(map.described).map(text=>({text:text||UNKNOWN})),story:map.sceneData.map(s=>({text:s.missing?UNKNOWN:s.text})),works:''};
  change(summary);
  ai.structured=async()=>({facts:facts.map(f=>({see:'',...f})),summary});
  return ai.analyze(answers);
@@ -27,7 +27,7 @@ test('details the user never gave cannot reach the map or the report',async()=>{
   s.works='Studies show doctors prefer animation. Harvard research proves it works better.';
  });
  const report=reportFor(answers,out);
- const drafted=applyReportDraft(report,{scenes:report.sections.outline.map(s=>({number:s.number,text:'The patch alerts an ambulance automatically'})),questions:Array.from({length:6},(_,i)=>({text:`Which Bluetooth range does version ${i} need?`,covers:[i+1]}))});
+ const drafted=applyReportDraft(report,{scenes:report.sections.outline.map(s=>({number:s.number,text:'The patch alerts an ambulance automatically'})),confirms:[],questions:Array.from({length:6},(_,i)=>({text:`Which Bluetooth range does version ${i} need?`,covers:[i+1]}))});
  const shown=JSON.stringify(out.result.sceneData)+JSON.stringify(out.result.summary.layers)+reportText(drafted);
  assert.ok(!/FDA|waterproof|chest|Bluetooth|ninety|30 days|Harvard|Studies|ambulance/i.test(shown));
  assert.equal(out.result.sceneData[3].text,'records heart rhythm for 14 days; sends the data to the cardiologist');
@@ -60,7 +60,7 @@ test('every supplied step survives, and the mistake is an extra scene',async()=>
  const out=await analyze(pen.answers,pen.extraction.facts,s=>{s.story[3].text=line;s.story[2].text='A patient selects a prescribed dose.';});
  assert.match(out.result.sceneData[2].text,/administer insulin/);
  const report=reportFor(pen.answers,out),number=report.sections.outline.find(s=>/administer/.test(s.text)).number;
- const drafted=applyReportDraft(report,{scenes:[{number,text:line}],questions:[]}).sections.outline;
+ const drafted=applyReportDraft(report,{scenes:[{number,text:line}],confirms:[],questions:[]}).sections.outline;
  assert.ok(drafted.some(s=>/select a prescribed dose/.test(s.text)));
  assert.match(drafted[number-1].text,/administer insulin through a subcutaneous injection/);
  assert.equal(drafted.find(s=>s.title==='The step people get wrong').text,line);
@@ -71,7 +71,7 @@ test('every supplied step survives, and the mistake is an extra scene',async()=>
 test('the situation in part 3 is the fixed template that fits the diagnosis',()=>{
  for(const [fixture,pattern] of [[pen,/^Picture a patient a week after training\. .*goes wrong\.$/],[patch,/^Think of the last time a doctor sat through your pitch\./]]){
   const report=buildReport(fixture.answers,decorateMap(decide(fixture.answers,fixture.extraction)),fixture.extraction,evidencePlan(fixture.extraction));
-  const drafted=applyReportDraft(report,{scenario:'At home, a patient cannot explain the pen.',scenes:[],questions:[]});
+  const drafted=applyReportDraft(report,{scenario:'At home, a patient cannot explain the pen.',scenes:[],confirms:[],questions:[]});
   assert.match(drafted.sections.problem.scenario,pattern);
  }
 });
@@ -153,7 +153,7 @@ test('the log says why each question the model wrote was turned down',async t=>{
  const out=await analyze(pen.answers,pen.extraction.facts,()=>{});
  const report=reportFor(pen.answers,out),logged=[];
  t.mock.method(console,'log',line=>logged.push(JSON.parse(line)));
- const drafted=applyReportDraft(report,{scenes:[],questions:['When is the full dose delivered?','When is the full dose delivered? Please confirm any timing.','Which Bluetooth range does the pen need?'].map((text,i)=>({text,covers:[i+1]}))});
+ const drafted=applyReportDraft(report,{scenes:[],confirms:[],questions:['When is the full dose delivered?','When is the full dose delivered? Please confirm any timing.','Which Bluetooth range does the pen need?'].map((text,i)=>({text,covers:[i+1]}))});
  assert.deepEqual(logged,[{event:'report_questions_checked',written:3,accepted:1,filled:report.sections.questions.length-1,rejected:[{reason:'no_question_mark',words:['pleas']},{reason:'ungrounded',words:['bluetooth','rang']}]}]);
  assert.deepEqual(drafted.sections.questions,['When is the full dose delivered?',...report.sections.questions.slice(1)]);
 });
@@ -163,7 +163,7 @@ test('one rejected question no longer throws away the good ones',async()=>{
  const at=pattern=>rule.findIndex(q=>pattern.test(q))+1;
  const good=[{text:'Where and when do patients use the pen?',covers:[at(/^Where and when/)]},{text:'What does the pen show inside the device after the injection button is pressed?',covers:[at(/really happens/)]},{text:'What is the one sentence patients should repeat after the explainer video?',covers:[]}];
  const bad={text:'Which claims in the brochure and filmed video are used today?',covers:[at(/claims/)]};
- const shown=applyReportDraft(report,{scenes:[],questions:[...good,bad]}).sections.questions;
+ const shown=applyReportDraft(report,{scenes:[],confirms:[],questions:[...good,bad]}).sections.questions;
  for(const q of good)assert.ok(shown.includes(q.text),q.text);
  assert.ok(!shown.some(q=>/brochure|filmed/i.test(q)));
  assert.ok(!shown.includes(rule[good[0].covers[0]-1]));
@@ -178,4 +178,36 @@ test('every rule-based question is one plain question about this device',()=>{
  }
  const thin={...patch.answers,q1:'A pump for nurses.',q3:'Training people to use it',q6:''};
  assert.doesNotMatch(clinicalQuestions(thin,decide(thin,{facts:[]}),[]).join(' '),/confirmation|wait/);
+});
+
+test('part 1 restates the description in clean words and never quotes a long answer when the rewrite passes',async()=>{
+ const q1="Intuitive's da Vinci Surgical System allows surgeons to perform various minimally invasive procedures with clinically supported precision and accuracy. . The surgeon operates via the Surgeon Console that controls the Patient Cart’s robotic devices, including various surgical instruments and a camera";
+ const answers={...patch.answers,q1},facts=[{id:'a',question:'q1',quote:"Intuitive's da Vinci Surgical System",part:'What it is',role:'description'}];
+ const opening=async(device,a=answers,f=facts)=>reportFor(a,await analyze(a,f,s=>{s.device=device;})).sections.device.summary.join('\n');
+ const good='You described Intuitive’s da Vinci Surgical System, which surgeons use to perform various minimally invasive procedures. The surgeon operates via the Surgeon Console, which controls the Patient Cart’s robotic devices, including surgical instruments and a camera.';
+ const text=await opening(good);
+ assert.ok(text.startsWith(good+' Your audience is doctors'));
+ assert.doesNotMatch(text,/like this|\. \./);
+ for(const bad of ['You described an FDA-cleared surgical robot.','You described a system with 4 robotic devices.','The da Vinci Surgical System.','You described the [device].','']){
+  const fallback=await opening(bad);
+  assert.match(fallback,/^You described your device like this: “Intuitive's da Vinci/);
+  assert.doesNotMatch(fallback,/\. \./);
+ }
+ const wireless={...patch.answers,q1:'Our patch has no wires.'};
+ assert.match(await opening('You described a patch with wires.',wireless,[{id:'a',question:'q1',quote:'Our patch has no wires',part:'What it is',role:'description'}]),/no wires/);
+});
+
+test('an open point can be made specific but never filled in',async()=>{
+ const report=reportFor(patch.answers,await analyze(patch.answers,patch.extraction.facts,()=>{}));
+ const first=text=>applyReportDraft(report,{scenes:[],confirms:[{number:1,text}],questions:[]}).sections.outline[0];
+ assert.equal(first('When and where doctors choose the patch?').text,'The moment doctors reach for the patch [to confirm: when and where doctors choose the patch]');
+ assert.ok(first('when doctors choose the patch').confirmation);
+ for(const bad of ['how it sits on the chest','the patch is worn at home','when the alarm sounds','which 30 days are recorded','where [here]'])assert.equal(first(bad).text,report.sections.outline[0].text,bad);
+ const drafted=applyReportDraft(report,{scenes:[],confirms:report.sections.outline.map(s=>({number:s.number,text:'when doctors use the patch'})),questions:[]}).sections.outline;
+ drafted.forEach((scene,i)=>{if(!report.sections.outline[i].confirmation)assert.equal(scene.text,report.sections.outline[i].text);});
+});
+
+test('a visual treatment is free, the facts in it are not',()=>{
+ for(const line of ['A timeline grows across 14 days as the patch records heart rhythm.','A close-up on the patch, then a line links its data to the cardiologist.'])assert.equal(groundedFact(line,patch.answers),true,line);
+ for(const line of ['A timeline shows 14 days of heart rhythm on the chest.','A close-up on the patch as its battery charges.'])assert.equal(groundedFact(line,patch.answers),false,line);
 });

@@ -40,7 +40,7 @@ export function buildReport(answers, map, extraction, plan) {
   const concept=catalog.concepts[map.main], secondary=map.secondary?catalog.concepts[map.secondary]:null;
   return {version:1,questionDetails:map.narrative?.questions||details,subject:`Your device map: what ${map.audience.toLowerCase()} need to see`,answers,map,
     sections:{
-      device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5,summary:deviceSummary(answers)},
+      device:{description:answers.q1,audience:answers.q2,purpose:answers.q3,hidden:answers.q4,materials:answers.q5,summary:deviceSummary(answers,map.summary?.device)},
       layers:PARTS.map(part=>{
         // Prototype rule: a part is described when the tool's card for it has a line; it is highlighted when it is in map.missing.
         const card=map.sceneData?.find(c=>c.part===part);
@@ -63,11 +63,13 @@ const HIDDEN_WORDS={'How it works inside the device':'how it works inside the de
 const MATERIAL_WORDS={Brochure:'a brochure','Slide deck':'a slide deck','Filmed video':'a filmed video',Animation:'an animation'};
 const list=items=>items.length<2?items.join(''):items.slice(0,-1).join(', ')+' and '+items.at(-1);
 const sentence=text=>text.trim().replace(/[.!?]*$/,'.');
-export function deviceSummary(a){
- const described=/^(a|an|the)\s/i.test(a.q1)?`You described ${a.q1.charAt(0).toLowerCase()}${sentence(a.q1).slice(1)}`:`You described your device like this: “${a.q1.trim()}”`;
+const tidy=text=>{const clean=text.trim().replace(/\s+/g,' ').replace(/\s+([.,;:!?])/g,'$1').replace(/([.!?])[.!?]+/g,'$1');return clean.charAt(0).toUpperCase()+clean.slice(1);};
+export function deviceSummary(a,rewritten=''){
+ const q1=tidy(a.q1);
+ const described=rewritten||(/^(a|an|the)\s/i.test(q1)?`You described ${q1.charAt(0).toLowerCase()}${sentence(q1).slice(1)}`:`You described your device like this: “${sentence(q1)}”`);
  const audience=`Your audience is ${AUDIENCE_WORDS[a.q2]}, the content is for ${PURPOSE_WORDS[a.q3]}, and the parts they can't see for themselves are ${list(a.q4.map(h=>HIDDEN_WORDS[h]))}.`;
  const materials=a.q5.filter(m=>m!=='Nothing yet');
- return [described,audience,materials.length?`Today you explain it with ${list(materials.map(m=>MATERIAL_WORDS[m]))}.`:'You have no material to explain it yet.'];
+ return [[described,audience,materials.length?`Today you explain it with ${list(materials.map(m=>MATERIAL_WORDS[m]))}.`:'You have no material to explain it yet.'].join(' ')];
 }
 function scenario(a,audience,noun){
  const one=ONE[a.q2],many=audience.toLowerCase().replace(/^your /,'');

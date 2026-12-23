@@ -27,14 +27,16 @@ const facts=answers=>[answers.q1,answers.q7,AUDIENCE[answers.q2]].filter(Boolean
 const mistake=answers=>[answers.q6,AUDIENCE[answers.q2]].filter(Boolean).join(' ');
 
 export const factNumbers=answers=>new Set([answers.q1,answers.q7].join(' ').match(/\d+(?:\.\d+)?/g)||[]);
+export const factStrangers=(text,answers)=>strangers(text,facts(answers));
 export const groundedFact=(text,answers,extra='')=>uses(text,facts(answers)+' '+extra);
 export const groundedStep=(text,answers)=>MISTAKE.test(text)&&uses(text,mistake(answers),STEP);
-export const questionStrangers=(text,answers,gaps)=>strangers(text,[facts(answers),answers.q6,...answers.q4,...gaps].join(' '),QUESTION);
+export const questionStrangers=(text,answers,gaps)=>strangers(text,[facts(answers),answers.q6,...answers.q4,...gaps,/\bwearable\b/i.test(facts(answers))?'worn':''].join(' '),QUESTION);
 export function adviceStrangers(text,answers,guidance){
  const allowed=vocabulary(guidance);
  return text.split(/(?<=[.!?])\s+/).flatMap(sentence=>MISTAKE.test(sentence)?strangers(sentence,mistake(answers),STEP,ADVICE,allowed):strangers(sentence,facts(answers),ADVICE,allowed));
 }
 const keepsNegation=(text,original)=>!NEGATION.test(original)||NEGATION.test(text);
+export const groundedDevice=(text,answers)=>!factStrangers(text.replace(/^You described /,''),answers).length&&keepsNegation(text,answers.q1);
 export function keepsPartNegation(text,original,facts){
  const own=facts.filter(f=>f.role==='description').map(f=>f.quote).join(' ');
  if(!own)return keepsNegation(text,original);

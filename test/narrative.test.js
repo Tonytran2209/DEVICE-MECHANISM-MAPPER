@@ -25,7 +25,7 @@ test('summary preserves approved prose without generating a full report',async()
   let output;
   if(body.text.format.name==='device_outline')assert.fail('Full outline ran before email.');
   else if(body.text.format.name==='device_editorial_narrative'){
-   output={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(s=>({text:s.text})),works:'Doctors remember what they have seen work. Show the patch, then the 14-day recording on a timeline.'};
+   output={device:'',layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(s=>({text:s.text})),works:'Doctors remember what they have seen work. Show the patch, then the 14-day recording on a timeline.'};
    output.story[1].text='A wearable patch comes into view.';
    output.story[2].text='Data arrives after 30 days.';
   }else assert.fail('Only one model call is allowed: '+body.text.format.name);

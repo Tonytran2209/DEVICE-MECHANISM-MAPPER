@@ -15,7 +15,7 @@ import {evidencePlan} from '../src/report-plan.js';
 
 function core(fixture){
  const map=decide(fixture.answers,fixture.extraction);
- const summary={layers:Object.entries(map.described).map(([part,text])=>({text:text||'[Not described yet]'})),story:map.sceneData.map(s=>({text:s.text})),works:'Show the device first, then each supplied step in order.'};
+ const summary={device:'',layers:Object.entries(map.described).map(([part,text])=>({text:text||'[Not described yet]'})),story:map.sceneData.map(s=>({text:s.text})),works:'Show the device first, then each supplied step in order.'};
  summary.story[1].text=fixture===patch?'A wearable patch records heart rhythm.':'A reusable insulin pen has a large dose display and a dose confirmation mechanism.';
  const see={record:'A timeline fills over 14 days as the patch records heart rhythm'};
  return {facts:structuredClone(fixture.extraction.facts).map(f=>({...f,see:see[f.id]||''})),summary};
@@ -111,6 +111,7 @@ test('background report pass rewrites open scenes and questions; failing fields 
    {number:5,text:'The data travels from the patch to the cardiologist after 30 days'},
    {number:6,text:'[What happens after the recording, once confirmed] shown as the final step'}
   ],
+  confirms:[],
   questions:[...input.gaps.filter(g=>!/claims/i.test(g.text)).map(g=>({text:g.text.replace('patch','heart-rhythm patch'),covers:[g.number]})),{text:'What should the video say happens after the 14-day recording?',covers:[]}]
  };};
  const worker=startWorker(store,{},undefined,ai);
@@ -141,9 +142,9 @@ test('merged model questions replace the rule questions they cover and leave the
  const rule=Array.from({length:8},(_,i)=>`Rule question number ${i}?`);
  const report={answers:{...patch.answers},sections:{outline:[],problem:{scenario:'Rule scenario.'},questions:rule}};
  const merged=['Which clinician decides a patient needs the patch?','How does the patch record heart rhythm?','How does the data reach the cardiologist?','What makes the patch different from the alternatives?','Which claims are approved for use in the video?'];
- assert.deepEqual(applyReportDraft(report,{scenes:[],questions:merged.map((text,i)=>({text,covers:i<3?[2*i+1,2*i+2]:[i+4]}))}).sections.questions,merged);
- assert.deepEqual(applyReportDraft(report,{scenes:[],questions:[{text:merged[1],covers:[2,3,4]},{text:merged[4],covers:[8]}]}).sections.questions,[rule[0],merged[1],...rule.slice(4,7),merged[4]]);
- assert.deepEqual(applyReportDraft(report,{scenes:[],questions:[]}).sections.questions,[...rule]);
+ assert.deepEqual(applyReportDraft(report,{scenes:[],confirms:[],questions:merged.map((text,i)=>({text,covers:i<3?[2*i+1,2*i+2]:[i+4]}))}).sections.questions,merged);
+ assert.deepEqual(applyReportDraft(report,{scenes:[],confirms:[],questions:[{text:merged[1],covers:[2,3,4]},{text:merged[4],covers:[8]}]}).sections.questions,[rule[0],merged[1],...rule.slice(4,7),merged[4]]);
+ assert.deepEqual(applyReportDraft(report,{scenes:[],confirms:[],questions:[]}).sections.questions,[...rule]);
 });
 
 test('OPENAI_MAP_MODEL is used for the quiz map only; the report keeps OPENAI_MODEL',async()=>{

@@ -12,7 +12,7 @@ for(const mode of ['accepted','number','unknown','layer','shifted'])test('summar
  const ai=new OpenAI();const names=[];
  ai.structured=async(name,schema,instructions,input)=>{
   names.push(name);
-  const out={layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(s=>({text:s.text})),works:'Doctors remember what they have seen work. Show the patch, then the data link to the cardiologist.'};
+  const out={device:'',layers:input.base.layers.map(l=>({text:l.text})),story:input.base.story.map(s=>({text:s.text})),works:'Doctors remember what they have seen work. Show the patch, then the data link to the cardiologist.'};
   if(mode==='accepted')out.story[2].text='A diagram links the data to the cardiologist.';
   if(mode==='number')out.story[2].text='Data arrives after 30 days.';
   if(mode==='unknown')out.layers[3].text='A doctor diagnoses a patient.';
