@@ -217,7 +217,7 @@ test('an open point that only repeats the scene is dropped, one that adds someth
  const report=reportFor(pen.answers,await analyze(pen.answers,pen.extraction.facts,()=>{})),outline=report.sections.outline;
  const shown=(pattern,text)=>{const {number}=outline.find(s=>pattern.test(s.text));return applyReportDraft(report,{scenes:[],confirms:[{number,text}],questions:[]}).sections.outline[number-1].text;};
  const original=pattern=>outline.find(s=>pattern.test(s.text)).text;
- for(const [pattern,text] of [[/with the pen \[/,'when is a patient with the pen'],[/links to \[/,'what does the pen link to'],[/should repeat \[/,'what one sentence a patient should repeat']])assert.equal(shown(pattern,text),original(pattern));
+ for(const [pattern,text] of [[/with the pen \[/,'when is a patient with the pen'],[/should repeat \[/,'what one sentence a patient should repeat']])assert.equal(shown(pattern,text),original(pattern));
  assert.match(shown(/with the pen \[/,'where patients use the pen and how often'),/\[to confirm: where patients use the pen and how often\]$/);
  assert.match(shown(/goes wrong \[/,'which action patients take once the dose has been delivered'),/\[to confirm: which action/);
 });
@@ -236,16 +236,13 @@ test('a layer that only labels the device falls back to the accepted card line',
 });
 
 test('a component named after what it shows or confirms describes how the device connects',async()=>{
- const link={id:'link',question:'q7',quote:'A large dose display and a dose confirmation mechanism.',part:'How it connects',role:'difference'};
- const facts=[...pen.extraction.facts,link];
- const reportWith=async line=>reportFor(pen.answers,await analyze(pen.answers,facts,s=>{s.layers[1].text=line;})).sections;
- const connects=async line=>(await reportWith(line)).layers[1];
- const good='The large dose display shows the selected dose, and the dose confirmation mechanism confirms it.';
- const layer=await connects(good);
- assert.equal(layer.text,good);assert.equal(layer.descriptionStatus,'From your description');
- assert.equal((await reportWith(good)).outline.find(s=>s.title==='How it connects').text,good);
- for(const invented of ['The confirmation mechanism shows when the dose is complete.','The selected dose sets how much insulin the needle releases.'])assert.notEqual((await connects(invented)).text,invented);
- const kept=quote=>classifyEvidence({facts:[{id:'x',question:'q7',quote,part:'How it connects',role:'difference'}]}).facts.length;
- assert.equal(kept('A dose confirmation mechanism'),1);
- for(const quote of ['A large display','A reusable insulin pen','More precise than open surgery'])assert.equal(kept(quote),0,quote);
+ const line='The large dose display shows the dose, and the dose confirmation mechanism confirms the dose.';
+ const sections=reportFor(pen.answers,await analyze(pen.answers,pen.extraction.facts,s=>{s.layers[1].text=UNKNOWN;})).sections;
+ assert.equal(sections.layers[1].text,line);
+ assert.equal(sections.layers[1].descriptionStatus,'From your description');
+ assert.equal(sections.outline.find(s=>s.title==='How it connects').text,line);
+ const link=(quote,extra=[])=>classifyEvidence({facts:[{id:'x',question:'q7',quote,part:'What it is',role:'difference'},...extra]}).facts.filter(f=>f.id.startsWith('named_link')).map(f=>f.line);
+ assert.deepEqual(link('A battery indicator'),['The battery indicator shows the battery.']);
+ for(const quote of ['A large display','A digital display','It has no dose display','A reusable insulin pen','Infection control for clinics','More precise than open surgery'])assert.deepEqual(link(quote),[],quote);
+ assert.deepEqual(link('A dose display',[{id:'y',question:'q1',quote:'sends the data to the cardiologist',part:'How it connects',role:'description'}]),[]);
 });

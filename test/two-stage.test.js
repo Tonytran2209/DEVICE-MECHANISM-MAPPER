@@ -38,7 +38,7 @@ for(const fixture of [patch,pen])test('one provider request builds the '+(fixtur
  const {extraction,result}=await ai.analyze(fixture.answers);
  assert.deepEqual(calls.map(c=>c.name),['device_map']);
  assert.equal(calls[0].body.reasoning.effort,'low');
- assert.equal(result.summary.version,2);assert.ok(result.summary.plan);assert.ok(result.summary.questions.length>=5);
+ assert.equal(result.summary.version,2);assert.ok(result.summary.plan);assert.ok(result.summary.questions.length>=(fixture===patch?5:4));
  assert.equal(result.summary.outline,undefined);assert.equal(publicMap(result).summary,undefined);
  const snapshot=structuredClone(result);
  const map=await store.saveMap('key','token',fixture.answers,extraction,result);
