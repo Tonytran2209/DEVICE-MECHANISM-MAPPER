@@ -104,3 +104,15 @@ test('style example images are served and the Cargoful case links to its case st
  const html=(await import('../src/reports.js')).reportHtml(buildReport(answers,decorateMap(decide(answers,patch.extraction)),patch.extraction,patchPlan),'P');
  assert.match(html,/href="https:\/\/flearningstudio\.com\/case-study\/making-cargofuls[^"]*"[^>]*>Read the case study</);
 });
+
+test('every case the tool can suggest shows a logo that is served, on the page and in the email',async t=>{
+ const {url}=await setup(t),{reportHtml}=await import('../src/reports.js'),{publicMap}=await import('../src/customer-report.js'),{QUESTIONS}=await import('../public/mapper.js');
+ const devices=[patch.answers.q1,'A surgical robot for minimally invasive surgery.','A foam that checks the fallopian tubes.','A UV-C disinfection device.'],seen=new Set();
+ for(const q1 of devices)for(const q2 of QUESTIONS[1].options){
+  const answers={...patch.answers,q1,q2},map=decorateMap(decide(answers,{facts:[]})),{name,logo}=publicMap(map).caseSummary;
+  assert.ok(logo,name+' needs a logo');seen.add(name);
+  const image=await fetch(url+logo);assert.equal(image.status,200,name);assert.equal(image.headers.get('content-type'),'image/png');
+  assert.ok(reportHtml(buildReport(answers,map,{facts:[]},{scenes:[]}),'P','https://mapper.example').includes(`src="https://mapper.example${logo}"`));
+ }
+ assert.deepEqual([...seen].sort(),['Cargoful',"ExEm Women's Health",'Prof. Manish Chand','UV Smart']);
+});
