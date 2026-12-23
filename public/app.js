@@ -30,7 +30,21 @@ function nudge(){
  nudged=true;document.querySelector('#answer-tip').textContent='A little more detail gives you a sharper story. Add what you know: who uses it, what it does step by step, and what it connects to. Or continue as it is.';
  document.querySelector('button[type=submit]').textContent='Continue anyway';document.querySelector('#answer').focus();return true;
 }
-function reset(){if(!confirm('Start a new map? Your current answers will be cleared from this device.'))return;answers=blankAnswers();step=0;nudged=false;mapRequest=null;mapId=null;persist();renderQuiz();scrollToQuiz();}
+function clearMap(){
+ answers=blankAnswers();step=0;nudged=false;mapRequest=null;mapId=null;
+ persist();renderQuiz();scrollToQuiz();
+}
+const resetDialog=document.querySelector('#reset-dialog');
+function reset(){
+ const hasAnswers=Object.values(answers).some(value=>Array.isArray(value)?value.length>0:value.trim()!=='');
+ if(!hasAnswers)return clearMap();
+ resetDialog.showModal();
+}
+document.querySelector('#reset-cancel').onclick=()=>resetDialog.close();
+document.querySelector('#reset-confirm').onclick=()=>{
+ resetDialog.close();
+ clearMap();
+};
 const processingDialog=document.querySelector('#processing-dialog');
 let processingController=null;
 function cancelProcessing(){

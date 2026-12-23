@@ -12,6 +12,14 @@
 <body>
 <a class="skip" href="#workspace">Skip to the mapper</a>
 <main><section id="workspace" class="workspace" tabindex="-1" aria-label="Device mapping quiz"><div id="app"></div></section></main>
+<dialog id="reset-dialog" aria-labelledby="reset-title" aria-describedby="reset-description">
+  <h2 id="reset-title">Start a new map?</h2>
+  <p id="reset-description">Your current answers will be cleared from this device.</p>
+  <div class="reset-actions">
+    <button type="button" class="button secondary" id="reset-cancel" autofocus>Cancel</button>
+    <button type="button" class="button" id="reset-confirm">Start over</button>
+  </div>
+</dialog>
 <dialog id="processing-dialog" class="processing-dialog" aria-labelledby="processing-title" aria-describedby="processing-description">
 <button class="icon-button processing-close" id="cancel-processing" aria-label="Back to my answers">✕</button>
 <div class="processing-art"><picture><source media="(prefers-reduced-motion: reduce)" srcset="/assets/mechanism-map-still.svg"><img src="/assets/mechanism-map-loop.svg" width="800" height="380" alt="" class="processing-illustration"></picture></div>
