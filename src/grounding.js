@@ -13,7 +13,7 @@ const STEP=vocabulary('slow slows down wrong often most mistake mistakes misunde
 const ADVICE=vocabulary('what how act acts happen happens happened happening remember remembers take takes give keep make sure let watch like theirs their own setting real situation life above most important rather supplied material video layer time below lead open close explain follow');
 const QUESTION=vocabulary(`say says what how why does did should could would will might must need needs needed confirm confirmed confirming confirmation approve approved claim claims material materials video audience message takeaway take away remember evidence support supports
  alternative alternatives different differ difference make makes happen happens result results output outputs setting decide decides decision choose chooses choosing include included including purpose explain explained simplify simplified changing meaning
- signal signals complete completed done finished tell know timing time instruction instructions long wait correct correctly expected if not no any clinician clinical team regulatory training sales presentation patient information describe follow follows main key about there or their your our we actually really sentence explainer repeat provide misunderstanding`);
+ signal signals complete completed done finished tell know timing time instruction instructions long wait correct correctly expected if not no any clinician clinical team regulatory training sales presentation patient information describe follow follows main key about there or their your our we actually really sentence explainer repeat provide misunderstanding wrong once been action actions often something next`);
 const AUDIENCE={'Doctors or surgeons':'doctor surgeon','Nurses, technicians or other people who operate it':'nurse technician operator','Procurement or hospital management':'buyer procurement',Patients:'patient',Investors:'investor'};
 const NEGATION=/\b(?:not|no|never|without|cannot|neither|nor)\b|n['’]t\b/i;
 const MISTAKE=/\b(?:wrong|slow(?:s|ing)? down|mistakes?|misunderst\w+|hard|difficult)\b/i;
@@ -31,6 +31,11 @@ export const factStrangers=(text,answers)=>strangers(text,facts(answers));
 export const groundedFact=(text,answers,extra='')=>uses(text,facts(answers)+' '+extra);
 export const groundedStep=(text,answers)=>MISTAKE.test(text)&&uses(text,mistake(answers),STEP);
 export const questionStrangers=(text,answers,gaps)=>strangers(text,[facts(answers),answers.q6,...answers.q4,...gaps,/\bwearable\b/i.test(facts(answers))?'worn':''].join(' '),QUESTION);
+const ASKING=vocabulary('where when who what which how whether do does is are the and or in of to for on at one should');
+export function addsToFrame(text,frame){
+ const said=vocabulary(frame);
+ return words(text).some(word=>!said.has(word)&&!ASKING.has(word));
+}
 export function adviceStrangers(text,answers,guidance){
  const allowed=vocabulary(guidance);
  return text.split(/(?<=[.!?])\s+/).flatMap(sentence=>MISTAKE.test(sentence)?strangers(sentence,mistake(answers),STEP,ADVICE,allowed):strangers(sentence,facts(answers),ADVICE,allowed));

@@ -5,7 +5,7 @@ import {decide} from '../src/rules.js';
 import {buildReport,decorateMap,reportText} from '../src/reports.js';
 import {evidencePlan} from '../src/report-plan.js';
 import {clinicalQuestions} from '../src/storyboard.js';
-import {adviceStrangers,coversFacts,groundedFact,groundedStep} from '../src/grounding.js';
+import {adviceStrangers,coversFacts,groundedFact,groundedStep,questionStrangers} from '../src/grounding.js';
 import {patch,pen} from './fixtures.js';
 
 const UNKNOWN='[Not described yet]';
@@ -210,4 +210,26 @@ test('an open point can be made specific but never filled in',async()=>{
 test('a visual treatment is free, the facts in it are not',()=>{
  for(const line of ['A timeline grows across 14 days as the patch records heart rhythm.','A close-up on the patch, then a line links its data to the cardiologist.'])assert.equal(groundedFact(line,patch.answers),true,line);
  for(const line of ['A timeline shows 14 days of heart rhythm on the chest.','A close-up on the patch as its battery charges.'])assert.equal(groundedFact(line,patch.answers),false,line);
+});
+
+test('an open point that only repeats the scene is dropped, one that adds something stays',async()=>{
+ const report=reportFor(pen.answers,await analyze(pen.answers,pen.extraction.facts,()=>{})),outline=report.sections.outline;
+ const shown=(pattern,text)=>{const {number}=outline.find(s=>pattern.test(s.text));return applyReportDraft(report,{scenes:[],confirms:[{number,text}],questions:[]}).sections.outline[number-1].text;};
+ const original=pattern=>outline.find(s=>pattern.test(s.text)).text;
+ for(const [pattern,text] of [[/with the pen \[/,'when is a patient with the pen'],[/links to \[/,'what does the pen link to'],[/should repeat \[/,'what one sentence a patient should repeat']])assert.equal(shown(pattern,text),original(pattern));
+ assert.match(shown(/with the pen \[/,'where patients use the pen and how often'),/\[to confirm: where patients use the pen and how often\]$/);
+ assert.match(shown(/goes wrong \[/,'which action patients take once the dose has been delivered'),/\[to confirm: which action/);
+});
+
+test("the tool's own words never get a question turned down",()=>{
+ for(const q of ['What should patients do if something goes wrong?','What happens once the pen has been used?','Which action comes next?'])assert.deepEqual(questionStrangers(q,pen.answers,[]),[],q);
+ assert.ok(questionStrangers('What should patients do if the needle breaks?',pen.answers,[]).length);
+});
+
+test('a layer that only labels the device falls back to the accepted card line',async()=>{
+ const card='The wearable patch and the cardiologist appear as one system.';
+ for(const label of ['A wearable patch is the device.','A wearable patch and a cardiologist are part of the system.']){
+  const {result}=await analyze(patch.answers,patch.extraction.facts,s=>{s.layers[0].text=label;s.story[1].text=card;});
+  assert.equal(result.summary.layers[0].text,card);
+ }
 });
