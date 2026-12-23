@@ -2,10 +2,11 @@
 export function classifyEvidence(data){
  const application=/\b(at home|at work|in (?:a |the )?(?:ward|clinic|hospital|operating room)|during (?:a |the )?(?:consultation|procedure|surgery)|when|whenever|in patients with|for patients with|symptoms|decision|decide|so that|in order to)\b/i;
  const relationship=/\b(connects?|links?|sends?|transmits?|communicates?|attaches?|receives?|routes?|between|via|feeds?|controls?|sets? the|confirms?|signals?|interfaces?|couples?|fits? into)\b/i;
+ const namedLink=/\b(?!(?:a|an|the|its|with|and|or|large|small|big|clear|bright|simple|new|digital|colou?r|touch|built|in|led|lcd|visual|remote)\b)[a-z]+ (?:display|indicator|readout|confirmation|control)\b/i;
  const filtered=data.facts.filter(f=>
   f.role==='misunderstanding'||f.role==='error_response'||
   (f.part!=='Why it matters'||application.test(f.quote))&&
-  (f.part!=='How it connects'||relationship.test(f.quote))
+  (f.part!=='How it connects'||(relationship.test(f.quote)||namedLink.test(f.quote)))
  );
  const occupied=new Set(filtered.map(f=>f.id));
  return {...data,facts:filtered.flatMap((f,index)=>{

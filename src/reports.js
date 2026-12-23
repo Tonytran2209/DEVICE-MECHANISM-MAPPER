@@ -31,7 +31,7 @@ export function buildReport(answers, map, extraction, plan) {
     const title=s.number===1&&map.training?'The real setting':s.title;
     const card=map.summary.story.find(c=>c.title===title);
     if(card?.missing)return {...scene,text:s.frame,confirmation:s.unknown,question:s.question||'Which details should the team confirm for “'+s.title+'”: '+s.unknown+'?',locked:true};
-    return card?{...scene,text:card.text,direction:card.proposal||scene.direction,confirmation:card.confirmation||scene.confirmation,question:card.question||scene.question,locked:true}:scene;
+    return card?{...scene,text:card.text,direction:card.proposal||scene.direction,confirmation:card.confirmation||scene.confirmation,question:card.question||scene.question,locked:true}:s.title==='How it connects'?{...scene,text:map.summary.layers.find(l=>l.part===s.part).text}:scene;
   });
   const materialGaps=map.materialGaps ?? decide(answers,extraction).materialGaps;
   const questions=clinicalQuestions(answers,map,outline);

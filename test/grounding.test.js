@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {OpenAI,applyReportDraft} from '../src/ai.js';
 import {decide} from '../src/rules.js';
 import {buildReport,decorateMap,reportText} from '../src/reports.js';
+import {classifyEvidence} from '../src/evidence.js';
 import {evidencePlan} from '../src/report-plan.js';
 import {clinicalQuestions} from '../src/storyboard.js';
 import {adviceStrangers,coversFacts,groundedFact,groundedStep,questionStrangers} from '../src/grounding.js';
@@ -232,4 +233,19 @@ test('a layer that only labels the device falls back to the accepted card line',
   const {result}=await analyze(patch.answers,patch.extraction.facts,s=>{s.layers[0].text=label;s.story[1].text=card;});
   assert.equal(result.summary.layers[0].text,card);
  }
+});
+
+test('a component named after what it shows or confirms describes how the device connects',async()=>{
+ const link={id:'link',question:'q7',quote:'A large dose display and a dose confirmation mechanism.',part:'How it connects',role:'difference'};
+ const facts=[...pen.extraction.facts,link];
+ const reportWith=async line=>reportFor(pen.answers,await analyze(pen.answers,facts,s=>{s.layers[1].text=line;})).sections;
+ const connects=async line=>(await reportWith(line)).layers[1];
+ const good='The large dose display shows the selected dose, and the dose confirmation mechanism confirms it.';
+ const layer=await connects(good);
+ assert.equal(layer.text,good);assert.equal(layer.descriptionStatus,'From your description');
+ assert.equal((await reportWith(good)).outline.find(s=>s.title==='How it connects').text,good);
+ for(const invented of ['The confirmation mechanism shows when the dose is complete.','The selected dose sets how much insulin the needle releases.'])assert.notEqual((await connects(invented)).text,invented);
+ const kept=quote=>classifyEvidence({facts:[{id:'x',question:'q7',quote,part:'How it connects',role:'difference'}]}).facts.length;
+ assert.equal(kept('A dose confirmation mechanism'),1);
+ for(const quote of ['A large display','A reusable insulin pen','More precise than open surgery'])assert.equal(kept(quote),0,quote);
 });
