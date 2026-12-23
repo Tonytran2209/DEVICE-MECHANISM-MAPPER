@@ -1,0 +1,37 @@
+<style>
+.fle-device-tool { width:100%; overflow:hidden; background:#FCF8F3; }
+.fle-device-tool iframe { display:block; width:100%; height:100vh; height:100dvh; border:0; }
+@media (max-width:1024px) and (orientation:portrait), (max-width:767px) {
+  .fle-device-tool iframe { height:680px; }
+}
+@media (max-width:767px) {
+  .fle-device-tool { border-radius:18px; }
+}
+</style>
+<div class="fle-device-tool">
+  <iframe src="https://device-mechanism-mapper-production.up.railway.app/?embed=1"
+    title="F.Learning Device Mechanism Mapper" loading="lazy"></iframe>
+</div>
+<script>
+(() => {
+  const origin = 'https://device-mechanism-mapper-production.up.railway.app';
+  document.querySelectorAll('.fle-device-tool iframe').forEach(iframe => {
+    if (iframe.dataset.resizeReady) return;
+    iframe.dataset.resizeReady = 'true';
+    const connect = () => iframe.contentWindow?.postMessage({type:'fle-device-tool:init'}, origin);
+    iframe.addEventListener('load', connect);
+    window.addEventListener('message', event => {
+      if (event.origin !== origin || event.source !== iframe.contentWindow) return;
+      const data = event.data;
+      if (data?.type !== 'fle-device-tool:height' || typeof data.compact !== 'boolean') return;
+      if (!data.compact) {
+        iframe.style.removeProperty('height');
+        return;
+      }
+      if (Number.isFinite(data.height) && data.height >= 1 && data.height <= 100000)
+        iframe.style.height = Math.ceil(data.height) + 'px';
+    });
+    connect();
+  });
+})();
+</script>

@@ -1,3 +1,4 @@
+import {startEmbed} from './embed.js';
 import {reportContent} from './report-content.js';
 import {reportRows,caseCard,CLOSING} from './report-view.js';
 import {icon} from './icons.js';
@@ -167,3 +168,5 @@ document.querySelector('.processing-confirmation').insertAdjacentHTML('afterbegi
 document.querySelector('#close-report').onclick=()=>document.querySelector('#report-dialog').close();
 document.querySelector('#report-dialog').addEventListener('close',()=>clearTimeout(reportPollTimer));
 if(location.pathname==='/calculator')renderCalculator();else renderQuiz();
+
+startEmbed();

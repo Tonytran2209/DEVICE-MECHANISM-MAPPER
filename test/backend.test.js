@@ -116,3 +116,15 @@ test('every case the tool can suggest shows a logo that is served, on the page a
  }
  assert.deepEqual([...seen].sort(),['Cargoful',"ExEm Women's Health",'Prof. Manish Chand','UV Smart']);
 });
+
+test('only the embedded quiz allows both F.Learning parent origins', async t => {
+ const {url}=await setup(t);
+ for(const path of ['/','/?embed=0','/calculator?embed=1','/?embed=1','/?utm_source=wp&embed=1']){
+  const res=await fetch(url+path);
+  assert.equal(res.status,200);
+  const allowed=path.startsWith('/?') && path.includes('embed=1');
+  const ancestors=res.headers.get('content-security-policy').match(/frame-ancestors ([^;]+)/)[1];
+  assert.equal(ancestors,allowed?"'self' https://flearningstudio.com https://www.flearningstudio.com":"'self'");
+ }
+ assert.equal((await fetch(url+'/embed.js')).status,200);
+});

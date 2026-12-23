@@ -1,3 +1,4 @@
+import {embedOrigins} from '../public/embed.js';
 import {publicMap,customerReport} from './customer-report.js';
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -10,7 +11,7 @@ import {emailReady,verifyWebhook} from './integrations.js';
 import {hash} from './store.js';
 const ASSETS=new Map([
  ['/', ['index.html','text/html; charset=utf-8']],['/calculator',['index.html','text/html; charset=utf-8']],
- ...['app.js','report-content.js','report-view.js','mapper.js','pricing.js','icons.js'].map(n=>['/'+n,[n,'text/javascript; charset=utf-8']]),
+ ...['app.js','embed.js','report-content.js','report-view.js','mapper.js','pricing.js','icons.js'].map(n=>['/'+n,[n,'text/javascript; charset=utf-8']]),
  ['/assets/F-logo-email.png',['assets/F-logo-email.png','image/png']],
  ['/assets/device-map-high-five.png',['assets/device-map-high-five.png','image/png']],
  ...['clients/uv-smart.png','clients/exem-womens-health.png','clients/cargoful.png','clients/prof-manish-chand.png'].map(n=>['/assets/'+n,['assets/'+n,'image/png']]),
@@ -42,7 +43,9 @@ export function createServer({store,ai,env=process.env,verifier=verifyWebhook}){
  return http.createServer(async(req,res)=>{
   const requestId=randomUUID();
   res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');res.setHeader('X-Request-ID',requestId);
-  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'");
+  const embedded=req.url.startsWith('/?')&&new URLSearchParams(req.url.slice(2)).get('embed')==='1';
+  const ancestors=embedded?"'self' "+embedOrigins.join(' '):"'self'";
+  res.setHeader('Content-Security-Policy',`default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; frame-ancestors ${ancestors}; base-uri 'self'; form-action 'self'`);
   const send=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data));};
   try{
    const url=new URL(req.url,'http://localhost'),path=url.pathname;
