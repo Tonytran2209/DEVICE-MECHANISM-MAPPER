@@ -112,7 +112,8 @@ function setReportStatus(stage,title,message){
  document.querySelector('#open-report')?.addEventListener('click',()=>{
   if(!readyReport||document.querySelector('#open-report').disabled)return;
   if(!document.querySelector('.report-email'))renderReport(readyReport);
-  document.querySelector('.report-email')?.scrollIntoView({behavior:'smooth',block:'start'});
+  const dialog=document.querySelector('#report-dialog'),top=dialog.querySelector('.dialog-top').getBoundingClientRect().bottom;
+  dialog.scrollBy({top:dialog.querySelector('.report-email').getBoundingClientRect().top-top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  });
 }
 // step: index of the step in progress (REPORT_STEPS.length when all are done); note: one line under the button.

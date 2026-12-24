@@ -7,20 +7,22 @@ import {validWorkEmail} from '../public/mapper.js';
 // Runs the report dialog code from app.js against a tiny fake DOM.
 function reportDialog(api){
  const elements=new Map(),calls=[],timers=[],rendered=[];
- const element=()=>({innerHTML:'',hidden:false,open:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},replaceChildren(){this.innerHTML='';},focus(){},scrollIntoView(){},classList:{toggle(){}}});
+ const element=()=>({innerHTML:'',hidden:false,open:false,handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},showModal(){this.open=true;},close(){this.open=false;},replaceChildren(){this.innerHTML='';},focus(){},classList:{toggle(){}}});
  const nested=['report-done','report-live','open-report'];
  for(const id of ['report-content','email-report-form','report-status','report-error','report-dialog','report-intro',...nested])elements.set('#'+id,element());
  const form=elements.get('#email-report-form'),button={disabled:false,textContent:'Send my full report'};
  Object.assign(form,{firstName:{value:'Test'},email:{value:'lead@example.com',focus(){}},querySelector:()=>button});
+ const scrolls=[],at=box=>({getBoundingClientRect:()=>box});
+ Object.assign(elements.get('#report-dialog'),{querySelector:s=>at(s==='.dialog-top'?{bottom:80}:{top:500}),scrollBy:o=>scrolls.push(o.top)});
  // A nested element exists only once its parent markup has rendered it.
  const present=id=>[...elements.values()].some(el=>el.innerHTML.includes(`id="${id}"`));
  const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
- const context=vm.createContext({document:{querySelector(selector){const id=selector.slice(1);if(nested.includes(id)&&!present(id))return null;return elements.get(selector)||null;}},mapId:'map',
+ const context=vm.createContext({matchMedia:()=>({matches:false}),document:{querySelector(selector){const id=selector.slice(1);if(nested.includes(id)&&!present(id))return null;return elements.get(selector)||null;}},mapId:'map',
   esc:s=>String(s).replaceAll('<','&lt;'),icon:()=>'',validWorkEmail,clearTimeout(){},setTimeout(fn,ms){timers.push(ms);},renderReport(r){rendered.push(r);},
   api:async(...args)=>{calls.push(args);return api(...args);}});
  vm.runInContext(source.slice(source.indexOf('let reportPollTimer='),source.indexOf('function renderReport(')),context);
  context.showReport();
- return {context,elements,form,button,calls,timers,rendered,submit:()=>form.handlers.submit({preventDefault(){},currentTarget:form})};
+ return {context,elements,form,button,calls,timers,rendered,scrolls,submit:()=>form.handlers.submit({preventDefault(){},currentTarget:form})};
 }
 const flush=()=>new Promise(r=>setTimeout(r,0));
 
@@ -56,6 +58,7 @@ test('the button shows the email step, then unlocks Check full report once done'
  assert.match(button.innerHTML,/Check full report/);assert.equal(button.disabled,false);
  button.handlers.click();
  assert.deepEqual(ui.rendered,[report]);
+ assert.deepEqual(ui.scrolls,[420],'only the popup scrolls, so a page around the embed stays still');
 });
 
 test('reopening the dialog resumes progress without resubmitting',async()=>{
